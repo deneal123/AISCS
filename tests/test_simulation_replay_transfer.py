@@ -5,7 +5,10 @@ import httpx
 import pytest
 
 from service.services.simulations.inputs.replay_source import ReplaySource
-from service.services.simulations.inputs.replay_transfer import ReplayTransferError, stage_replay_input
+from service.services.simulations.inputs.replay_transfer import (
+    ReplayTransferError,
+    stage_replay_input,
+)
 
 
 class Storage:

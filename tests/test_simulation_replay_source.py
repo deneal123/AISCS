@@ -3,7 +3,10 @@ from uuid import uuid4
 
 import pytest
 
-from service.services.simulations.inputs.replay_source import ReplaySourceUnavailable, owned_replay_source
+from service.services.simulations.inputs.replay_source import (
+    ReplaySourceUnavailable,
+    owned_replay_source,
+)
 
 
 class Session:

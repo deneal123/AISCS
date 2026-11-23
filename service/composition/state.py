@@ -50,11 +50,22 @@ def get_file_saver_service(request: HTTPConnection) -> FileSaverService:
 
 
 def get_analytics_service(request: HTTPConnection) -> AnalyticsService:
-    return get_app_container(request).services.analytics_service
+    # OPTIONAL по профилю: в simulation-профиле контейнер собирается без аналитики и
+    # биллинга (см. composition/services.py), а middleware профиля отсекает чужие ручки
+    # ДО зависимостей. Возвращать None из функции с непустым типом значило бы отдать
+    # вызывающему «сервис», который падает на первом же обращении; явный отказ говорит,
+    # что случилось, и не прячет дефект сборки контейнера.
+    service = get_app_container(request).services.analytics_service
+    if service is None:
+        raise RuntimeError("Analytics service is not available in this application profile")
+    return service
 
 
 def get_billing_service(request: HTTPConnection) -> BillingService:
-    return get_app_container(request).services.billing_service
+    service = get_app_container(request).services.billing_service
+    if service is None:
+        raise RuntimeError("Billing service is not available in this application profile")
+    return service
 
 
 def get_admin_service(request: HTTPConnection) -> Any:

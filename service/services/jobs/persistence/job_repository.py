@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from service.models.db.db_models import UserLaunch
 from service.models.jobs_models import JobLogic
-from service.models.key_value import ProcessingStatus
+from service.models.key_value import ProcessingStatus, ServiceType
 from service.services.jobs.persistence.question_cancellation import cancel_unstarted_question
 from service.services.jobs.persistence.transitions import guarded_payload
 from service.shared.repositories.base_repository import BaseRepository

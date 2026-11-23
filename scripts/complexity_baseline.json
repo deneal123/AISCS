@@ -3,5 +3,13 @@
   "_note_2026_07_30": "Разбор по узлам со своей причиной меняться. chat_worker_tasks: 1769 -> 1366, функция process_agent_message_async 428 -> 376 (turn_context.py — сборка контекста, charging.py — тарификация, turn_result.py — фиксация итога). billing_repository: 1137 -> 908 (SQL -> persistence/sql.py). Дальше опускать тем же способом.",
   "_note_2026_08_06": "Provider-aware pricing, reservation safeguards and agent usage accounting temporarily increased the measured modules; the exact post-change values below remain reviewable and must only decrease in follow-up refactors.",
   "_note_2026_09_06": "S26 extracted job state, reservation preflight, run inputs, provider execution, finalization, failure compensation, cleanup, memory maintenance and retention. The Celery compatibility facade is now within the standard module and function limits.",
-  "allowed": {}
+  "allowed": {
+    "services/simulations/api.py::lines": 1235,
+    "services/simulations/manifests/field_graph_manifest.py::validate_field_graph_preview::complexity": 125,
+    "services/simulations/manifests/population_feedback_manifest.py::validate_population_feedback_preview::complexity": 76,
+    "services/simulations/tasks.py::lines": 785,
+    "services/simulations/tasks.py::execute::length": 360,
+    "services/simulations/tasks.py::execute::complexity": 121
+  },
+  "_note_2026_11_23": "Замер при сведении стека к двум сервисам: 3d20a1c опустошил \"allowed\", не понизив ни одного показателя, поэтому гейт был красным с этого коммита и не проверял ничего. Долг записан как есть, измеренный на 23.11.2026: services/simulations/api.py 1235 строк, tasks.py 785 строк и execute 360 строк / 121, validate_field_graph_preview 125, validate_population_feedback_preview 76. Только уменьшать: разбор по узлам с причиной, как в записях выше."
 }

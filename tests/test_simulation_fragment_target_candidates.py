@@ -4,7 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from service.services.simulations.inputs.fragment_target_candidates import fragment_target_candidates
+from service.services.simulations.inputs.fragment_target_candidates import (
+    fragment_target_candidates,
+)
 
 
 @pytest.mark.asyncio
@@ -37,7 +39,9 @@ async def test_candidate_events_are_bound_to_verified_source_and_target():
 
 
 def test_interval_coverage_is_not_inferred_from_partial_metadata():
-    from service.services.simulations.inputs.fragment_target_candidates import _has_crossing_intervals
+    from service.services.simulations.inputs.fragment_target_candidates import (
+        _has_crossing_intervals,
+    )
     schedule = {'edge_events': [{'target_id': 20, 'tick': 4, 'count': 1}]}
     row = {'included_in_graph': True, 'partner_id': '20', 'stimulated_ticks_ms': [4],
            'stimulated_crossing_intervals': [{'lower_ms': 3.1, 'upper_ms': 3.15, 'tick_ms': 4}]}

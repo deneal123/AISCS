@@ -45,6 +45,11 @@ async def owned_current_source(session, user_id: UUID, run_id: UUID):
     ):
         raise CurrentSourceUnavailable("source_unavailable")
     manifest = run.result.get("manifest")
+    # Манифест приходит из JSON-колонки, то есть нетипизирован: без этой проверки
+    # validate_field_graph_manifest всё равно бы его отверг, но падение случилось бы
+    # не на индексации, а в его собственных проверках — и по другому коду ошибки.
+    if not isinstance(manifest, dict):
+        raise CurrentSourceUnavailable("source_manifest_invalid")
     try:
         validate_field_graph_manifest(
             manifest, configuration_sha256=run.configuration_sha256, retain_currents=True
