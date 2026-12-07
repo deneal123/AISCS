@@ -667,7 +667,7 @@ export default function FragmentPopulationRecording({ sceneRunId, sceneManifest,
           Подставить ноцицептивную точку
         </Button>
         <Text fontSize="11px" color={SIMULATION_THEME.textSecondary} mt={1}>
-          Брюшная цепочка, −2,4 мкА, 100 мс. Измерено: {NOCICEPTION_MEASURED.crossedAfferents} афферентов,
+          Брюшная цепочка, −9,6 мкА, 100 мс. Измерено: {NOCICEPTION_MEASURED.crossedAfferents} афферентов,
           {' '}{NOCICEPTION_MEASURED.crossedAscending} восходящих клеток, чтение E1−REF {(NOCICEPTION_MEASURED.readingPtpUv / 1000).toFixed(2)} мВ.
           Это не калибровка боли: точка выбрана по замеру поля, а не по физиологии.
         </Text>
