@@ -1,6 +1,6 @@
 {
-  "version": "0.1.26",
-  "date": "2026-11-27",
+  "version": "0.1.27",
+  "date": "2026-12-07",
   "application": "AISCS",
   "branch": "dev",
   "components": {
@@ -10,14 +10,14 @@
       "commit": "d6596211005b5eddb58b53a4bbc7c2b073065ff2"
     },
     "frontend": {
-      "version": "1.1.9",
+      "version": "1.1.10",
       "branch": "frontend",
-      "commit": "eeb19ba"
+      "commit": "b11b7bb4b97a31a4a70500c11eaa5bcade95e2b6"
     },
     "generator": {
-      "version": "0.1.26",
+      "version": "0.1.27",
       "branch": "generator",
-      "commit": "dd6c255"
+      "commit": "284e4e7c6be54392cc760d1cd5b1a9cc65905e3b"
     },
     "research": {
       "version": "1.6.2",
@@ -25,9 +25,9 @@
       "commit": "7ae6363ca26057fb9e62a5e231dc30cf437f5200"
     },
     "publications": {
-      "version": "1.2.2",
+      "version": "1.2.3",
       "branch": "publications",
-      "commit": "4ef173be987e59046a1a8e0ab320ff3c0b96a762"
+      "commit": "473aec817e59a5dec4596f1b4cb68c21358634bd"
     }
   },
   "scientific_preset": {
@@ -163,6 +163,56 @@
         },
         "report": "docs/Материалы/План_генератора_2026-10/31-final-report-2026-11-24.md section 12"
       },
+      "senses": {
+        "module": "generator/service/infrastructure/body/senses.py",
+        "interface": "events(tick_ms, dt_s) -> {cell id: spikes}, the same interface the proprioceptors use",
+        "touch": {
+          "cells": 2974,
+          "anatomy": "the entry nerve names the leg (ProLN T1, MesoLN T2, MetaLN T3, ADMN abdomen)",
+          "proxy": "which bristle of a leg sits on which claw is dealt round-robin; the connectome does not resolve it",
+          "rest_hz": 2.0,
+          "full_hz": 60.0,
+          "rest_dyne": 0.02,
+          "full_dyne": 0.45,
+          "deadband_dyne": 0.005,
+          "why_these_scales": "a standing animal has 10 floor contacts and the model weighs 0.966 dyne, so a claw carrying a sixth of it sits near the rest rate"
+        },
+        "smell": {
+          "cells": 2635,
+          "receptor_types": 53,
+          "anatomy": "the receptor type is anatomy: an ORN that expresses DA1 answers DA1",
+          "not_invented": "no glomerular map",
+          "rest_hz": 0.5,
+          "full_hz": 80.0,
+          "threshold": 0.02
+        },
+        "sight": {
+          "cells": 3377,
+          "retinotopy_in_connectome": "none: 0 of 3377 carry assignedOlHex1/2 and 13 carry a soma",
+          "proxy": "the eye is dealt over a 64 by 56 hex lattice as a declared choice and the receipt says so",
+          "rest_hz": 0.5,
+          "full_hz": 60.0,
+          "threshold": 0.02
+        },
+        "wiring": "run_closed_loop(senses=, scene=, odour=) and run_closed_episode(outer_senses=, scene=, odour=) share the delivery queue with the proprioceptors; a scene or an odour may be one value or a tick to value mapping, which is how a looming hand is animated",
+        "tests": "test_body_senses 18 passed, 4 skipped without MuJoCo"
+      },
+      "flight_attitude": {
+        "defect_1": "lift was applied along the world's up axis, so a full beat rolled to 57 degrees and still climbed 133 cm in 1.5 s (88 cm/s)",
+        "defect_2": "after rotating the force into the body frame the animal climbed no more but tumbled: -74 degrees of roll and 51 cm of sideways travel in one second",
+        "defect_3": "forces were applied through xfrc_applied with a lever taken from body_ipos, while the real lever of the whole animal is subtree_com of the root at (-0.035, 0, -0.016) cm; a dyne through that lever is 94000 rad/s^2",
+        "defect_4": "the gain sweep set module constants that a bound default in the signature had already captured, so six different gains produced one identical trace",
+        "fix": "TwinBody.apply_aerodynamic_force(lift_dyne, forward_dyne, roll_dyne_cm, pitch_dyne_cm) rotates the force by the current attitude; FlightProgram.moments() gives the wing pair's couple over half the span; flight.stabilising_moments() is a PD with RIGHTING_STIFFNESS 6.0 dyne cm per radian and RIGHTING_DAMPING 0.9; TwinBody.hold_attitude(max_rate_rad_s, dt_s)",
+        "limitation": "the righting reflex is prescribed, like the gait and the beat; the gains are calibrated, not measured from a fly",
+        "tests": "test_body_flight 4 cases, all skipped without MuJoCo"
+      },
+      "tarsus_chain": {
+        "finding": "the tarsus2..5 chain has 24 joints and two actuators each, and not one motor neuron maps to any of them",
+        "before": "only the posture tone moved them, travel 0.02 to 0.38 rad in one direction against a range of 0.72, so the tip was held rather than placed",
+        "fix": "footgait.TARSUS_CURL_RAD 0.22 with TARSUS_CHAIN_SCALES (1.0, 0.8, 0.6, 0.45) follows the gait phase: the chain curls in swing and straightens when the claw plants",
+        "second_finding": "lifting the front pair during grooming did not switch the height loop off, so it flexed every leg, the body sank to -0.039 cm and the front claw came back down to 0.0045 cm of lift; Posture.lifted now marks the legs that carry no weight",
+        "limitation": "the curl is prescribed; the chain has no motor neurons to prescribe it to"
+      },
       "stimulus_field": {
         "recruitment": "analytic_bipolar_field",
         "threshold_mv": 7,
@@ -249,7 +299,8 @@
     "frontend_focused_jest": {
       "suites": 45,
       "passed": 174,
-      "scope": "simulator unit tests; 45 of 62 suites ran, 17 suites could not load because the pnpm install lacks @chakra-ui/utils/context"
+      "scope": "simulator unit tests; 45 of 62 suites ran, 17 suites could not load because the pnpm install lacks @chakra-ui/utils/context",
+      "recording_suite": "tests/unit/features/fragmentPopulationRecording.test.jsx 81 of 81 passed on 07.12.2026, including the nociceptive point at -9.6 uA"
     },
     "generator_focused_pytest": {
       "passed": 571,

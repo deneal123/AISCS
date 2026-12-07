@@ -1,0 +1,5 @@
+# XeLaTeX intermediates; the built PDF and the merged markdown are kept.
+build/*.aux
+build/*.log
+build/*.toc
+build/spell-report.txt

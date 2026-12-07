@@ -29,6 +29,8 @@ node_modules/
 
 /graphify-out/
 /tmp_e2e/
+/tmp_pdf/
+/tmp_*.json
 AGENTS.md
 
 .claude/
