@@ -2,8 +2,8 @@
   "id": "PUB-003",
   "status": "draft",
   "kind": "analytical_review",
-  "title_ru": "Разрыв между клиническими корпусами и открытыми средствами моделирования при стимуляции спинного мозга",
-  "title_en": "The gap between clinical corpora and open modelling tools in spinal cord stimulation",
+  "title_ru": "Дефицит данных для нейростимулятора и коннектом Drosophila как домен-источник переноса динамического представления",
+  "title_en": "The data deficit for a neurostimulator and the Drosophila connectome as a source domain for transferring a dynamical representation",
   "venue": "Биомедицинская радиоэлектроника",
   "issn": "1560-4136",
   "planned_manuscript_ready": "2027-03",
@@ -23,9 +23,9 @@
     "3": "Data availability in the clinical corpus.",
     "4": "Coverage of description layers by 32 open tools.",
     "5": "What each corpus provides and does not provide.",
-    "6": "Acceptance criterion for the recording operator from a paired publication.",
-    "7": "Required number of paired observations for validating the recording operator.",
-    "8": "State of cross-species transfer."
+    "6": "Conditions for cross-domain representation reuse.",
+    "7": "Acceptance criterion for the recording operator from a paired publication.",
+    "8": "Required number of paired observations for validating the recording operator."
   },
   "table_column_weights": {
     "1": [
@@ -60,6 +60,12 @@
       0.2
     ],
     "6": [
+      0.3,
+      0.24,
+      0.24,
+      0.22
+    ],
+    "7": [
       0.26,
       0.18,
       0.16,
@@ -67,29 +73,25 @@
       0.12,
       0.11
     ],
-    "7": [
+    "8": [
       0.28,
       0.24,
       0.24,
       0.24
-    ],
-    "8": [
-      0.34,
-      0.33,
-      0.33
     ]
   },
-  "words_main_text": 7620,
-  "words_total": 9538,
-  "chars": 70227,
-  "abstract_ru_words": 274,
-  "abstract_en_words": 523,
+  "words_main_text": 8814,
+  "words_total": 10432,
+  "chars": 75928,
+  "abstract_ru_words": 247,
+  "abstract_en_words": 576,
   "reference_count": 36,
   "pages": {
-    "latex": 20,
-    "spacing15": 22,
-    "word": 34
+    "latex": 21,
+    "spacing15": 24,
+    "word": 37
   },
-  "measured_at": "2026-12-03",
-  "words": 9538
+  "measured_at": "2026-12-08",
+  "words": 9538,
+  "revision_note": "2026-12-08: переработка по замечанию научного руководителя — целевой домен и домен-источник разделены, введены три условия переиспользования представления и переносимый объект (начальные параметры временного модуля); таблицы перенумерованы."
 }

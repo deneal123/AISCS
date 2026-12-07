@@ -280,15 +280,15 @@
       "source": "Publisher instructions, sections on manuscript formatting, formulas, figures and references"
     }
   },
-  "measured_pages_latex": 20,
-  "measured_pages_at_spacing_1_5": 22,
-  "measured_pages_docx_double": 34,
-  "measured_at": "2026-11-27",
-  "measured_word_count": 9340,
+  "measured_pages_latex": 21,
+  "measured_pages_at_spacing_1_5": 24,
+  "measured_pages_docx_double": 37,
+  "measured_at": "2026-12-08",
+  "measured_word_count": 10432,
   "measured_tables": 8,
-  "measured_figures": 4,
+  "measured_figures": 3,
   "measured_reference_count": 36,
-  "measured_abstract_ru_words": 274,
-  "measured_abstract_en_words": 523,
-  "page_limit_note": "Требование издателя — не более 20 страниц. XeLaTeX даёт 20 страниц, окончательный PDF при интервале 1,5 — 21 страница, Word при двойном интервале — 34 страницы. Превышение в Word даёт иллюстративный материал и восемь таблиц; при подаче таблицы 4 и 8 выносятся в дополнительный файл, что сокращает объём."
+  "measured_abstract_ru_words": 247,
+  "measured_abstract_en_words": 576,
+  "page_limit_note": "Требование издателя — не более 20 страниц. XeLaTeX даёт 21 страницу, окончательный PDF при интервале 1,5 — 24 страницы, Word при двойном интервале — 37 страниц. Превышение даёт иллюстративный материал и восемь таблиц; при подаче таблицы 4 и 8 выносятся в дополнительный файл, а раздел «Ограничения анализа» сокращается до перечня без обоснования, что сокращает объём до предела, близкого к 20 страницам."
 }
