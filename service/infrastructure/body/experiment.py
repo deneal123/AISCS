@@ -274,7 +274,8 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
                        duration_ms=DEFAULT_DURATION_MS, onset_ms=DEFAULT_ONSET_MS,
                        body=None, reason="", electrode=None,
                        sense_cells=None, onsets_ms=None,
-                       flight_recruitment=None, escape_threshold=None):
+                       flight_recruitment=None, escape_threshold=None,
+                       outer_senses=True, scene=None, odour=None):
     """One episode with the loop closed: the body is heard while the stimulus runs.
 
     run_episode hands the body a raster that was computed before the body moved, so
@@ -289,6 +290,7 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
     """
     if not sense_cells:
         raise ValueError("A closed episode needs the sensory cells that close it")
+    from . import senses as sense_module
     from .coupled import run_closed_loop
     from .proprioception import Proprioception
 
@@ -316,7 +318,15 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
     if reset is not None:
         reset()
     control.settle()
-    sense = Proprioception(body, sense_cells)
+    proprioception = Proprioception(body, sense_cells)
+    # Touch, smell and sight are built from the same annotation table the proprioceptors
+    # came from, so an episode hears everything the connectome has a cell for.  A caller
+    # that wants the old proprioception-only loop passes outer_senses=False.
+    if outer_senses:
+        sense = sense_module.sensorium_from_annotations(
+            body, graph.annotations, proprioception=proprioception)
+    else:
+        sense = proprioception
 
     joints = [name for name in body.qpos_index
               if name.startswith("abdomen") and "abduct" not in name]
@@ -333,10 +343,12 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
         heights.append(float(body.data.qpos[2]))
 
     result, control = run_closed_loop(graph, controller=control,
-                                      proprioception=sense,
+                                      proprioception=proprioception,
                                       duration_ms=int(duration_ms),
                                       forced=forced, source_cells=cells,
-                                      seed=int(seed), on_tick=watch)
+                                      seed=int(seed), on_tick=watch,
+                                      senses=sense if outer_senses else None,
+                                      scene=scene, odour=odour)
     end = body.state()["position_cm"]
     curl1 = _curl(body, joints)
     heading1 = _heading(body)

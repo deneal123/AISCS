@@ -50,6 +50,10 @@ FLIGHT_SPIKE_THRESHOLD = 3
 # The beat is advanced at the physics grid so that a 200 Hz stroke is not aliased by
 # the 1 ms control period: five samples per cycle would make a sawtooth of a sinusoid.
 BEAT_SUBSTEP_S = 0.0002
+# How fast the held attitude may turn.  Twenty degrees a millisecond was too slow to
+# keep up with the wings' torque; this is fast enough to hold and slow enough that the
+# body does not snap to level between one control period and the next.
+ATTITUDE_RATE_RAD_S = 20.0
 
 
 class BehaviourLoop:
@@ -138,7 +142,7 @@ class BehaviourLoop:
         """
         if not self.flight.amplitude_rad:
             self.body.set_beat({})
-            self.body.apply_aerodynamic_force(0.0, 0.0)
+            self.body.apply_aerodynamic_force(0.0, 0.0, roll_dyne_cm=0.0)
             return 0.0
         steps = max(1, int(round(dt_s / BEAT_SUBSTEP_S)))
         step_s = dt_s / steps
@@ -146,7 +150,18 @@ class BehaviourLoop:
             self.flight.advance(step_s)
             self.body.set_beat(self.flight.angles())
         force = self.flight.force()
-        self.body.apply_aerodynamic_force(force["lift"], 0.0)
+        # The lift is applied along the thorax's own up axis (twin.step rotates it), so a
+        # tumbling animal does not keep climbing.  The rolling moment is what stops it
+        # tumbling in the first place: without it a full beat reached 57 degrees of roll
+        # and 133 cm of altitude in 1.5 s (.work/twin/fl2.log), and with the rotated
+        # force but no reflex it reached -74 degrees and 51 cm of sideways travel in one
+        # second (.work/twin/fl3.log).
+        # Attitude is held by prescription in advance(), not by a righting moment here:
+        # six gains from 0 to 1e-3 were swept with the legs released and all six ended at
+        # 180 degrees of tilt (.work/twin/fr2.log).  The only moment left here is the one
+        # the asymmetry of the beat itself produces.
+        self.body.apply_aerodynamic_force(
+            force["lift"], 0.0, roll_dyne_cm=self.flight.moments(), pitch_dyne_cm=0.0)
         return force["lift"]
 
     def _joints(self):
@@ -275,13 +290,17 @@ class BehaviourLoop:
         self.gait.advance(dt_s, stride_scale=rate, turn=turn)
         if self.time_ms >= self.next_ik_ms:
             targets = self.gait.joint_targets(stride_scale=stroke, turn=turn)
-            if self.behaviour.front_lift_cm and not self.escape.active:
+            lifting = bool(self.behaviour.front_lift_cm) and not self.escape.active
+            if lifting:
                 # Grooming is held by the front pair; a hurt animal drops it and
                 # flees, which is why the escape cancels the lift rather than
                 # blending with it.
                 sweep = behaviours.GROOM_SWEEP_RAD * math.sin(2.0 * math.pi * self.gait.phase)
                 targets.update(behaviours.front_lift_targets(
                     self.gait, self.behaviour.front_lift_cm, sweep=sweep))
+            # Tell the height loop which legs are off the floor, or it extends a leg that
+            # is waving in the air and pulls the standing ones down with it.
+            self.posture.lifted = {"T1_left", "T1_right"} if lifting else set()
             self.posture.set_targets(blend(targets, self.escape.joint_targets(self.joints)))
             self.next_ik_ms = self.time_ms + IK_PERIOD_MS
         commands = self.posture.commands()
@@ -320,7 +339,11 @@ class BehaviourLoop:
         else:
             self.drive.advance(dt_s)
         self.body.set_commands(commands)
-        self._advance_beat(dt_s)
+        lift = self._advance_beat(dt_s)
+        if lift:
+            # The wings are carrying the animal, so its attitude is prescribed rather than
+            # left to a reflex that cannot keep up at this mass (see twin.hold_attitude).
+            self.body.hold_attitude(max_rate_rad_s=ATTITUDE_RATE_RAD_S, dt_s=dt_s)
         return self.body.step(dt_s)
 
     def run(self, duration_s, *, spikes_at=None, dt_s=0.001, on_step=None):

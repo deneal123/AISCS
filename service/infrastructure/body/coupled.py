@@ -110,7 +110,7 @@ class ClosedLoop:
 
 def run_closed_loop(graph, *, controller, proprioception, duration_ms,
                     forced=None, source_cells=(), seed=1, on_tick=None,
-                    gain=LOOP_GAIN):
+                    gain=LOOP_GAIN, senses=None, scene=None, odour=None):
     """Run the graph and the body together for ``duration_ms`` ticks.
 
     ``forced`` maps a tick to a list of body ids to force, which is how the stimulus
@@ -121,11 +121,36 @@ def run_closed_loop(graph, *, controller, proprioception, duration_ms,
     loop = ClosedLoop(graph, seed=seed, silenced=source_cells, gain=gain)
     phase = {}
     body_events = 0
+    # The three outer senses ride on the same delivery queue as the proprioceptors.  A
+    # scene and an odour may be a single value held for the whole episode or a mapping
+    # from tick to value, which is how a looming hand is animated.
+    sensorium = senses
+    sight = getattr(sensorium, "sight", lambda: None)() if sensorium is not None else None
+    smell = getattr(sensorium, "smell", lambda: None)() if sensorium is not None else None
+
+    def field_at(source, tick):
+        if source is None:
+            return None
+        if isinstance(source, dict):
+            if tick in source:
+                return source[tick]
+            return source.get("default")
+        return source
+
     for tick in range(1, int(duration_ms) + 1):
         # Events from the body are computed on the pose reached at the end of the
         # previous tick: the sensor measures the state that exists, not the one
         # commanded.
-        events = proprioception.events(tick, 0.001, phase)
+        if sensorium is not None:
+            value = field_at(scene, tick)
+            if sight is not None and value is not None:
+                sight.look(value)
+            value = field_at(odour, tick)
+            if smell is not None and value is not None:
+                smell.smell(value)
+            events = sensorium.events(tick, 0.001, phase)
+        else:
+            events = proprioception.events(tick, 0.001, phase)
         if events:
             positions = loop.positions_of(events)
             body_events += loop.push(positions)

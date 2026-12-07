@@ -110,6 +110,14 @@ ESCAPE_STRIDE_SCALE = 1.6
 # is the change that would make the turn physical; that is not done here.
 TURN_RATE_RAD_S = 1.75
 
+# The tarsus chain, past the joint the inverse kinematics solves for.  A tarsus is a
+# chain of five segments that curls as a unit, the tip lagging the base, so the four
+# segments behind the solved one take a share of one curl angle.  The chain has no
+# motor neurons in the connectome mapping (measured, .work/twin/tarsus_control.py), so
+# the gait phase is what drives it and the report says so.
+TARSUS_CURL_RAD = 0.22
+TARSUS_CHAIN_SCALES = (1.0, 0.8, 0.6, 0.45)
+
 def _phase_of(leg, phase, period_s):
     shift = 0.0 if leg in TRIPOD_A else 0.5
     return (phase + shift) % 1.0
@@ -342,6 +350,23 @@ class FootGait:
             self.errors[leg] = error
             for name, value in zip(self.kinematics.joints[leg], angles):
                 out[name] = float(value)
+            # The chain past the last joint the solver places.  Measured in
+            # .work/twin/tarsus_control.py: 24 chain joints, two actuators each, and not one
+            # motor neuron mapped to any of them, so only the posture tone touched them and
+            # their travel was 0.02-0.38 rad in one direction.  A real tarsus curls while the
+            # leg is in the air and straightens when the claw plants, so the chain follows the
+            # gait phase: the solver's own joint first, then the four behind it.
+            leg_phase = _phase_of(leg, self.phase, self.period_s)
+            # Only a leg that is actually stepping curls: a standing or grooming animal
+            # has all five tarsal segments planted, and curling them under load was
+            # measured to sink the body 0.03 cm below the floor (.work/twin/groom_diag2.py,
+            # the hind leg then ran out of reach with 0.06 cm of IK error).
+            swing = stride_scale != 0.0 and leg_phase < SWING_FRACTION
+            curl = -TARSUS_CURL_RAD if swing else 0.0
+            for order, scale in enumerate(TARSUS_CHAIN_SCALES, start=2):
+                joint = f"tarsus{order}_{leg}"
+                if joint in self.body.qpos_index:
+                    out[joint] = curl * scale
         self.targets = out
         return out
 

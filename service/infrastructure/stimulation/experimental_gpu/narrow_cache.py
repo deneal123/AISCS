@@ -98,7 +98,7 @@ def params_identity(params):
         value = getattr(params, name)
         # The probe points are the only vector-valued inputs; flattening keeps
         # them comparable instead of relying on tuple identity.
-        if isinstance(value, (tuple, list)):
+        if isinstance(value, tuple | list):
             identity.extend(float(item) for item in value)
         else:
             identity.append(float(value))
@@ -433,7 +433,9 @@ class NarrowCellWriter:
             # replayed them would replay one pass's schedule into another.
             raise NarrowCacheError('A narrowed cell carries events the cache cannot store')
         if cell.get('geometry', {}).get('grid') is not None:
-            raise NarrowCacheError('A narrowed cell carries an explicit grid the cache cannot store')
+            raise NarrowCacheError(
+                'A narrowed cell carries an explicit grid the cache cannot store'
+            )
         blob = encode_cell(cell, self._layout)
         self._rows.append((int(cell['id']), int(group), self._payload.tell(), len(blob),
                            hashlib.sha256(blob).digest()[:_DIGEST]))

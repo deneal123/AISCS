@@ -200,7 +200,54 @@ class FlightProgram:
         self.frequency_hz = STROKE_FREQUENCY_HZ * (0.35 + 0.65 * recruitment)
         return self
 
+    def moments(self):
+        """Rolling moment the two wings make when they do not beat alike, dyne cm.
+
+        A one-sided beat is how a fly rolls: the wing on the strong side makes the
+        same lift over a shorter stroke, so the pair makes a couple about the long
+        axis.  The arm is the half span, because that is where the lift acts.
+        """
+        lift = self.force()["lift"]
+        arm_cm = WING_LENGTH_CM / 2.0
+        return float(self.asymmetry * lift * arm_cm)
+
     def still(self):
         self.amplitude_rad = 0.0
         self.frequency_hz = 0.0
         return self
+
+# -- attitude -------------------------------------------------------------
+#
+# A wingbeat that only pushes along the thorax's own up axis is unstable: the first
+# version applied lift along the WORLD's up axis and climbed 133 cm while rolling to
+# 57 degrees (.work/twin/fl2.log); rotating the force into the body frame fixed the
+# climbing but the animal then tumbled, reaching -74 degrees of roll and 51 cm of
+# sideways travel in one second (.work/twin/fl3.log).  A real fly does not fall over,
+# because it has a righting reflex driven by the halteres and the eyes.
+#
+# The reflex is prescribed here, like the gait and the beat itself: the connectome
+# sets how hard the animal flies, the reflex keeps it level.  It is a PD on attitude,
+# and the gains are calibrated, not measured from a fly.
+RIGHTING_STIFFNESS = 6.0      # dyne cm per radian of tilt
+RIGHTING_DAMPING = 0.9        # dyne cm per radian per second
+
+
+def stabilising_moments(roll_rad, pitch_rad, roll_rate, pitch_rate,
+                        *, stiffness=None, damping=None):
+    """Moments that bring a tilted animal back to level, dyne cm.
+
+    Positive roll moment rolls the animal to its left, so a body that has rolled to
+    the right (negative roll) gets a positive moment.  The damping term is what stops
+    the correction from overshooting into a limit cycle.
+
+    The gains are read from the module at call time rather than bound as defaults.
+    Bound defaults meant a calibration sweep could set RIGHTING_STIFFNESS and change
+    nothing, and every point of the sweep then reported the same explosion -- which is
+    exactly how the first gain search was wasted (.work/twin/fg2.log: six different
+    gains, one identical trace).
+    """
+    stiffness = RIGHTING_STIFFNESS if stiffness is None else stiffness
+    damping = RIGHTING_DAMPING if damping is None else damping
+    roll = -stiffness * math.sin(roll_rad) - damping * float(roll_rate)
+    pitch = -stiffness * math.sin(pitch_rad) - damping * float(pitch_rate)
+    return float(roll), float(pitch)

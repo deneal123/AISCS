@@ -51,8 +51,25 @@ class Posture:
             if joint not in self.joints:
                 self.joints.append(joint)
         self.leg_joints = [j for j in self.joints if "abdomen" not in j]
+        # The tarsus chain (tarsus2..5) has no muscle pair of its own in the connectome
+        # mapping: measured in .work/twin/tarsus_control.py, all 24 chain joints have two
+        # actuators each but not one motor neuron maps to them, so the posture loop is the
+        # only thing that moves them and it moves them with a tone of 0.06 and a height
+        # bias.  Their travel came out 0.02-0.38 rad against a range of 0.72 and it was
+        # the extensor alone that moved, which is a leg tip that is held rather than
+        # placed.  A real tarsus curls when the leg lifts and extends when it plants, so
+        # the chain is driven by the gait phase below rather than left to the springs.
+        self.chain_joints = [j for j in self.joints
+                             if j.startswith("tarsus") and "_tarsus2" not in j
+                             and j.count("_") == 1]
         self.targets = {}
         self.rest_height = None
+        # Legs that are not carrying weight.  A grooming fly holds its front pair off the
+        # floor, and the height loop must not push extension into a leg that is not
+        # standing on anything: measured in .work/twin/groom_diag2.py, the body climbed to
+        # 0.0167 cm, the loop then flexed every leg including the raised pair, and the
+        # animal sank to -0.039 cm with the front claw back down at 0.0045 cm of lift.
+        self.lifted = set()
 
     def capture_pose(self):
         """Take the current pose as the target and remember the standing height."""
@@ -89,7 +106,9 @@ class Posture:
             rate = float(self.body.data.qvel[self.body.dof_index[joint]])
             target = self.targets.get(joint, angle)
             drive = self.kp * (target - angle) - self.kd * rate
-            bias = extension if joint in self.leg_joints else 0.0
+            carrying = joint in self.leg_joints and not any(
+                joint.endswith("_" + leg) for leg in self.lifted)
+            bias = extension if carrying else 0.0
             for muscle in pair:
                 if muscle.sign > 0:
                     value = self.tone + bias + drive

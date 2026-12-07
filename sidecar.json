@@ -1,6 +1,6 @@
 {
   "name": "aspa-generator",
-  "version": "0.1.26",
+  "version": "0.1.27",
   "contract_version": "1.0",
   "entrypoint": "service.main:create_app",
   "cli": "generatorctl",
