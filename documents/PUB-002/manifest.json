@@ -1,0 +1,76 @@
+{
+ "publication": "PUB-002",
+ "title_ru": "Покрытие слоёв описания открытыми средствами моделирования нервной системы Drosophila melanogaster в задачах боли",
+ "title_en": "Coverage of description layers by open tools for modelling the Drosophila melanogaster nervous system in pain research",
+ "kind": "критический обзор",
+ "venue": "Биомедицинская радиоэлектроника",
+ "status": "draft",
+ "deliverables": {
+  "submission (Word 97-2003, интервал 2)": "build/article.doc",
+  "XeLaTeX PDF (интервал 1.5)": "build/latex/main.pdf",
+  "DOCX": "build/article.docx",
+  "Word-PDF контроль": "build/article-word.pdf",
+  "PDF полуторного интервала (ориентир объёма, 25 страниц)": "build/article-spacing15.pdf"
+ },
+ "numbers": {
+  "tools": 32,
+  "checks_records": 288,
+  "receipts": 778,
+  "layer_full": {
+   "L1": 5,
+   "L2": 16,
+   "L3": 4,
+   "L4": 0
+  },
+  "suitable_legal_functional": 9,
+  "both_marks": 20,
+  "permissive_licence": 10,
+  "full_cycle_s": 18341,
+  "install_share": "47,8 %",
+  "event_rate_span": "0,098–114,7 соб/нейрон/с (×1170)",
+  "cycle_data_prepare_s": 1623,
+  "words": 8896,
+  "chars": 74350,
+  "words_main_text": 8449,
+  "abstract_ru_words": 248,
+  "abstract_en_words": 439,
+  "pdf_pages": 24,
+  "pdf_pages_spacing15": 25,
+  "figure_widths_mm": {
+   "layer-model": 150,
+   "selection-funnel": 118,
+   "layer-pairs": 84,
+   "role-layers": 104,
+   "check-overlap": 124,
+   "event-rates": 66,
+   "nociception-evidence": 140,
+   "sensory-lists": 104,
+   "cost": 72,
+   "contract": 126
+  },
+  "figure_dpi_min": 400
+ },
+ "text": {
+  "references": 32,
+  "figures": 10,
+  "tables": 6,
+  "pdf_pages": 24,
+  "abstract_ru_words": 248,
+  "abstract_en_words": 439,
+  "spelling_errors": 0,
+  "pdf_pages_spacing15": 25,
+  "words": 8896,
+  "chars": 74350,
+  "words_main_text": 8449,
+  "pages_word": 37
+ },
+ "constraints": [
+  "без ссылок на PUB-001",
+  "без упоминания собственной симуляции, генератора и сайдкаров",
+  "любой тезис подкреплён числами"
+ ],
+ "updated": "2026-11-25",
+ "references_order_verified": true,
+ "words": 8896,
+ "chars": 74350
+}

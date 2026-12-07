@@ -1,9 +1,9 @@
 {
   "id": "PUB-003",
   "status": "draft",
-  "kind": "critical_narrative_review",
-  "title_ru": "Коннектомно-ограниченное предобучение для биофизического моделирования вызванных составных потенциалов действия при стимуляции спинного мозга: предпосылки и критерии проверки",
-  "title_en": "Connectome-constrained pretraining for biophysical modelling of evoked compound action potentials during spinal cord stimulation: rationale and evaluation criteria",
+  "kind": "analytical_review",
+  "title_ru": "Разрыв между клиническими корпусами и открытыми средствами моделирования при стимуляции спинного мозга",
+  "title_en": "The gap between clinical corpora and open modelling tools in spinal cord stimulation",
   "venue": "Биомедицинская радиоэлектроника",
   "issn": "1560-4136",
   "planned_manuscript_ready": "2027-03",
@@ -13,49 +13,83 @@
   "author_list_status": "awaiting_author_confirmation",
   "contact_details_status": "not_supplied",
   "approvals": [],
-  "table_captions_en": {
-    "1": "Included sources, reviewed results and limits. J: journal publication; P: preprint. Available full text denotes reading the relevant sections, not independent reproduction.",
-    "2": "Comparable properties and hypothesis status.",
-    "3": "Four links of the evidence and evaluation scheme.",
-    "4": "Control conditions for a future comparison."
-  },
-  "figure_caption_en": "Figure 1. Proposed connection between pretraining and the human model. The dashed arrow transfers only initial parameters ω₀, without the fly graph or states. B_α describes excitation and propagation under the prescribed stimulus u_H; H_φ converts computed currents r_H to voltage. A(I) is amplitude extracted from the signal. Graph and curves are schematic; no transfer benefit is established.",
   "keywords_count": 8,
-  "figure_path": "figures/transfer-scheme.png",
+  "figure_path": "figures/requirement-chain.png",
+  "figure_count": 3,
+  "table_count": 8,
+  "table_captions_en": {
+    "1": "Two corpora: unit of record, protocol and scale.",
+    "2": "The chain of requirements for a clinical record (130 included publications).",
+    "3": "Data availability in the clinical corpus.",
+    "4": "Coverage of description layers by 32 open tools.",
+    "5": "What each corpus provides and does not provide.",
+    "6": "Acceptance criterion for the recording operator from a paired publication.",
+    "7": "Required number of paired observations for validating the recording operator.",
+    "8": "State of cross-species transfer."
+  },
   "table_column_weights": {
     "1": [
-      0.29,
-      0.32,
-      0.39
+      0.26,
+      0.37,
+      0.37
     ],
     "2": [
-      0.22,
-      0.47,
-      0.31
+      0.36,
+      0.14,
+      0.16,
+      0.18,
+      0.16
     ],
     "3": [
-      0.23,
-      0.24,
-      0.53
+      0.22,
+      0.26,
+      0.26,
+      0.26
     ],
     "4": [
-      0.35,
+      0.09,
+      0.48,
+      0.13,
+      0.14,
+      0.16
+    ],
+    "5": [
+      0.26,
       0.24,
-      0.41
+      0.3,
+      0.2
+    ],
+    "6": [
+      0.26,
+      0.18,
+      0.16,
+      0.17,
+      0.12,
+      0.11
+    ],
+    "7": [
+      0.28,
+      0.24,
+      0.24,
+      0.24
+    ],
+    "8": [
+      0.34,
+      0.33,
+      0.33
     ]
   },
-  "equations": {
-    "source": {
-      "word": "x_F(t+1) = F(x_F(t), u_F(t); G_F, θ_F)\no_F(t) = Q_F(x_F(≤t))\nô_F(t+h) = D_F(E_ω(P_F(o_F(≤t), u_F(≤t)))),  h > 0",
-      "tex": "\\begin{aligned}x^F_{t+1}&=F(x^F_t,u^F_t;G_F,\\theta_F),\\\\o^F_t&=Q_F(x^F_{\\leq t}),\\\\\\widehat o^F_{t+h}&=D_F\\!\\left(E_\\omega(P_F(o^F_{\\leq t},u^F_{\\leq t}))\\right),\\quad h>0\\end{aligned}"
-    },
-    "target": {
-      "word": "r_H(t) = B_α(u_H(≤t), E_ω(P_H(u_H(≤t), c_H)); c_H)\nŷ_H(t) = H_φ(r_H)(t; c_H)",
-      "tex": "\\begin{aligned}r^H_t&=B_\\alpha\\!\\left(u^H_{\\leq t},E_\\omega(P_H(u^H_{\\leq t},c_H));c_H\\right),\\\\\\widehat y^H(t)&=H_\\varphi(r^H)(t;c_H)\\end{aligned}"
-    },
-    "metric": {
-      "word": "E_i = √[(1/m_i) ∑_j (Â_ij − A_ij)²];  E = (1/N) ∑_i E_i;  Δ = E_control − E_transfer",
-      "tex": "E_i=\\sqrt{\\frac{1}{m_i}\\sum_j(\\widehat A_{ij}-A_{ij})^2},\\quad E=\\frac{1}{N}\\sum_i E_i,\\quad\\Delta=E_{\\mathrm{control}}-E_{\\mathrm{transfer}}"
-    }
-  }
+  "words_main_text": 7620,
+  "words_total": 9538,
+  "chars": 70227,
+  "abstract_ru_words": 274,
+  "abstract_en_words": 523,
+  "reference_count": 36,
+  "pages": {
+    "latex": 20,
+    "spacing15": 22,
+    "word": 34
+  },
+  "measured_at": "2026-12-03",
+  "words": 9538
 }

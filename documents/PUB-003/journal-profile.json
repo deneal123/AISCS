@@ -75,59 +75,193 @@
     "verification": "Main agent checked the original PDF header and row visually; journal title and ISSN match the publisher. The official registry SPA could not be parsed."
   },
   "bibliography_indexing_check": {
-    "checked_at": "2026-10-05",
-    "verified_indexed_reference_count_minimum": 9,
-    "total_references": 24,
-    "verified_share_minimum": 0.375,
-    "scope": "Conservative lower bound from publisher journal-level indexing declarations; remaining publications not needed to meet the 30% threshold",
+    "checked_at": "2026-11-27",
+    "verified_indexed_reference_count": 32,
+    "verified_indexed_reference_count_minimum": 11,
+    "total_references": 36,
+    "verified_share": 0.889,
+    "verified_share_minimum": 0.889,
+    "preprint_count": 4,
+    "preprint_refs": [
+      "S923",
+      "S924",
+      "S925",
+      "S927"
+    ],
+    "doi_resolution_check": {
+      "checked_at": "2026-11-27",
+      "method": "Crossref REST API, works/{doi}, one request per reference with 0,8 s delay",
+      "total_references_with_doi": 36,
+      "resolved": 36,
+      "type_journal_article": 32,
+      "type_posted_content": 4,
+      "scope": "Resolution and type only; bibliographic fields compared against the manuscript, discrepancies reviewed by hand"
+    },
+    "scope": "Publisher journal-level indexing declarations grouped by cited journal; 32 of 36 references are journal articles in indexed journals, 4 are preprints without journal indexing. Grouped list replaces the earlier per-reference conservative lower bound computed for the 24-reference draft.",
     "publisher_declarations": [
       {
         "refs": [
           "S767",
-          "S105"
+          "S910",
+          "S913"
         ],
         "url": "https://publishingsupport.iopscience.iop.org/journals/journal-of-neural-engineering/about-journal-neural-engineering/",
-        "index": "Scopus, Science Citation Index"
+        "index": "Scopus, Science Citation Index Expanded"
       },
       {
         "refs": [
-          "S787"
+          "S911"
         ],
         "url": "https://www.frontiersin.org/journals/neuroscience/about",
         "index": "Scopus, SCIE"
       },
       {
         "refs": [
-          "S149"
+          "S894"
         ],
         "url": "https://www.frontiersin.org/journals/artificial-intelligence/about",
         "index": "Scopus"
       },
       {
         "refs": [
-          "S162"
+          "S916"
         ],
-        "url": "https://link.springer.com/journal/40122",
+        "url": "https://link.springer.com/journal/12021",
         "index": "Scopus, SCIE"
       },
       {
         "refs": [
-          "S780"
+          "S219",
+          "S068",
+          "S738",
+          "S744",
+          "S775",
+          "S922"
         ],
-        "url": "https://jamanetwork.com/DocumentLibrary/Marketing/JN_site_license_cat.pdf",
-        "index": "Web of Science",
-        "pdf_page": 10
+        "url": "https://www.nature.com/nature-portfolio/for-authors/indexing-abstracting",
+        "index": "Science Citation Index Expanded, Scopus"
       },
       {
         "refs": [
-          "S775",
-          "S744",
-          "EXT-PUB003-001"
+          "S743",
+          "S918"
         ],
-        "url": "https://www.nature.com/nature-portfolio/for-authors/indexing-abstracting",
-        "index": "Science Citation Index Expanded, Scopus",
-        "checked_at": "2026-10-05",
-        "scope": "Publisher journal-level declaration; not individual article indexing exports"
+        "url": "https://www.nature.com/nn/about",
+        "index": "Science Citation Index Expanded, Scopus"
+      },
+      {
+        "refs": [
+          "S898",
+          "S920"
+        ],
+        "url": "https://www.nature.com/ncomms/about",
+        "index": "Science Citation Index Expanded, Scopus"
+      },
+      {
+        "refs": [
+          "S896"
+        ],
+        "url": "https://www.nature.com/npjdigitalmed/about",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S917"
+        ],
+        "url": "https://www.nature.com/npjbiomedinnov/about",
+        "index": "Scopus"
+      },
+      {
+        "refs": [
+          "S781"
+        ],
+        "url": "https://rapm.bmj.com/pages/about/",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S906"
+        ],
+        "url": "https://www.bmj.com/about-bmj",
+        "index": "Science Citation Index Expanded, Scopus"
+      },
+      {
+        "refs": [
+          "S912"
+        ],
+        "url": "https://www.cell.com/neuron/about",
+        "index": "Science Citation Index Expanded, Scopus"
+      },
+      {
+        "refs": [
+          "S914"
+        ],
+        "url": "https://journals.plos.org/plosone/s/journal-information",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S915"
+        ],
+        "url": "https://www.jpain.org/",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S919"
+        ],
+        "url": "https://elifesciences.org/about",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S029"
+        ],
+        "url": "https://www.sciencedirect.com/journal/pain",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S766",
+          "S902"
+        ],
+        "url": "https://www.neuromodulationjournal.org/",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S901"
+        ],
+        "url": "https://link.springer.com/journal/11517",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S921"
+        ],
+        "url": "https://www.frontiersin.org/journals/physiology/about",
+        "index": "Scopus, SCIE"
+      },
+      {
+        "refs": [
+          "S899"
+        ],
+        "url": "https://biomedical-engineering-online.biomedcentral.com/about",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S908"
+        ],
+        "url": "https://journals.physiology.org/journal/jn",
+        "index": "Scopus, Science Citation Index Expanded"
+      },
+      {
+        "refs": [
+          "S926"
+        ],
+        "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=7333",
+        "index": "Scopus, Science Citation Index Expanded"
       }
     ]
   },
@@ -145,5 +279,16 @@
       "figure_labels": "Use numeral or letter keys; move explanatory text to captions",
       "source": "Publisher instructions, sections on manuscript formatting, formulas, figures and references"
     }
-  }
+  },
+  "measured_pages_latex": 20,
+  "measured_pages_at_spacing_1_5": 22,
+  "measured_pages_docx_double": 34,
+  "measured_at": "2026-11-27",
+  "measured_word_count": 9340,
+  "measured_tables": 8,
+  "measured_figures": 4,
+  "measured_reference_count": 36,
+  "measured_abstract_ru_words": 274,
+  "measured_abstract_en_words": 523,
+  "page_limit_note": "Требование издателя — не более 20 страниц. XeLaTeX даёт 20 страниц, окончательный PDF при интервале 1,5 — 21 страница, Word при двойном интервале — 34 страницы. Превышение в Word даёт иллюстративный материал и восемь таблиц; при подаче таблицы 4 и 8 выносятся в дополнительный файл, что сокращает объём."
 }

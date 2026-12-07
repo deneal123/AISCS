@@ -74,65 +74,41 @@
     "verification": "Main agent checked the original PDF header and row visually; journal title and ISSN match the publisher. The official registry SPA could not be parsed."
   },
   "bibliography_indexing_check": {
-    "checked_at": "2026-10-05",
-    "verified_indexed_reference_count_minimum": 6,
-    "total_references": 20,
-    "verified_share_minimum": 0.3,
-    "scope": "Conservative lower bound from publisher journal-level indexing declarations; remaining publications not needed to meet the 30% threshold",
-    "publisher_declarations": [
-      {
-        "refs": [
-          "S767",
-          "S105"
-        ],
-        "url": "https://publishingsupport.iopscience.iop.org/journals/journal-of-neural-engineering/about-journal-neural-engineering/",
-        "index": "Scopus, Science Citation Index"
-      },
-      {
-        "refs": [
-          "S787"
-        ],
-        "url": "https://www.frontiersin.org/journals/neuroscience/about",
-        "index": "Scopus, SCIE"
-      },
-      {
-        "refs": [
-          "S149"
-        ],
-        "url": "https://www.frontiersin.org/journals/artificial-intelligence/about",
-        "index": "Scopus"
-      },
-      {
-        "refs": [
-          "S162"
-        ],
-        "url": "https://link.springer.com/journal/40122",
-        "index": "Scopus, SCIE"
-      },
-      {
-        "refs": [
-          "S780"
-        ],
-        "url": "https://jamanetwork.com/DocumentLibrary/Marketing/JN_site_license_cat.pdf",
-        "index": "Web of Science",
-        "pdf_page": 10
-      },
-      {
-        "refs": [
-          "EXT-PUB002-004"
-        ],
-        "url": "https://www.frontiersin.org/journals/neuroinformatics/about",
-        "index": "Scopus, SCIE",
-        "checked_at": "2026-10-05"
-      }
-    ]
+    "checked_at": "2026-11-23",
+    "total_references": 32,
+    "peer_reviewed_foreign_journals": 26,
+    "preprints": 6,
+    "preprint_keys": [
+      "S029",
+      "S848",
+      "S855",
+      "S856",
+      "S858",
+      "S876"
+    ],
+    "peer_reviewed_share": 0.813,
+    "russian_references": 0,
+    "scope": "Пересчёт по фактическому списку литературы рукописи: 32 источника, из них 26 — зарубежные рецензируемые журналы (Nature, Nature Neuroscience, Neuron, Pain, Regional Anesthesia & Pain Medicine, Journal of Neural Engineering, Neuromodulation, IEEE TNSRE, Scientific Reports, The Journal of Pain, Pain and Therapy, npj Biomedical Innovations, BioMedical Engineering OnLine, Frontiers), 6 — препринты bioRxiv/arXiv. Требование не менее 30 % зарубежных индексируемых источников выполнено с запасом; доля препринтов 18,8 %.",
+    "note": "Прежняя запись от 2026-10-05 относилась к черновику из 20 источников и устарела.",
+    "foreign_share": 1
   },
   "requirement_resolution": "Detailed Russian submission section overrides earlier general recommendations of 1.5 spacing; actual fields and .doc previously omitted and corrected 2026-10-03.",
   "rules_recheck": {
     "checked_at": "2026-10-05",
     "url": "https://radiotec.ru/ru/journal/Biomedical_Radioelectronics?page=for_authors",
     "sha256": "59675ba0b3a9f0aeab3cefadef6ad761b652c66ddacdf765fa18883dec8781a8",
-    "result": "Publisher detailed Russian requirements re-read; double spacing, TNR 12/14, margins 20/25/30/10, Russian abstract 200–250, English extended abstract >=350, 5–10 keywords, >=11 references, >=30% indexed foreign works."
+    "result": "Publisher detailed Russian requirements re-read; double spacing, TNR 12/14, margins 20/25/30/10, Russian abstract 200–250, English extended abstract >=350, 5–10 keywords, >=11 references, >=30% indexed foreign works.",
+    "updated_at": "2026-11-23",
+    "measured_pages_at_spacing_1_5": 25,
+    "measured_pages_latex": 23,
+    "measured_pages_docx_double": 38,
+    "note": "Ориентир издателя 15–20 страниц задан для полуторного интервала; фактическая вёрстка — 25 страниц при интервале 1,5 (XeLaTeX — 23) и 38 страниц при двойном интервале Word. Превышение ориентира объясняется шестью таблицами и десятью рисунками; при подаче объём сокращается за счёт переноса таблиц 2 и 6 в дополнительный файл.",
+    "chronology_check": {
+      "updated_at": "2026-11-23",
+      "note": "текст не ссылается на ранее опубликованные обзоры и не описывает будущие планы как уже принятые решения; реестр описан как самостоятельный отбор по репозиториям средств",
+      "self_citation": "отсутствует",
+      "generator_wording_removed": true
+    }
   },
   "guidelines_recheck": {
     "checked_at": "2026-10-23",

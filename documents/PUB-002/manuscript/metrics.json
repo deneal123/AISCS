@@ -1,0 +1,1221 @@
+{
+ "source_sha256_note": "см. data/simulator-integrity-manifest.json",
+ "candidate_count": 32,
+ "passed_by_check": {
+  "source": 32,
+  "environment": 31,
+  "software": 27,
+  "smoke": 30,
+  "functional": 24,
+  "reproducibility": 31,
+  "visuals": 31,
+  "review": 32,
+  "cleanup": 32
+ },
+ "blocked_by_check": {
+  "environment": 1,
+  "software": 5,
+  "smoke": 2,
+  "functional": 8,
+  "reproducibility": 1,
+  "visuals": 1
+ },
+ "phase_stats": {
+  "install": {
+   "n": 32,
+   "passed": 32,
+   "blocked": 0,
+   "failed": 0,
+   "inapplicable": 0,
+   "reasons": {},
+   "seconds_sum": 8768.2,
+   "seconds_median": 154.3,
+   "seconds_max": 1148.6,
+   "peak_mib_median": 687.0,
+   "peak_mib_max": 2749.2
+  },
+  "native_tests": {
+   "n": 32,
+   "passed": 26,
+   "blocked": 0,
+   "failed": 5,
+   "inapplicable": 1,
+   "reasons": {
+    "upstream_command_failed": 4,
+    "No upstream test entry point qualified for this data-free profile": 1
+   },
+   "seconds_sum": 2563.1,
+   "seconds_median": 17.0,
+   "seconds_max": 1269.9,
+   "peak_mib_median": 369.9,
+   "peak_mib_max": 3423.1
+  },
+  "smoke": {
+   "n": 32,
+   "passed": 30,
+   "blocked": 1,
+   "failed": 1,
+   "inapplicable": 0,
+   "reasons": {
+    "upstream_command_failed": 1,
+    "timeout": 1
+   },
+   "seconds_sum": 1118.5,
+   "seconds_median": 9.0,
+   "seconds_max": 604.1,
+   "peak_mib_median": 265.4,
+   "peak_mib_max": 7126.8
+  },
+  "functional": {
+   "n": 30,
+   "passed": 23,
+   "blocked": 1,
+   "failed": 5,
+   "inapplicable": 1,
+   "reasons": {
+    "host_memory_reserve": 1,
+    "Full terrarium browser scenario requires pinned graph assets": 1,
+    "upstream_command_failed": 5
+   },
+   "seconds_sum": 4268.3,
+   "seconds_median": 105.8,
+   "seconds_max": 572.1,
+   "peak_mib_median": 2025.7,
+   "peak_mib_max": 6118.8
+  },
+  "data_prepare": {
+   "n": 5,
+   "passed": 5,
+   "blocked": 0,
+   "failed": 0,
+   "inapplicable": 0,
+   "reasons": {},
+   "seconds_sum": 1623.3,
+   "seconds_median": 41.5,
+   "seconds_max": 1414.3,
+   "peak_mib_median": 2137.4,
+   "peak_mib_max": 3749.0
+  }
+ },
+ "joint_software_functional": {
+  "passed|passed": 20,
+  "blocked|blocked": 1,
+  "passed|blocked": 7,
+  "blocked|passed": 4
+ },
+ "licenses": {
+  "MIT": 7,
+  "unresolved": 22,
+  "GPL-2.0": 1,
+  "Apache-2.0": 2
+ },
+ "licenses_resolved": 10,
+ "cost": [
+  {
+   "id": "SIM-016",
+   "repo": "MakazhanAlpamys/soup-connectome",
+   "role": "neural",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 201.6,
+   "functional_s": 572.1,
+   "functional_status": "passed",
+   "total_s": 2204.0,
+   "peak_mib": 3749.0
+  },
+  {
+   "id": "SIM-014",
+   "repo": "JNLiew/flylif_orientation_maps",
+   "role": "neural",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 1147.8,
+   "functional_s": null,
+   "functional_status": "blocked",
+   "total_s": 1775.7,
+   "peak_mib": 7126.8
+  },
+  {
+   "id": "SIM-013",
+   "repo": "jajmcallister/Conn_ESN_Paper",
+   "role": "method-comparator",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 294.9,
+   "functional_s": 92.6,
+   "functional_status": "passed",
+   "total_s": 1688.0,
+   "peak_mib": 3423.1
+  },
+  {
+   "id": "SIM-006",
+   "repo": "eonsystemspbc/fly-brain",
+   "role": "neural",
+   "license": "GPL-2.0",
+   "status": "reproduced",
+   "install_s": 1148.6,
+   "functional_s": 258.4,
+   "functional_status": "passed",
+   "total_s": 1454.7,
+   "peak_mib": 4845.7
+  },
+  {
+   "id": "SIM-001",
+   "repo": "artem-x-meta/fly-arena",
+   "role": "embodied",
+   "license": "MIT",
+   "status": "partial",
+   "install_s": 816.7,
+   "functional_s": 168.8,
+   "functional_status": "passed",
+   "total_s": 1029.6,
+   "peak_mib": 712.3
+  },
+  {
+   "id": "SIM-005",
+   "repo": "emebeiran/connconstr",
+   "role": "method-comparator",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 796.6,
+   "functional_s": 67.4,
+   "functional_status": "passed",
+   "total_s": 881.1,
+   "peak_mib": 340.8
+  },
+  {
+   "id": "SIM-012",
+   "repo": "htem/FANC_auto_recon",
+   "role": "connectome-preparation",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 674.5,
+   "functional_s": 43.8,
+   "functional_status": "passed",
+   "total_s": 817.0,
+   "peak_mib": 422.8
+  },
+  {
+   "id": "SIM-007",
+   "repo": "erankopel/maleCNS-depth",
+   "role": "connectome-preparation",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 399.1,
+   "functional_s": 105.8,
+   "functional_status": "passed",
+   "total_s": 726.4,
+   "peak_mib": 1832.5
+  },
+  {
+   "id": "SIM-015",
+   "repo": "legacyindiesubmissions-ai/claude-fly",
+   "role": "embodied",
+   "license": "MIT",
+   "status": "reproduced",
+   "install_s": 254.0,
+   "functional_s": 308.0,
+   "functional_status": "passed",
+   "total_s": 648.9,
+   "peak_mib": 4139.4
+  },
+  {
+   "id": "SIM-021",
+   "repo": "NeLy-EPFL/flygym-gymnasium",
+   "role": "body-environment-compatibility",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 165.0,
+   "functional_s": 227.4,
+   "functional_status": "passed",
+   "total_s": 602.4,
+   "peak_mib": 2574.0
+  },
+  {
+   "id": "SIM-026",
+   "repo": "seung-lab/FlyConnectome",
+   "role": "connectome-preparation",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 264.4,
+   "functional_s": 188.5,
+   "functional_status": "blocked",
+   "total_s": 533.1,
+   "peak_mib": 2597.5
+  },
+  {
+   "id": "SIM-020",
+   "repo": "NeLy-EPFL/flygym",
+   "role": "body-environment",
+   "license": "Apache-2.0",
+   "status": "reproduced",
+   "install_s": 129.5,
+   "functional_s": 202.2,
+   "functional_status": "passed",
+   "total_s": 520.7,
+   "peak_mib": 2257.7
+  },
+  {
+   "id": "SIM-031",
+   "repo": "TuragaLab/flyvis",
+   "role": "visual-neural",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 217.4,
+   "functional_s": 141.1,
+   "functional_status": "passed",
+   "total_s": 514.9,
+   "peak_mib": 4421.4
+  },
+  {
+   "id": "SIM-008",
+   "repo": "flyconnectome/2025malecns",
+   "role": "connectome-preparation",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 405.0,
+   "functional_s": 74.7,
+   "functional_status": "blocked",
+   "total_s": 495.6,
+   "peak_mib": 6118.8
+  },
+  {
+   "id": "SIM-009",
+   "repo": "gauravvvvvvvvvv/flybox",
+   "role": "browser-neural",
+   "license": "Apache-2.0",
+   "status": "reproduced",
+   "install_s": 421.6,
+   "functional_s": 5.7,
+   "functional_status": "passed",
+   "total_s": 466.5,
+   "peak_mib": 580.5
+  },
+  {
+   "id": "SIM-024",
+   "repo": "philshiu/Drosophila_brain_model",
+   "role": "neural",
+   "license": "MIT",
+   "status": "reproduced",
+   "install_s": 65.4,
+   "functional_s": 284.5,
+   "functional_status": "passed",
+   "total_s": 466.3,
+   "peak_mib": 2932.3
+  },
+  {
+   "id": "SIM-027",
+   "repo": "smpuglie/Pugliese_2026",
+   "role": "motor-cpg",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 98.1,
+   "functional_s": 322.9,
+   "functional_status": "passed",
+   "total_s": 443.5,
+   "peak_mib": 1956.0
+  },
+  {
+   "id": "SIM-019",
+   "repo": "nalin-dhiman/ScaleBreak-FlyVis",
+   "role": "method-comparator",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 143.7,
+   "functional_s": 256.2,
+   "functional_status": "blocked",
+   "total_s": 414.0,
+   "peak_mib": 3444.4
+  },
+  {
+   "id": "SIM-011",
+   "repo": "htem/BANC-project",
+   "role": "connectome-preparation",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 358.8,
+   "functional_s": 21.5,
+   "functional_status": "passed",
+   "total_s": 402.6,
+   "peak_mib": 2569.9
+  },
+  {
+   "id": "SIM-023",
+   "repo": "nftechie/doomfly",
+   "role": "embodied-game",
+   "license": "MIT",
+   "status": "reproduced",
+   "install_s": 97.2,
+   "functional_s": 64.2,
+   "functional_status": "passed",
+   "total_s": 369.9,
+   "peak_mib": 2888.4
+  },
+  {
+   "id": "SIM-025",
+   "repo": "rdarie/modular-bionic-interface-2026",
+   "role": "human-neural-interface-comparator",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 95.3,
+   "functional_s": 227.0,
+   "functional_status": "blocked",
+   "total_s": 368.6,
+   "peak_mib": 5942.1
+  },
+  {
+   "id": "SIM-022",
+   "repo": "Neuromorphicism/fly-brain-snntorch",
+   "role": "neural",
+   "license": "MIT",
+   "status": "partial",
+   "install_s": 62.8,
+   "functional_s": 226.7,
+   "functional_status": "blocked",
+   "total_s": 299.6,
+   "peak_mib": 2324.2
+  },
+  {
+   "id": "SIM-018",
+   "repo": "nalin-dhiman/Connectome-Constrained-Neural-Networks",
+   "role": "neural",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 97.6,
+   "functional_s": 148.4,
+   "functional_status": "passed",
+   "total_s": 269.8,
+   "peak_mib": 2061.6
+  },
+  {
+   "id": "SIM-032",
+   "repo": "TuragaLab/wormvae",
+   "role": "other-organism-comparator",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 213.7,
+   "functional_s": 23.1,
+   "functional_status": "passed",
+   "total_s": 248.2,
+   "peak_mib": 2489.4
+  },
+  {
+   "id": "SIM-010",
+   "repo": "hsseung/OpticLobe.jl",
+   "role": "connectome-preparation",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 10.2,
+   "functional_s": 71.2,
+   "functional_status": "passed",
+   "total_s": 193.3,
+   "peak_mib": 2025.7
+  },
+  {
+   "id": "SIM-002",
+   "repo": "chaobrain/fitting_drosophila_whole_brain_spiking_model",
+   "role": "neural-fitting",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 68.5,
+   "functional_s": 59.7,
+   "functional_status": "passed",
+   "total_s": 146.3,
+   "peak_mib": 3349.0
+  },
+  {
+   "id": "SIM-003",
+   "repo": "cnqso/infinite-sugar",
+   "role": "neural",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 13.9,
+   "functional_s": null,
+   "functional_status": "passed",
+   "total_s": 119.4,
+   "peak_mib": 653.2
+  },
+  {
+   "id": "SIM-029",
+   "repo": "snedea/flybrain",
+   "role": "browser-neural",
+   "license": "MIT",
+   "status": "reproduced",
+   "install_s": 1.1,
+   "functional_s": 64.9,
+   "functional_status": "passed",
+   "total_s": 69.3,
+   "peak_mib": 232.1
+  },
+  {
+   "id": "SIM-017",
+   "repo": "murthylab/flywire-network-analysis",
+   "role": "connectome-preparation",
+   "license": "MIT",
+   "status": "reproduced",
+   "install_s": 21.7,
+   "functional_s": 31.2,
+   "functional_status": "passed",
+   "total_s": 62.0,
+   "peak_mib": 1284.4
+  },
+  {
+   "id": "SIM-004",
+   "repo": "cooneypc4/larval_escape_manuscript",
+   "role": "author-analysis",
+   "license": "unresolved",
+   "status": "partial",
+   "install_s": 51.8,
+   "functional_s": null,
+   "functional_status": "blocked",
+   "total_s": 58.7,
+   "peak_mib": 627.5
+  },
+  {
+   "id": "SIM-033",
+   "repo": "YijieYin/connectome_data_prep",
+   "role": "connectome-preparation",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 29.5,
+   "functional_s": 8.1,
+   "functional_status": "passed",
+   "total_s": 42.0,
+   "peak_mib": 662.5
+  },
+  {
+   "id": "SIM-030",
+   "repo": "Stavros963/fcta",
+   "role": "connectome-analysis",
+   "license": "unresolved",
+   "status": "reproduced",
+   "install_s": 2.3,
+   "functional_s": 2.3,
+   "functional_status": "blocked",
+   "total_s": 9.2,
+   "peak_mib": 23.0
+  }
+ ],
+ "cost_totals": {
+  "install_sum_s": 8768.3,
+  "functional_sum_s": 4268.4,
+  "total_sum_s": 18341.3,
+  "total_sum_h": 5.09,
+  "peak_mib_max": 7126.8
+ },
+ "layer_coverage": {
+  "L1": {
+   "yes": 5,
+   "partial": 9,
+   "no": 18
+  },
+  "L2": {
+   "yes": 16,
+   "partial": 4,
+   "no": 12
+  },
+  "L3": {
+   "yes": 4,
+   "partial": 2,
+   "no": 26
+  },
+  "L4": {
+   "yes": 0,
+   "partial": 1,
+   "no": 31
+  }
+ },
+ "layer_rows": [
+  {
+   "id": "SIM-001",
+   "repo": "artem-x-meta/fly-arena",
+   "role": "embodied",
+   "L": [
+    "partial",
+    "yes",
+    "yes",
+    "no"
+   ],
+   "note": "REPORT SIM-001: счётчики разрядов за окно, тело, MaleCNS 166700/25582938"
+  },
+  {
+   "id": "SIM-002",
+   "repo": "chaobrain/fitting_drosophila_whole_brain_spiking_model",
+   "role": "neural-fitting",
+   "L": [
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-002: напряжения и события FiringRateNetwork на 127400 узлах"
+  },
+  {
+   "id": "SIM-003",
+   "repo": "cnqso/infinite-sugar",
+   "role": "neural",
+   "L": [
+    "no",
+    "yes",
+    "partial",
+    "no"
+   ],
+   "note": "REPORT SIM-003: браузерная сеть 139255/2700513 и физика террариума"
+  },
+  {
+   "id": "SIM-004",
+   "repo": "cooneypc4/larval_escape_manuscript",
+   "role": "author-analysis",
+   "L": [
+    "partial",
+    "no",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-004: обработка личиночных данных, полный анализ не выполнен"
+  },
+  {
+   "id": "SIM-005",
+   "repo": "emebeiran/connconstr",
+   "role": "method-comparator",
+   "L": [
+    "partial",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-005: состояния RNN, авторский пример Figure 5 на hemibrain"
+  },
+  {
+   "id": "SIM-006",
+   "repo": "eonsystemspbc/fly-brain",
+   "role": "neural",
+   "L": [
+    "partial",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-006: Parquet с flywire_id, FlyWire v783 138639/15091983"
+  },
+  {
+   "id": "SIM-007",
+   "repo": "erankopel/maleCNS-depth",
+   "role": "connectome-preparation",
+   "L": [
+    "yes",
+    "no",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-007: граф MaleCNS 166700/25582938, сумма весов 124177617"
+  },
+  {
+   "id": "SIM-008",
+   "repo": "flyconnectome/2025malecns",
+   "role": "connectome-preparation",
+   "L": [
+    "partial",
+    "no",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-008: шесть таблиц прочитаны, полный ноутбук v0.9 — код 137"
+  },
+  {
+   "id": "SIM-009",
+   "repo": "gauravvvvvvvvvv/flybox",
+   "role": "browser-neural",
+   "L": [
+    "partial",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-009: компактный MaleCNS 166700/25088107 в браузере"
+  },
+  {
+   "id": "SIM-010",
+   "repo": "hsseung/OpticLobe.jl",
+   "role": "connectome-preparation",
+   "L": [
+    "yes",
+    "no",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-010: связность v783, один штатный тест не прошёл"
+  },
+  {
+   "id": "SIM-011",
+   "repo": "htem/BANC-project",
+   "role": "connectome-preparation",
+   "L": [
+    "yes",
+    "partial",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-011: дискретный каскад BANC v888 на подграфе"
+  },
+  {
+   "id": "SIM-012",
+   "repo": "htem/FANC_auto_recon",
+   "role": "connectome-preparation",
+   "L": [
+    "partial",
+    "no",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-012: координаты и SWC, живые CAVE-запросы не проверены"
+  },
+  {
+   "id": "SIM-013",
+   "repo": "jajmcallister/Conn_ESN_Paper",
+   "role": "method-comparator",
+   "L": [
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-013: состояния ESN и задача памяти, безразмерные выходы"
+  },
+  {
+   "id": "SIM-014",
+   "repo": "JNLiew/flylif_orientation_maps",
+   "role": "neural",
+   "L": [
+    "no",
+    "partial",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-014: LIF только на четырёх нейронах, полный загрузчик не завершился"
+  },
+  {
+   "id": "SIM-015",
+   "repo": "legacyindiesubmissions-ai/claude-fly",
+   "role": "embodied",
+   "L": [
+    "no",
+    "yes",
+    "yes",
+    "no"
+   ],
+   "note": "REPORT SIM-015: спайковые состояния, embodied CLI, 888/960/767/888 спайков"
+  },
+  {
+   "id": "SIM-016",
+   "repo": "MakazhanAlpamys/soup-connectome",
+   "role": "neural",
+   "L": [
+    "partial",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-016: граф 211577/24678466, дискретные события CPU/WebGPU"
+  },
+  {
+   "id": "SIM-017",
+   "repo": "murthylab/flywire-network-analysis",
+   "role": "connectome-preparation",
+   "L": [
+    "yes",
+    "no",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-017: статистики связности v630, структурные контроли"
+  },
+  {
+   "id": "SIM-018",
+   "repo": "nalin-dhiman/Connectome-Constrained-Neural-Networks",
+   "role": "neural",
+   "L": [
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-018: активность на 45669 узлах, 250000 перестановок"
+  },
+  {
+   "id": "SIM-019",
+   "repo": "nalin-dhiman/ScaleBreak-FlyVis",
+   "role": "method-comparator",
+   "L": [
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-019: 66 стимулов x 12 кадров x 721 вход, ответы 65 типов"
+  },
+  {
+   "id": "SIM-020",
+   "repo": "NeLy-EPFL/flygym",
+   "role": "body-environment",
+   "L": [
+    "no",
+    "no",
+    "yes",
+    "no"
+   ],
+   "note": "REPORT SIM-020: FlyGym 2.1, трёхсекундные сценарии тела, NPZ/CSV/видео"
+  },
+  {
+   "id": "SIM-021",
+   "repo": "NeLy-EPFL/flygym-gymnasium",
+   "role": "body-environment-compatibility",
+   "L": [
+    "no",
+    "no",
+    "yes",
+    "no"
+   ],
+   "note": "REPORT SIM-021: FlyGym Gymnasium, секундные сценарии, 23 штатных теста"
+  },
+  {
+   "id": "SIM-022",
+   "repo": "Neuromorphicism/fly-brain-snntorch",
+   "role": "neural",
+   "L": [
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-022: 14617575 событий за 1000 обновлений, исходные ID"
+  },
+  {
+   "id": "SIM-023",
+   "repo": "nftechie/doomfly",
+   "role": "embodied-game",
+   "L": [
+    "no",
+    "yes",
+    "partial",
+    "no"
+   ],
+   "note": "REPORT SIM-023: 514120 событий за модельную секунду, игровой аватар"
+  },
+  {
+   "id": "SIM-024",
+   "repo": "philshiu/Drosophila_brain_model",
+   "role": "neural",
+   "L": [
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-024: 1246 событий за 100 мс, FlyWire ID, 52793639 контактов"
+  },
+  {
+   "id": "SIM-025",
+   "repo": "rdarie/modular-bionic-interface-2026",
+   "role": "human-neural-interface-comparator",
+   "L": [
+    "no",
+    "no",
+    "no",
+    "partial"
+   ],
+   "note": "REPORT SIM-025: обработка записанных LFP/TENS/EMG, не оператор"
+  },
+  {
+   "id": "SIM-026",
+   "repo": "seung-lab/FlyConnectome",
+   "role": "connectome-preparation",
+   "L": [
+    "yes",
+    "no",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-026: сегментация, 83 меша, 3813022 вершины"
+  },
+  {
+   "id": "SIM-027",
+   "repo": "smpuglie/Pugliese_2026",
+   "role": "motor-cpg",
+   "L": [
+    "no",
+    "partial",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-027: rate-модель MANC 4604x2001, не спайки"
+  },
+  {
+   "id": "SIM-029",
+   "repo": "snedea/flybrain",
+   "role": "browser-neural",
+   "L": [
+    "no",
+    "partial",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-029: 139255/2698236, 120 тактов без физической длительности"
+  },
+  {
+   "id": "SIM-030",
+   "repo": "Stavros963/fcta",
+   "role": "connectome-analysis",
+   "L": [
+    "no",
+    "no",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-030: только сохранённые сводки, численного конвейера нет"
+  },
+  {
+   "id": "SIM-031",
+   "repo": "TuragaLab/flyvis",
+   "role": "visual-neural",
+   "L": [
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-031: зрительная сеть, модельные ID не равны FlyWire root ID"
+  },
+  {
+   "id": "SIM-032",
+   "repo": "TuragaLab/wormvae",
+   "role": "other-organism-comparator",
+   "L": [
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-032: состояния C. elegans и флуоресценция"
+  },
+  {
+   "id": "SIM-033",
+   "repo": "YijieYin/connectome_data_prep",
+   "role": "connectome-preparation",
+   "L": [
+    "partial",
+    "no",
+    "no",
+    "no"
+   ],
+   "note": "REPORT SIM-033: личиночные матрицы 2952x2952, 63545 связей"
+  }
+ ],
+ "pair_coverage_full": {
+  "L1|L1": 5,
+  "L1|L2": 0,
+  "L1|L3": 0,
+  "L1|L4": 0,
+  "L2|L1": 0,
+  "L2|L2": 16,
+  "L2|L3": 2,
+  "L2|L4": 0,
+  "L3|L1": 0,
+  "L3|L2": 2,
+  "L3|L3": 4,
+  "L3|L4": 0,
+  "L4|L1": 0,
+  "L4|L2": 0,
+  "L4|L3": 0,
+  "L4|L4": 0
+ },
+ "pair_coverage_any": {
+  "L1|L1": 14,
+  "L1|L2": 6,
+  "L1|L3": 1,
+  "L1|L4": 0,
+  "L2|L1": 6,
+  "L2|L2": 20,
+  "L2|L3": 4,
+  "L2|L4": 0,
+  "L3|L1": 1,
+  "L3|L2": 4,
+  "L3|L3": 6,
+  "L3|L4": 0,
+  "L4|L1": 0,
+  "L4|L2": 0,
+  "L4|L3": 0,
+  "L4|L4": 1
+ },
+ "full_layer_count": {
+  "0": 9,
+  "1": 21,
+  "2": 2
+ },
+ "full_layer_ids": {
+  "0": [
+   "SIM-004",
+   "SIM-008",
+   "SIM-012",
+   "SIM-014",
+   "SIM-025",
+   "SIM-027",
+   "SIM-029",
+   "SIM-030",
+   "SIM-033"
+  ],
+  "1": [
+   "SIM-002",
+   "SIM-003",
+   "SIM-005",
+   "SIM-006",
+   "SIM-007",
+   "SIM-009",
+   "SIM-010",
+   "SIM-011",
+   "SIM-013",
+   "SIM-016",
+   "SIM-017",
+   "SIM-018",
+   "SIM-019",
+   "SIM-020",
+   "SIM-021",
+   "SIM-022",
+   "SIM-023",
+   "SIM-024",
+   "SIM-026",
+   "SIM-031",
+   "SIM-032"
+  ],
+  "2": [
+   "SIM-001",
+   "SIM-015"
+  ]
+ },
+ "legal_technical": {
+  "license_resolved": 10,
+  "functional_passed": 24,
+  "both": 9,
+  "both_ids": [
+   "SIM-006",
+   "SIM-001",
+   "SIM-015",
+   "SIM-020",
+   "SIM-009",
+   "SIM-024",
+   "SIM-023",
+   "SIM-029",
+   "SIM-017"
+  ],
+  "license_ok_functional_blocked": [
+   "SIM-022"
+  ],
+  "functional_ok_license_unresolved": 15
+ },
+ "assessment_flags": {
+  "biological_validation_true": 0
+ },
+ "suitable_stack": {
+  "ids": [
+   "SIM-001",
+   "SIM-006",
+   "SIM-009",
+   "SIM-015",
+   "SIM-017",
+   "SIM-020",
+   "SIM-023",
+   "SIM-024"
+  ],
+  "count": 8,
+  "total_s": 5018.6,
+  "install_s": 2954.7,
+  "functional_s": 1323.0,
+  "share_of_full_cycle": 27.4
+ },
+ "roles": {
+  "author-analysis": 1,
+  "body-environment": 1,
+  "body-environment-compatibility": 1,
+  "browser-neural": 2,
+  "connectome-analysis": 1,
+  "connectome-preparation": 8,
+  "embodied": 2,
+  "embodied-game": 1,
+  "human-neural-interface-comparator": 1,
+  "method-comparator": 3,
+  "motor-cpg": 1,
+  "neural": 7,
+  "neural-fitting": 1,
+  "other-organism-comparator": 1,
+  "visual-neural": 1
+ },
+ "role_layers": {
+  "embodied": {
+   "n": 2,
+   "L1": 0,
+   "L2": 2,
+   "L3": 2,
+   "L4": 0
+  },
+  "neural-fitting": {
+   "n": 1,
+   "L1": 0,
+   "L2": 1,
+   "L3": 0,
+   "L4": 0
+  },
+  "neural": {
+   "n": 7,
+   "L1": 0,
+   "L2": 6,
+   "L3": 0,
+   "L4": 0
+  },
+  "author-analysis": {
+   "n": 1,
+   "L1": 0,
+   "L2": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "method-comparator": {
+   "n": 3,
+   "L1": 0,
+   "L2": 3,
+   "L3": 0,
+   "L4": 0
+  },
+  "connectome-preparation": {
+   "n": 8,
+   "L1": 5,
+   "L2": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "browser-neural": {
+   "n": 2,
+   "L1": 0,
+   "L2": 1,
+   "L3": 0,
+   "L4": 0
+  },
+  "body-environment": {
+   "n": 1,
+   "L1": 0,
+   "L2": 0,
+   "L3": 1,
+   "L4": 0
+  },
+  "body-environment-compatibility": {
+   "n": 1,
+   "L1": 0,
+   "L2": 0,
+   "L3": 1,
+   "L4": 0
+  },
+  "embodied-game": {
+   "n": 1,
+   "L1": 0,
+   "L2": 1,
+   "L3": 0,
+   "L4": 0
+  },
+  "human-neural-interface-comparator": {
+   "n": 1,
+   "L1": 0,
+   "L2": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "motor-cpg": {
+   "n": 1,
+   "L1": 0,
+   "L2": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "connectome-analysis": {
+   "n": 1,
+   "L1": 0,
+   "L2": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "visual-neural": {
+   "n": 1,
+   "L1": 0,
+   "L2": 1,
+   "L3": 0,
+   "L4": 0
+  },
+  "other-organism-comparator": {
+   "n": 1,
+   "L1": 0,
+   "L2": 1,
+   "L3": 0,
+   "L4": 0
+  }
+ },
+ "nociception": {
+  "literature": {
+   "md_neurons": 30,
+   "md_ventral": 16,
+   "md_dorsal": 14,
+   "postsynaptic_vnc": 374,
+   "ascending_synapse_share": 49,
+   "cholinergic_share": 73,
+   "thermal_delta_r_over_r0": 0.6,
+   "optogenetic_flies": 236,
+   "control_flies": 160,
+   "avoidance_s": 30,
+   "source": "S029"
+  },
+  "graph": {
+   "abdominal_afferents": 1145,
+   "nerves": {
+    "AbN4": 613,
+    "AbN3": 234,
+    "AbNT": 209,
+    "AbN2": 87,
+    "AbN1": 2
+   },
+   "candidate_ids": 26,
+   "candidate_edges": 122,
+   "candidate_weight": 1336,
+   "ascending_candidates": 160,
+   "ascending_ge4": 83,
+   "threshold_crossed": 403,
+   "ascending_responding": 62,
+   "first_tick_ms": 2.0,
+   "ablation_events": 0,
+   "stimulus_ua": -9.6
+  },
+  "export": {
+   "groups_total": 63,
+   "groups_empty": 31,
+   "central_group_neurons": 21955,
+   "total_neurons": 139255,
+   "sensory_lists": 9,
+   "sensory_lists_empty": 5,
+   "taste": [
+    21,
+    21
+   ],
+   "olfaction": [
+    76,
+    78
+   ],
+   "visual": [
+    635,
+    796
+   ],
+   "auditory": [
+    14,
+    15
+   ],
+   "unresolved_ids": 164,
+   "candidate_events_10ms": 0,
+   "central_share": 15.8
+  }
+ }
+}

@@ -2,8 +2,8 @@
   "id": "PUB-002",
   "status": "draft",
   "kind": "critical_narrative_review",
-  "title_ru": "Вычислительные модели нейронных систем в нейроинженерии: источники ограничений, данные и валидация",
-  "title_en": "Computational models of neural systems in neuroengineering: sources of constraints, data and validation",
+  "title_ru": "Покрытие слоёв описания открытыми средствами моделирования нервной системы Drosophila melanogaster в задачах боли",
+  "title_en": "Coverage of description layers by open tools for modelling the Drosophila melanogaster nervous system in pain research",
   "venue": "Биомедицинская радиоэлектроника",
   "issn": "1560-4136",
   "planned_manuscript_ready": "2026-11",
@@ -14,34 +14,183 @@
   "contact_details_status": "not_supplied",
   "approvals": [],
   "table_captions_en": {
-    "1": "Axes for model comparison.",
-    "2": "Distinct model properties and evaluation procedures.",
-    "3": "Models, observations, evaluation and limitations of all included publications.",
-    "4": "Evaluation domains and admissible conclusions."
+    "1": "Coverage of the description layers (32 tools).",
+    "2": "Results of the nine checks (32 tools).",
+    "3": "Observable quantities and the limits of their transfer.",
+    "4": "Interventions and control conditions in the verified scenarios.",
+    "5": "Levels of evidence for the nociceptive pathway.",
+    "6": "Specialised spinal cord stimulation resources in the auxiliary registry."
   },
   "keywords_count": 8,
   "table_column_weights": {
     "1": [
-      0.25,
-      0.75
+      0.1,
+      0.5,
+      0.13,
+      0.13,
+      0.14
     ],
     "2": [
       0.28,
-      0.72
+      0.14,
+      0.16,
+      0.42
     ],
     "3": [
-      0.13,
-      0.235,
-      0.225,
-      0.205,
-      0.205
+      0.26,
+      0.3,
+      0.22,
+      0.22
     ],
     "4": [
+      0.3,
+      0.35,
+      0.35
+    ],
+    "5": [
+      0.15,
+      0.24,
+      0.37,
+      0.24
+    ],
+    "6": [
+      0.28,
+      0.22,
       0.25,
-      0.375,
-      0.375
+      0.25
     ]
   },
-  "figure_path": "figures/observation-scheme.png",
-  "figure_caption_en": "Figure 1. Dynamics and observation: G, connectivity; θ, dynamic parameters; x, state; Q_φ, observation operator with parameters φ; y, signal. Evaluation uses an independent, task-appropriate reference. Author-proposed schematic; graph and traces are illustrative."
+  "figure_path": "figures/layer-model.png",
+  "figure_caption_en": "Four layers of description: layer content (top) and the number of tools with full, partial and absent coverage out of 32 verified (bottom). Full coverage falls from 5 to none as the layer moves from structure towards recording.",
+  "figures": [
+    {
+      "id": 1,
+      "path": "figures/layer-model.png",
+      "caption_en": "Four layers of description: layer content (top) and the number of tools with full, partial and absent coverage out of 32 verified (bottom). Full coverage falls from 5 to none as the layer moves from structure towards recording."
+    },
+    {
+      "id": 2,
+      "path": "figures/selection-funnel.png",
+      "caption_en": "Narrowing of the set under successive selection: inventory (32), passed functional scenario (24), permissive licence and scenario together (9), full layer coverage under both conditions (8)."
+    },
+    {
+      "id": 3,
+      "path": "figures/layer-pairs.png",
+      "caption_en": "Joint full coverage of layer pairs (number of tools out of 32). The diagonal gives the number of tools with full coverage of one layer; off-diagonal cells give the number of tools with full coverage of both layers."
+    },
+    {
+      "id": 4,
+      "path": "figures/role-layers.png",
+      "caption_en": "Full layer coverage against the declared purpose of a tool. Rows are purposes, columns are layers; numbers give how many tools with that purpose cover the layer fully. Declared purpose does not determine coverage: no tool declared as a dynamics model covers structure."
+    },
+    {
+      "id": 5,
+      "path": "figures/check-overlap.png",
+      "caption_en": "Check results across tools: the number of blocked tools for each of the nine checks (a), the overlap between the software check and the functional scenario (b), and the overlap between legal status and the functional scenario (c). Both marks are present in 20 cases out of 32, legal and functional suitability — in 9."
+    },
+    {
+      "id": 6,
+      "path": "figures/event-rates.png",
+      "caption_en": "Specific event rate in the verified scenarios for three implementations with a known neuron count. Logarithmic scale; the extreme values differ by a factor of 1170."
+    },
+    {
+      "id": 7,
+      "path": "figures/nociception-evidence.png",
+      "caption_en": "Three levels of evidence for the nociceptive pathway: the publication defines the pathway, the graph permits its reconstruction under manual identifier matching, and the tool export does not contain it. The gap between the second and third levels is marked as a data defect."
+    },
+    {
+      "id": 8,
+      "path": "figures/sensory-lists.png",
+      "caption_en": "Sensory lists of one tool: identifiers matched and not found in the pinned graph across six modalities. Five lists out of nine are empty; 164 identifiers out of 910 were not found."
+    },
+    {
+      "id": 9,
+      "path": "figures/cost.png",
+      "caption_en": "Distribution of machine time across the test stages for 32 tools (a) and the relation between the total tool time and peak memory consumption (b)."
+    },
+    {
+      "id": 10,
+      "path": "figures/contract.png",
+      "caption_en": "Conditions of joint use: three contracts provided by open tools and an independently specified recording operator."
+    }
+  ],
+  "sources": {
+    "metrics": "manuscript/metrics.json",
+    "body": "manuscript/manuscript-body.md",
+    "figure_script": "figures/build_figures.py",
+    "docx_builder": "tools/build_docx.py",
+    "latex_builder": "tools/build_latex.py",
+    "pdf_builder": "tools/build_pdf.py"
+  },
+  "reference_count": 32,
+  "foreign_reference_share_note": "32 источника: все 32 зарубежные (100 %), из них 26 рецензируемых журналов (81,3 %) и 6 препринтов bioRxiv/arXiv (18,8 %); требование не менее 30 % зарубежных индексируемых источников выполнено с запасом.",
+  "abstract_ru_words": 248,
+  "abstract_en_words": 439,
+  "source_reference_count": 32,
+  "words": 8903,
+  "pages": {
+    "latex": 23,
+    "spacing15": 25,
+    "word": 38
+  },
+  "text": {
+    "words": 8903,
+    "chars": 74566,
+    "abstract_ru_words": 248,
+    "abstract_en_words": 439,
+    "pdf_pages": 23,
+    "pdf_pages_spacing15": 25,
+    "references": 32,
+    "words_main_text": 8449
+  },
+  "references_audit": {
+    "checked_at": "2026-11-24",
+    "total": 32,
+    "order": "first_citation",
+    "order_verified": true,
+    "bibliographic_fields_restored": [
+      "S744",
+      "S030",
+      "S012",
+      "S068",
+      "S048",
+      "S049",
+      "S006",
+      "S743",
+      "S222",
+      "S105",
+      "S219",
+      "S775"
+    ],
+    "crossref_verified": [
+      "S219",
+      "S775",
+      "S766",
+      "S767",
+      "S830",
+      "S363",
+      "S159",
+      "S162",
+      "S044",
+      "S285",
+      "S738",
+      "S105",
+      "S781"
+    ],
+    "preprints_without_volume": [
+      "S029",
+      "S848",
+      "S855",
+      "S856",
+      "S858",
+      "S876"
+    ],
+    "note": "Том, выпуск и страницы восстановлены по Crossref; у препринтов идентификатором служит DOI."
+  },
+  "chars": 74566,
+  "words_main_text": 8449,
+  "pdf_pages": 24,
+  "pdf_pages_spacing15": 25,
+  "figure_count": 10,
+  "table_count": 6
 }

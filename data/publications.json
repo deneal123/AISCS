@@ -72,8 +72,8 @@
     },
     {
       "id": "PUB-002",
-      "slug": "neural-models-review",
-      "title": "Вычислительные модели нейронных систем в нейроинженерии: источники ограничений, данные и валидация",
+      "slug": "drosophila-tools-review",
+      "title": "Покрытие слоёв описания открытыми средствами моделирования нервной системы Drosophila melanogaster в задачах боли",
       "kind": "critical_narrative_review",
       "language": "ru",
       "venue": "Биомедицинская радиоэлектроника",
@@ -147,8 +147,8 @@
     {
       "id": "PUB-003",
       "slug": "connectome-ecap-review",
-      "title": "Коннектомно-ограниченное предобучение для биофизического моделирования вызванных составных потенциалов действия при стимуляции спинного мозга: предпосылки и критерии проверки",
-      "kind": "critical_narrative_review",
+      "title": "Разрыв между клиническими корпусами и открытыми средствами моделирования при стимуляции спинного мозга",
+      "kind": "analytical_review",
       "language": "ru",
       "venue": "Биомедицинская радиоэлектроника",
       "status": "draft",
@@ -229,7 +229,7 @@
           "target_construct": "clinical_scs_response"
         }
       ],
-      "title_en": "Connectome-constrained pretraining for biophysical modelling of evoked compound action potentials during spinal cord stimulation: rationale and evaluation criteria"
+      "title_en": "The gap between clinical corpora and open modelling tools in spinal cord stimulation"
     }
   ]
 }

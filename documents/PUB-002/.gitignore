@@ -1,6 +1,14 @@
+# Производные артефакты сборки
 build/
+
+# Промежуточные файлы LaTeX в корне
 /main.pdf
-*.aux
-*.log
-*.out
+/main.aux
+/main.log
+/main.out
+/main.synctex.gz
 *.synctex.gz
+
+# Служебное
+~$*
+*.bak

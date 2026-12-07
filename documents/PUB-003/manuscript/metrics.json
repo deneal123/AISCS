@@ -1,0 +1,335 @@
+{
+ "provenance": {
+  "extraction": "R:\\Aspa\\materials\\publications\\documents\\PUB-001\\neiro-miet\\ru\\review\\extraction.csv",
+  "extraction_sha256": "331d6f948d1efeea5f6c393ac549965828c906c97b2c72e454355c8c3ffa4775",
+  "registry": "R:\\Aspa\\simulations\\data\\registry.json",
+  "registry_sha256": "7b788ed8f1cf5667d42c7135c78ac6ae91fb46d43d0e2d74afbe0d8d9d60ac9f",
+  "records": 130
+ },
+ "clinical": {
+  "records": 130,
+  "model_studies": 98,
+  "chain": [
+   130,
+   125,
+   32,
+   11,
+   7
+  ],
+  "chain_nested": [
+   130,
+   125,
+   31,
+   11,
+   0
+  ],
+  "joint_all_four": 0,
+  "links": {
+   "target": {
+    "yes": 125,
+    "no": 5,
+    "denominator": 130
+   },
+   "person": {
+    "yes": 32,
+    "no": 98,
+    "denominator": 130
+   },
+   "external": {
+    "yes": 11,
+    "no": 119,
+    "denominator": 130
+   },
+   "reported_interval": {
+    "yes": 7,
+    "no": 123,
+    "denominator": 130
+   }
+  },
+  "model_rates": {
+   "person": {
+    "yes": 30,
+    "n": 98
+   },
+   "external": {
+    "yes": 11,
+    "n": 98
+   },
+   "clinical": {
+    "yes": 59,
+    "n": 98
+   },
+   "calibration": {
+    "yes": 0,
+    "n": 98
+   },
+   "uncertainty": {
+    "yes": 1,
+    "n": 98
+   },
+   "reported_interval": {
+    "yes": 3,
+    "n": 98
+   }
+  },
+  "nesting_all": {
+   "a": 11,
+   "b": 21,
+   "c": 0,
+   "d": 98,
+   "p": 4.439635142929727e-08
+  },
+  "nesting_models": {
+   "a": 11,
+   "b": 19,
+   "c": 0,
+   "d": 68,
+   "p": 4.875482426408252e-07
+  },
+  "era": {
+   "recent": {
+    "n": 39,
+    "person": 16,
+    "external": 8
+   },
+   "early": {
+    "n": 59,
+    "person": 14,
+    "external": 3
+   },
+   "fisher_person": 0.07787145966483316,
+   "fisher_external": 0.023934323007559693
+  },
+  "ecap": {
+   "n": 12,
+   "person": 2,
+   "external": 0,
+   "access": {
+    "controlled": 1,
+    "not_reported": 8,
+    "closed": 3
+   },
+   "ids": [
+    "R0108",
+    "R0155",
+    "R0158",
+    "R0159",
+    "R0160",
+    "R0161",
+    "R0178",
+    "R0200",
+    "R0230",
+    "R0271",
+    "R0339",
+    "R0352"
+   ]
+  },
+  "access": {
+   "open": 13,
+   "on_request": 10,
+   "closed": 7,
+   "not_reported": 91,
+   "partial": 3,
+   "controlled": 6
+  },
+  "access_models": {
+   "open": 9,
+   "on_request": 5,
+   "closed": 4,
+   "not_reported": 74,
+   "partial": 2,
+   "controlled": 4
+  },
+  "subjects": {
+   "reported": 47,
+   "median": 75,
+   "min": 4,
+   "max": 24211,
+   "below_100": 31,
+   "at_least_1000": 3
+  },
+  "sensitivity": {
+   "strict_joint": 0,
+   "permissive_joint": 86,
+   "permissive_rule": "NR и пустое поле считаются выполненными"
+  }
+ },
+ "tools": {
+  "n": 32,
+  "layers": {
+   "L1": {
+    "yes": 5,
+    "partial": 9,
+    "no": 18
+   },
+   "L2": {
+    "yes": 16,
+    "partial": 4,
+    "no": 12
+   },
+   "L3": {
+    "yes": 4,
+    "partial": 2,
+    "no": 26
+   },
+   "L4": {
+    "yes": 0,
+    "partial": 1,
+    "no": 31
+   }
+  },
+  "pairs": {
+   "L1&L2": {
+    "observed": 0,
+    "expected": 2.5,
+    "fisher_p": 0.04338153503893215
+   },
+   "L1&L3": {
+    "observed": 0,
+    "expected": 0.62,
+    "fisher_p": 1.0
+   },
+   "L1&L4": {
+    "observed": 0,
+    "expected": 0.0,
+    "fisher_p": 1.0
+   },
+   "L2&L3": {
+    "observed": 2,
+    "expected": 2.0,
+    "fisher_p": 1.0
+   },
+   "L2&L4": {
+    "observed": 0,
+    "expected": 0.0,
+    "fisher_p": 1.0
+   },
+   "L3&L4": {
+    "observed": 0,
+    "expected": 0.0,
+    "fisher_p": 1.0
+   }
+  },
+  "full_counts": {
+   "0": 9,
+   "1": 21,
+   "2": 2
+  },
+  "two_full_ids": [
+   "SIM-001",
+   "SIM-015"
+  ],
+  "l1_ids": [
+   "SIM-007",
+   "SIM-010",
+   "SIM-011",
+   "SIM-017",
+   "SIM-026"
+  ],
+  "l2_ids": [
+   "SIM-001",
+   "SIM-002",
+   "SIM-003",
+   "SIM-005",
+   "SIM-006",
+   "SIM-009",
+   "SIM-013",
+   "SIM-015",
+   "SIM-016",
+   "SIM-018",
+   "SIM-019",
+   "SIM-022",
+   "SIM-023",
+   "SIM-024",
+   "SIM-031",
+   "SIM-032"
+  ],
+  "l4_any_ids": [
+   "SIM-025"
+  ],
+  "no_full_ids": [
+   "SIM-004",
+   "SIM-008",
+   "SIM-012",
+   "SIM-014",
+   "SIM-025",
+   "SIM-027",
+   "SIM-029",
+   "SIM-030",
+   "SIM-033"
+  ],
+  "any_three": 1
+ },
+ "operator": {
+  "posture": {
+   "et_exp_pct": -65.7,
+   "growth_exp_pct": 178.5,
+   "et_model_pct": -71.9,
+   "growth_model_pct": 231.5,
+   "csf_mm": [
+    2.0,
+    4.4
+   ]
+  },
+  "derived": {
+   "et_rel_err_pct": 9.4,
+   "growth_rel_err_pct": 29.7,
+   "et_bound_pct": 32.9,
+   "growth_bound_pct": 89.2,
+   "et_margin": 3.5,
+   "growth_margin": 3.0,
+   "rule": "допуск равен половине наблюдённого эффекта позы"
+  },
+  "anchors": {
+   "axon_diameter_um": [
+    8.7,
+    10.0
+   ],
+   "electrode_um": 300,
+   "electrode_height_um": 200,
+   "current_ua": [
+    50,
+    200
+   ],
+   "swine": 6
+  },
+  "power": [
+   {
+    "cv": 0.2,
+    "rel": 0.1,
+    "paired": 31.4,
+    "two_group": 62.8
+   },
+   {
+    "cv": 0.2,
+    "rel": 0.15,
+    "paired": 14.0,
+    "two_group": 27.9
+   },
+   {
+    "cv": 0.2,
+    "rel": 0.2,
+    "paired": 7.8,
+    "two_group": 15.7
+   },
+   {
+    "cv": 0.3,
+    "rel": 0.1,
+    "paired": 70.6,
+    "two_group": 141.3
+   },
+   {
+    "cv": 0.3,
+    "rel": 0.15,
+    "paired": 31.4,
+    "two_group": 62.8
+   },
+   {
+    "cv": 0.3,
+    "rel": 0.2,
+    "paired": 17.7,
+    "two_group": 35.3
+   }
+  ]
+ }
+}
