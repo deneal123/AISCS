@@ -106,7 +106,7 @@ CLI/MCP обновляют PDF рядом с исходником только �
 
 <!-- SHA256:BEGIN -->
 
-- `document/presentation.pdf`: `731c087e31b389cdaeafa5a039ee54e2c800e643b378ea7d0c109e2de49c5567`
+- `document/presentation.pdf`: `a71195c4de381500d55e2ac33f3388236419a00b6fef2fdbb596c378011521d3`
 - `document/presentation.tex`: `f54299c190a281d18ada9f9931781e9180364e1c2c66ee57a42398dd9df2c53d`
 - `document/progress.tex`: `f6211cbcc16afe7d1cdb614e1ca55f2be1cfb4fe1d0e764ad3fa5a0dac4bf562`
 - `document/config/theme.tex`: `7060ee3f5396537bf85dff9e6b52700bc5cd18a3b6b1e1d7d306ea71ae1b86c6`
