@@ -10,6 +10,7 @@
 \setsansfont{Arial}
 \setmonofont{Courier New}
 \usefonttheme{professionalfonts}
+\definecolor{footgrey}{gray}{0.54}
 \setbeamercolor{normal text}{fg=black,bg=white}
 \setbeamercolor{structure}{fg=black}
 \setbeamercolor{frametitle}{fg=black,bg=white}
@@ -25,7 +26,7 @@
 \setbeamertemplate{itemize item}{\textbullet}
 \setbeamertemplate{itemize subitem}{\textendash}
 \setbeamertemplate{frametitle}{\vspace{4mm}\centering\hyphenpenalty=10000\exhyphenpenalty=10000\insertframetitle\par\vspace{3mm}}
-\setbeamertemplate{footline}{\hfill\fontsize{12}{14.4}\selectfont\insertframenumber/\inserttotalframenumber\hspace{9mm}\vspace{4mm}}
+\setbeamertemplate{footline}{\hfill{\color{footgrey}\fontsize{12}{14.4}\selectfont\insertframenumber/\inserttotalframenumber}\hspace{9mm}\vspace{4mm}}
 \setbeamertemplate{caption}[numbered]
 \setbeamerfont{caption}{size=\fontsize{14}{16.8}\selectfont}
 \newcommand{\SourceNote}[1]{\par\vspace{\SourceNoteGap}{\fontsize{10}{13}\selectfont #1\par}}
