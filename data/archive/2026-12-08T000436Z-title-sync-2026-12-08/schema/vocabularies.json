@@ -39,6 +39,7 @@
     "self_reported_pain",
     "experimental_pain_class",
     "facial_pain_expression",
+    "chronic_pain_case_status",
     "clinical_function",
     "scs_response",
     "ecap_neural_recruitment",
@@ -47,7 +48,8 @@
     "unavailable_after_search",
     "future_neuropathic_pain_onset",
     "nociceptor_translatomic_response",
-    "mixed_pain_benchmark_labels"
+    "mixed_pain_benchmark_labels",
+    "observer_rated_pain"
   ],
   "access_status": [
     "open",
@@ -142,8 +144,8 @@
     "XAI_этика",
     "агентный_AI",
     "генеративные_модели",
-    "исправление",
     "датасет",
+    "исправление",
     "диссертация",
     "кросс_субъект",
     "метод",

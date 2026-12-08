@@ -1,0 +1,139 @@
+{
+  "snapshot_at": "2026-12-08T00:04:36+00:00",
+  "status": "immutable_pre_publish_snapshot",
+  "label": "title-sync-2026-12-08",
+  "files": [
+    {
+      "name": "records.json",
+      "bytes": 8017508,
+      "sha256": "299F0D99D9E40924AA568A8E86E1CC00D9206C06CE3DD39DEF3FEEE356D38C27"
+    },
+    {
+      "name": "clusters.json",
+      "bytes": 1085768,
+      "sha256": "865380064E5FED15D2853C131767D6443928BE6654B604C86A7B047E63597D5E"
+    },
+    {
+      "name": "ST.json",
+      "bytes": 382185,
+      "sha256": "CF99DD3373925BC4632763E594FAC9CF4A46A053DA182006E2AE1AD644F23EA2"
+    },
+    {
+      "name": "aliases.json",
+      "bytes": 39367,
+      "sha256": "7370FDED9AFC87099EBE6291514C0D5B7C1D2DC168EE8F78572C6E77E40BE840"
+    },
+    {
+      "name": "schema/vocabularies.json",
+      "bytes": 3993,
+      "sha256": "53BD4DCC875FC12D8FE02A982D2400F4F4C96C7900CBEA8725115613548A1607"
+    },
+    {
+      "name": "schema/source-record.schema.json",
+      "bytes": 9683,
+      "sha256": "B7F91C5386E3BBE38BB97EF3B2121A3A3AA7F5F800C092733197A5264DDF58A1"
+    },
+    {
+      "name": "audits/summary/audit-report.json",
+      "bytes": 18358,
+      "sha256": "1E051B6F90E833D3309BC29165E3B2AB93D3C75EFC280755969B5B0BFD8B4060"
+    },
+    {
+      "name": "audits/summary/validation-log.json",
+      "bytes": 649113,
+      "sha256": "4F943BA5CBE4AB3F50E3CCB4708067488A41AC657C6DF02FCAAE8CC1E894B63B"
+    },
+    {
+      "name": "evidence/evidence-matrix.json",
+      "bytes": 393252,
+      "sha256": "1FF799B8A8172621609B83DD2B48B11D8284A08617B7073DA8731E47854AB704"
+    },
+    {
+      "name": "evidence/evidence-review-ledger.json",
+      "bytes": 29948,
+      "sha256": "7C9B2CDA15DFCE91B77E27DAA1E9355ED913521A6456F13D386F54A8387F2220"
+    },
+    {
+      "name": "research/scientific-contract.json",
+      "bytes": 26701,
+      "sha256": "CFD6493CAB5C0AA9D3F942D13D1A43395344BC21DFEA35C6DDA50E4EDA25476A"
+    },
+    {
+      "name": "evidence/human-dataset-matrix.json",
+      "bytes": 14467,
+      "sha256": "23C57DE7BCD3A37EF1C3EC99763104C12D9066D8CEEEC5D37775C689BAA7F97F"
+    },
+    {
+      "name": "audits/summary/completeness-report.json",
+      "bytes": 275,
+      "sha256": "3EF7F5B331977734882418E1DEABF8AE9850277214ECB6CD3E4C298EB6EBCD48"
+    },
+    {
+      "name": "audits/search/search-protocol.json",
+      "bytes": 222798,
+      "sha256": "6BF9DBDC5FF47441AEFE33392F36DFE89C9C0C4B3AE9992FD8E2FDF43DDD5C34"
+    },
+    {
+      "name": "research/novelty-landscape.json",
+      "bytes": 118884,
+      "sha256": "7D09944992B81D2B219087DDF6681DD2186E7E5BA7ECB3C9261D7E4A2C5752EA"
+    },
+    {
+      "name": "research/dissertation-concept.json",
+      "bytes": 17148,
+      "sha256": "642DAC88B8BEDA14CEDCCD66B1D49887ABBF792C0E2951E0B5CF07CC365D60FA"
+    },
+    {
+      "name": "audits/drosophila/runtime-audit.json",
+      "bytes": 5975,
+      "sha256": "8D2C3D0A620BB1DAF900332A329AB077BE2F4D4F07701ED2504FA8A44F5A5B77"
+    },
+    {
+      "name": "audits/ecap-scs/ecap-scs-audit.json",
+      "bytes": 79814,
+      "sha256": "4E9B15237920F92FB6A4FC6B23AC7FF97562FA5C1ED448E2335BD3A985B62E7B"
+    },
+    {
+      "name": "audits/drosophila/drosophila-connectome-audit.json",
+      "bytes": 103531,
+      "sha256": "810C9C96571AFEF4C7B943588AE6FB4B27ED6E9B7DF1E90777FA1BD0DCC5CD02"
+    },
+    {
+      "name": "audits/drosophila/drosophila-nociception-audit.json",
+      "bytes": 240447,
+      "sha256": "799F0770533FC9345407F0F78C1F4FD0DF899528358D72CA53E2DCAAC225ADC8"
+    },
+    {
+      "name": "audits/transfer/synthetic-domain-audit.json",
+      "bytes": 31858,
+      "sha256": "701D5A2A56204874CB518E4194C9139B8CE79C1D4FDE5D838C7AB0A6798E5AD6"
+    },
+    {
+      "name": "audits/transfer/ns06-prior-art-audit.json",
+      "bytes": 125619,
+      "sha256": "5140F5769DCB435C35EB7A045FB75747E89F4343DAB13FF395634B2157A22567"
+    },
+    {
+      "name": "audits/ecap-scs/scs-outcome-audit.json",
+      "bytes": 35844,
+      "sha256": "1D590A655106C18F90A6CD1186E815273E20DE27B3313594A0756BB4EA9C362A"
+    },
+    {
+      "name": "audits/ecap-scs/ns11-prediction-audit.json",
+      "bytes": 71571,
+      "sha256": "910D372217407AA9F748D9959C97F1C61F2FECC92BB3000B481068EBDBA4D52C"
+    },
+    {
+      "name": "audits/ecap-scs/human-ecap-scs-access-audit.json",
+      "bytes": 135339,
+      "sha256": "BCA5FF90F225F5A998484D9876A5DD293087EB5766BBC0FD8C0CA647819F9BD1"
+    },
+    {
+      "name": "TODO.md",
+      "source": "../TODO.md",
+      "bytes": 33159,
+      "sha256": "D9BB4C3ED7DF510D025A6EC88F97514D9AABEFBDDF200AD84BF2B6B9372012AE"
+    }
+  ],
+  "mutation_policy": "Do not edit; publish changes only to the working research JSON files."
+}

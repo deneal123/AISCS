@@ -17,8 +17,8 @@
       "basis": "User-approved IPR revision",
       "supervisor_approved": false
     },
-    "working_title_ru": "Метод биофизического моделирования вызванных составных потенциалов действия при стимуляции спинного мозга с предобучением динамического представления на коннектомной модели Drosophila melanogaster",
-    "working_title_en": "A method for biophysical modelling of evoked compound action potentials during spinal cord stimulation with pretraining of a dynamical representation on a Drosophila melanogaster connectome model"
+    "working_title_ru": "Метод биофизического моделирования вызванных составных потенциалов действия при стимуляции спинного мозга на основе переноса динамического представления, предобученного на коннектомной модели Drosophila melanogaster",
+    "working_title_en": "A method for biophysical modelling of spinal cord stimulation evoked compound action potentials based on transferring a dynamical representation pretrained on a Drosophila melanogaster connectome model"
   },
   "entities": [
     {

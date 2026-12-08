@@ -17,9 +17,9 @@
 или доработки оператора. Этого разделения ещё нет в полученных данных —
 оно составляет условие будущего протокола.
 
-**RU:** Метод биофизического моделирования вызванных составных потенциалов действия при стимуляции спинного мозга с предобучением динамического представления на коннектомной модели Drosophila melanogaster.
+**RU:** Метод биофизического моделирования вызванных составных потенциалов действия при стимуляции спинного мозга на основе переноса динамического представления, предобученного на коннектомной модели Drosophila melanogaster.
 
-**EN:** A method for biophysical modelling of evoked compound action potentials during spinal cord stimulation with pretraining of a dynamical representation on a Drosophila melanogaster connectome model.
+**EN:** A method for biophysical modelling of spinal cord stimulation evoked compound action potentials based on transferring a dynamical representation pretrained on a Drosophila melanogaster connectome model.
 
 Основная задача — моделирование кривой роста человеческого ECAP. Источник
 предобучения — начальные параметры временного модуля на коннектомной динамике

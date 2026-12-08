@@ -1,8 +1,8 @@
 {
   "meta": {
     "schema_version": "1.0.0",
-    "generated_at": "2026-09-25",
-    "records_count": 14,
+    "generated_at": "2026-10-01",
+    "records_count": 15,
     "gate": "G0_REVISE",
     "scope": "SCS clinical response prediction and explicit ECAP/technical/therapy-outcome contrasts"
   },
@@ -749,6 +749,59 @@
           ]
         }
       }
+    },
+    {
+      "source_id": "S903",
+      "extraction": {
+        "input_role": {
+          "state": "reported",
+          "value": "ECAP-controlled closed-loop SCS compared with open-loop operation for movement-related overstimulation during short randomized in-clinic crossover tests. ECAP is a control signal, not a pain measure.",
+          "reason": "Springer primary methods describe the device and crossover comparison.",
+          "checked_at": "2026-10-01",
+          "locators": [
+            {
+              "url": "https://link.springer.com/article/10.1007/s40122-026-00863-6",
+              "locator": "Methods > Study Design and Outcomes; Abstract"
+            }
+          ]
+        },
+        "target_role": {
+          "state": "reported",
+          "value": "Primary endpoint is perceived overstimulation during in-clinic movement; patient-reported VAS pain at 12 months is secondary exploratory follow-up, not the randomized crossover endpoint.",
+          "reason": "Primary and secondary endpoints are separated in the article.",
+          "checked_at": "2026-10-01",
+          "locators": [
+            {
+              "url": "https://link.springer.com/article/10.1007/s40122-026-00863-6",
+              "locator": "Abstract > Methods and Results; Results > Pain Relief"
+            }
+          ]
+        },
+        "study_design": {
+          "state": "reported",
+          "value": "Closed-Loop Australia, NCT05177354: 94 enrolled; 55 reached the 1-month primary endpoint; 46 have baseline and 12-month follow-up. Randomization applies to within-participant order of in-clinic CL/OL overstimulation tests, not to long-term pain outcome. Same cohort as S826 3-month report; count once.",
+          "reason": "The official paper gives stage denominators and design; no independent second cohort.",
+          "checked_at": "2026-10-01",
+          "locators": [
+            {
+              "url": "https://link.springer.com/article/10.1007/s40122-026-00863-6",
+              "locator": "Methods > Study Design; Figure 1; Results > Participant Flow and 12-Month Outcomes"
+            }
+          ]
+        },
+        "prognostic_validation": {
+          "state": "not_applicable",
+          "value": null,
+          "reason": "No prospective patient-level model predicts future pain outcome from baseline ECAP; the paper reports group follow-up and within-clinic crossover. Individual participant data are not public.",
+          "checked_at": "2026-10-01",
+          "locators": [
+            {
+              "url": "https://link.springer.com/article/10.1007/s40122-026-00863-6",
+              "locator": "Methods > Outcomes; Data Availability"
+            }
+          ]
+        }
+      }
     }
   ],
   "study_families": [
@@ -798,6 +851,24 @@
         {
           "url": "https://clinicaltrials.gov/api/v2/studies/NCT02161627",
           "locator": "Protocol acronym Panorama and randomized crossover design"
+        }
+      ]
+    },
+    {
+      "trial_id": "NCT05177354",
+      "source_ids": [
+        "S826",
+        "S903"
+      ],
+      "decision": "S826 earlier and S903 12-month reports share the Closed-Loop Australia cohort. Count one cohort. Randomized in-clinic CL/OL overstimulation comparisons do not randomize the longitudinal VAS pain result; participant-level data are not public.",
+      "locators": [
+        {
+          "url": "https://link.springer.com/article/10.1007/s40122-026-00863-6",
+          "locator": "Abstract; Methods > Study Design and Outcomes; Data Availability"
+        },
+        {
+          "url": "https://clinicaltrials.gov/study/NCT05177354",
+          "locator": "Official trial registration identifier and study record"
         }
       ]
     }

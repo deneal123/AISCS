@@ -25,7 +25,7 @@
           "S282"
         ],
         "status": "primary_locators_reused_from_reviewed_nociception_audit",
-        "locator_source": "data/drosophila-nociception-audit.json",
+        "locator_source": "data/audits/drosophila/drosophila-nociception-audit.json",
         "boundary": "The locators support the respective reported assays or review scope. Neural activity, defensive behavior, and subjective pain are distinct; S012 and S152 are reviews, and S282 imaging and behavior cohorts differ."
       }
     },
