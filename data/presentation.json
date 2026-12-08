@@ -2,7 +2,7 @@
   "meta": {
     "schema_version": "1.0.0",
     "sidecar_version": "1.0.0",
-    "updated_at": "2026-10-26"
+    "updated_at": "2026-12-08"
   },
   "release_approvals": {
     "author_review": false,
@@ -12,7 +12,7 @@
   "documents": [
     {
       "id": "PRES-001",
-      "title": "Постановка исследования и план работы",
+      "title": "Дефицит данных, коннектом Drosophila и проверяемый перенос динамического представления",
       "kind": "research_proposal_presentation",
       "language": "ru",
       "status": "draft",
@@ -35,17 +35,17 @@
       ],
       "traceability": [
         {
-          "section": "02-relevance",
-          "slides": "02,08",
+          "section": "02-data-deficit",
+          "slides": "02,03",
           "target_construct": "ecap_like_observation",
           "refs": [
-            "S766",
-            "S767"
+            "S105",
+            "S766"
           ]
         },
         {
-          "section": "07-neurodynamics",
-          "slides": "07",
+          "section": "06-connectome-source",
+          "slides": "06",
           "target_construct": "simulation_dynamics",
           "refs": [
             "S743",
@@ -54,8 +54,26 @@
           ]
         },
         {
-          "section": "09-transfer-metric",
-          "slides": "09,10",
+          "section": "07-tool-coverage",
+          "slides": "07",
+          "target_construct": "simulation_dynamics",
+          "refs": [
+            "S743",
+            "S744"
+          ]
+        },
+        {
+          "section": "09-operator",
+          "slides": "09",
+          "target_construct": "ecap_like_observation",
+          "refs": [
+            "S766",
+            "S767"
+          ]
+        },
+        {
+          "section": "10-transfer-metric",
+          "slides": "10",
           "target_construct": "methodological_transfer",
           "refs": [
             "S105",
@@ -63,8 +81,17 @@
           ]
         },
         {
-          "section": "18-backup-scope",
-          "slides": "18",
+          "section": "19-backup-data",
+          "slides": "19",
+          "target_construct": "ecap_like_observation",
+          "refs": [
+            "S105",
+            "S767"
+          ]
+        },
+        {
+          "section": "20-backup-scope",
+          "slides": "20",
           "target_construct": "construct_boundaries",
           "refs": [
             "S744",
@@ -74,7 +101,7 @@
         }
       ],
       "max_slides": 20,
-      "planned_slide_count": 18,
+      "planned_slide_count": 20,
       "formatting_reference": {
         "name": "БТС-41-2024-Вольхин.pptx",
         "sha256": "9bf57f14e4a97eb063fd38a01c88fbdfbab51f25883dca448f07f6e3cacc7c5e",

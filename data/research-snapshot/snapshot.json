@@ -1,9 +1,9 @@
 {
   "meta": {
     "schema_version": "1.0.0",
-    "imported_at": "2026-10-07",
+    "imported_at": "2026-12-08T00:07:09+00:00",
     "source": "aspa-research",
-    "source_fingerprint": "A66DBDEA12CE7959",
+    "source_fingerprint": "189523CBE2A537EA",
     "source_files": [
       {
         "name": "records.json",
@@ -15,7 +15,7 @@
       },
       {
         "name": "research/scientific-contract.json",
-        "sha256": "442C534B26092901FA39477036B88FD4D469702E3B738B8F93C58C0BA5FB3BB4"
+        "sha256": "CFD6493CAB5C0AA9D3F942D13D1A43395344BC21DFEA35C6DDA50E4EDA25476A"
       },
       {
         "name": "evidence/human-dataset-matrix.json",
@@ -3069,8 +3069,8 @@
         "basis": "User-approved IPR revision",
         "supervisor_approved": false
       },
-      "working_title_ru": "Метод биофизического моделирования вызванных составных потенциалов действия при стимуляции спинного мозга с предобучением динамического представления на коннектомной модели Drosophila melanogaster",
-      "working_title_en": "A method for biophysical modelling of evoked compound action potentials during spinal cord stimulation with pretraining of a dynamical representation on a Drosophila melanogaster connectome model"
+      "working_title_ru": "Метод биофизического моделирования вызванных составных потенциалов действия при стимуляции спинного мозга на основе переноса динамического представления, предобученного на коннектомной модели Drosophila melanogaster",
+      "working_title_en": "A method for biophysical modelling of spinal cord stimulation evoked compound action potentials based on transferring a dynamical representation pretrained on a Drosophila melanogaster connectome model"
     },
     "entities": [
       {

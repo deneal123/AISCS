@@ -1,0 +1,18 @@
+\begin{frame}{Рекрутирование волокон и регистрация ECAP моделируются раздельно}
+\centering
+\begin{tikzpicture}[node distance=12mm]
+\node[process] (stim) {Импульс стимуляции\\ и геометрия};
+\node[process,right=of stim] (exc) {Возбуждение волокон\\ и распространение};
+\node[process,right=of exc] (reg) {Объёмная проводимость\\ и регистрация};
+\draw[flow] (stim)--(exc);\draw[flow] (exc)--(reg);
+\end{tikzpicture}
+\SlideFigureCaption{Формирование и регистрация ECAP}
+\SlideGap
+\raggedright
+\begin{itemize}
+\item Модель рекрутирования задаёт физически допустимые характеристики возбуждения волокон. Оператор регистрации преобразует их в измеряемый сигнал.
+\item Возбуждение волокон рассчитывается однократно; артефакт, шум и условия регистрации учитываются отдельно.
+\item Ценность оператора проверяется на независимых человеческих записях: без этого сигнал остаётся ECAP-подобным.
+\end{itemize}
+\SourceNote{Anaya et al., Neuromodulation, 2020. DOI: \href{https://doi.org/10.1111/ner.12965}{10.1111/ner.12965}.}
+\end{frame}
