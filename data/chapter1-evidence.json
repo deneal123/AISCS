@@ -1,13 +1,13 @@
 {
   "meta": {
     "schema_version": "1.0.0",
-    "review_date": "2026-10-24",
+    "review_date": "2026-12-08",
     "chapter": "document/chapters/01-foundations.tex",
-    "chapter_sha256": "9c64d8a584d5c4a0d8ac0f6e3f768c2345a2384df00bb96dbd2c2f503ccab3c9",
-    "ipr_sha256": "3d3c814a8eb84bd8db56525e7e5070db607c3512273512ea525da20a86e1a140",
+    "chapter_sha256": "4991cb136e0fec4310497e688b25f95bc27e98eb57cd8367055028553e461f50",
+    "ipr_sha256": "a3a9e91942ecf21889bc2e8fb2982d0b6ed5ffb8aeab241f4b0b3a95c3b07d4b",
     "generation": "g-f36b941a0426b642916d1cc1",
     "source_count": 38,
-    "snapshot_sha256": "6434a72c4cafdda3afdcf6ce375effe2cd794ad05424f62f9f4a27451ef9c880",
+    "snapshot_sha256": "327c8f1f504f8844393061045fd95566f1afb9ab0eb258afe0044d88cee98ea8",
     "bibliography_sha256": "87576ee70c3b759c595441bb3f586ddfd1270f3d5a135259a7cf1cc0bdc8ece4",
     "review_type": "critical thematic narrative review; not systematic coverage",
     "primary_check_dates": "preserved in individual source validations; not replaced by editorial date"
@@ -16,50 +16,11 @@
     {
       "section": "01-foundations",
       "subsection": "1.1",
-      "title": "Физический стимул, нейронная реакция и защитное поведение Drosophila",
-      "slides": null,
-      "target_construct": "construct_boundaries",
-      "refs": [
-        "S029",
-        "S031",
-        "S212",
-        "S285",
-        "S778",
-        "S780",
-        "S781",
-        "S795",
-        "S810",
-        "S901",
-        "S910"
-      ]
-    },
-    {
-      "section": "01-foundations",
-      "subsection": "1.2",
-      "title": "Коннектомы Drosophila и анатомические ограничения нейродинамических моделей",
-      "slides": null,
-      "target_construct": "simulation_dynamics",
-      "refs": [
-        "S212",
-        "S285",
-        "S738",
-        "S739",
-        "S741",
-        "S743",
-        "S744",
-        "S774",
-        "S775",
-        "S854",
-        "S904"
-      ]
-    },
-    {
-      "section": "01-foundations",
-      "subsection": "1.3",
-      "title": "Формирование ECAP и измерительный канал системы стимуляции спинного мозга",
+      "title": "Измерительный канал стимуляции спинного мозга и требования к целевой переменной",
       "slides": null,
       "target_construct": "ecap_like_observation",
       "refs": [
+        "S105",
         "S159",
         "S162",
         "S285",
@@ -74,38 +35,58 @@
     },
     {
       "section": "01-foundations",
+      "subsection": "1.2",
+      "title": "Дефицит данных и требования к проверке в области нейростимуляции",
+      "slides": null,
+      "target_construct": "clinical_scs_response",
+      "refs": [
+        "S105",
+        "S767",
+        "S787",
+        "S789"
+      ]
+    },
+    {
+      "section": "01-foundations",
+      "subsection": "1.3",
+      "title": "Коннектом Drosophila как домен-источник динамического представления",
+      "slides": null,
+      "target_construct": "simulation_dynamics",
+      "refs": [
+        "S029",
+        "S031",
+        "S212",
+        "S286",
+        "S738",
+        "S739",
+        "S741",
+        "S743",
+        "S744",
+        "S774",
+        "S775",
+        "S778",
+        "S795",
+        "S810",
+        "S854",
+        "S892",
+        "S900",
+        "S901",
+        "S904",
+        "S909",
+        "S910"
+      ]
+    },
+    {
+      "section": "01-foundations",
       "subsection": "1.4",
-      "title": "Методы моделирования нейродинамики, формирования ECAP и переноса представлений",
+      "title": "Сопоставление двух доменов и условие проверяемого переноса",
       "slides": null,
       "target_construct": "methodological_transfer",
       "refs": [
         "S149",
         "S212",
         "S285",
-        "S286",
-        "S743",
-        "S766",
-        "S767",
-        "S775",
-        "S789",
-        "S836",
-        "S873",
-        "S876",
-        "S877",
-        "S892",
-        "S900",
-        "S909"
-      ]
-    },
-    {
-      "section": "01-foundations",
-      "subsection": "1.5",
-      "title": "Сравнительный анализ существующих подходов и выбор методов сравнения",
-      "slides": null,
-      "target_construct": "methodological_transfer",
-      "refs": [
-        "S149",
-        "S212",
+        "S739",
         "S741",
         "S743",
         "S744",
@@ -114,29 +95,38 @@
         "S767",
         "S775",
         "S854",
+        "S873",
+        "S876",
         "S877",
         "S892"
       ]
     },
     {
       "section": "01-foundations",
-      "subsection": "1.6",
-      "title": "Требования к исходным данным и экспериментальной проверке",
+      "subsection": "1.5",
+      "title": "Контрольные сравнения и разделение возможных эффектов",
       "slides": null,
-      "target_construct": "ecap_like_observation",
+      "target_construct": "methodological_transfer",
+      "refs": [
+        "S741",
+        "S743",
+        "S854"
+      ]
+    },
+    {
+      "section": "01-foundations",
+      "subsection": "1.6",
+      "title": "Требования к исходным данным и вопросы, выносимые на следующую главу",
+      "slides": null,
+      "target_construct": "methodological_transfer",
       "refs": [
         "S105",
-        "S149",
-        "S159",
         "S212",
         "S285",
         "S743",
         "S746",
         "S766",
         "S767",
-        "S780",
-        "S781",
-        "S787",
         "S836",
         "S904"
       ]

@@ -1,0 +1,242 @@
+{
+  "snapshot_at": "2026-12-08T00:05:49+00:00",
+  "status": "immutable_sidecar_snapshot",
+  "label": "pre-research-import",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4815,
+      "sha256": "EF92F795B613FDEF519F7E3ECCBE73607729F6BB15755350075685045D25FDCD"
+    },
+    {
+      "path": "SKILL.md",
+      "bytes": 4372,
+      "sha256": "780E53B973FE09229E7ED0D6ED95D253141CD4B552965BED7945A07A7E340E5A"
+    },
+    {
+      "path": "TODO.md",
+      "bytes": 7228,
+      "sha256": "65D6ADFEBAB8EBD8B5A8CF60DC702B30A7EB05DCF8650938527425BD037B24B6"
+    },
+    {
+      "path": "data/bibliography.json",
+      "bytes": 305133,
+      "sha256": "87576EE70C3B759C595441BB3F586DDFD1270F3D5A135259A7CF1CC0BDC8ECE4"
+    },
+    {
+      "path": "data/chapter1-evidence.json",
+      "bytes": 686992,
+      "sha256": "4B81CDD9B02416069A42DD979AD678F5DE2EEDF97563C7983FC02CE2155BD1C5"
+    },
+    {
+      "path": "data/document-registry.schema.json",
+      "bytes": 1520,
+      "sha256": "CA840D82D1704F8A3F2446A7359C5FA5E4A948B604FA1C15FF86C5D813FFB667"
+    },
+    {
+      "path": "data/research-snapshot/snapshot.json",
+      "bytes": 1023708,
+      "sha256": "6434A72C4CAFDDA3AFDCF6CE375EFFE2CD794AD05424F62F9F4A27451EF9C880"
+    },
+    {
+      "path": "data/text.json",
+      "bytes": 5815,
+      "sha256": "9427E0F5D676ACC00DECF6365D6DADC63874289DCC74575A8863FD16B9EA1FFF"
+    },
+    {
+      "path": "docs/formatting-audit.md",
+      "bytes": 70678,
+      "sha256": "5D02CB4DA6865EEDB2B67707EFE79225B73457180F86964E44DE38E419B03D1D"
+    },
+    {
+      "path": "docs/git-branch.md",
+      "bytes": 900,
+      "sha256": "1BDA0569ABD40FCD045FC299570F2F6240011702494A69F97DF6E57C0FB9206B"
+    },
+    {
+      "path": "docs/outline.md",
+      "bytes": 2872,
+      "sha256": "390C4798699950720DFBCEDAF179AF75471A1306BD6F425D36C03E1E674176B7"
+    },
+    {
+      "path": "docs/БТС-41-2024-Вольхин.docx",
+      "bytes": 2617562,
+      "sha256": "E0D8053C48170E4DC65B9263C3066F01646CF64C956D0D0CAF04E45EC1C6BFC8"
+    },
+    {
+      "path": "docs/ГОСТ Р 7.0.11—2011 Диссертация и автореферат диссертации.pdf",
+      "bytes": 124148,
+      "sha256": "E7524F138BE22CC6B66C521380CB8B6515B6528EF338B9CDBCB07CD6CCAFFA1D"
+    },
+    {
+      "path": "docs/ГОСТ библ. запись 2018.pdf",
+      "bytes": 646947,
+      "sha256": "48AE8C6380DACE8DE242FA3253B6125E83E5D191AAD12AC153FDC309748648AD"
+    },
+    {
+      "path": "document/.gitignore",
+      "bytes": 72,
+      "sha256": "2AA24E918EE77D09EEF216D3666964BD988A0042DFF4FCBB83E7AD07F37FFC77"
+    },
+    {
+      "path": "document/README.md",
+      "bytes": 4696,
+      "sha256": "E031873DA240DA464F3FD6ACC9902126A13D80EDAA9D9502B6731DEFFCB8909E"
+    },
+    {
+      "path": "document/backmatter/appendices.tex",
+      "bytes": 16554,
+      "sha256": "C7464AD2B995E32F7D54E82B1108EDB0C8883908FFC80A21E5A3582CF0AD4BE8"
+    },
+    {
+      "path": "document/backmatter/bibliography-draft.tex",
+      "bytes": 125754,
+      "sha256": "92B77ECDFE8E11029C3DCF9F133B4A198F30FE5259C388DBC28520AD6D43FBFE"
+    },
+    {
+      "path": "document/backmatter/bibliography-numbers.tex",
+      "bytes": 16100,
+      "sha256": "2DE9325B2021350CCD8238C386A17ED0B961866106B53C4B225D50E5B38034F4"
+    },
+    {
+      "path": "document/backmatter/conclusion.tex",
+      "bytes": 861,
+      "sha256": "27212E80C6D95CEE64929A474624BBFDBBBAE54FBFF2A6CC46D954615E40A986"
+    },
+    {
+      "path": "document/backmatter/glossary.tex",
+      "bytes": 2019,
+      "sha256": "15CFF89C8C0630253006942CF22826B177641C54312B8638764EF8062F0B8202"
+    },
+    {
+      "path": "document/backmatter/illustrations.tex",
+      "bytes": 2653,
+      "sha256": "87720D21FCAF05C1B40E6D57E1DAA9EEDD939F239876A12C1500FCCD0EF196D4"
+    },
+    {
+      "path": "document/backmatter/references.bib",
+      "bytes": 171455,
+      "sha256": "77BF3B5EA49ADF499634FE0D11654B599206F4174A4D5416318CA0C4C1350BC4"
+    },
+    {
+      "path": "document/build.ps1",
+      "bytes": 1614,
+      "sha256": "4789B4C4F46B63DDE143178774DA76AA8F3EB50D71E489B5718166FE9028EF4D"
+    },
+    {
+      "path": "document/build/chapter1.pdf",
+      "bytes": 211950,
+      "sha256": "E98233A2E313964F957177056CAFD4B60FA87E946209CC04EBA5A627883A6073"
+    },
+    {
+      "path": "document/build/dissertation.aux",
+      "bytes": 19112,
+      "sha256": "CBD22FE362C7D1E406D3F13288FDDDA06ADB49872D5D0D6D173BD2C67383F4E8"
+    },
+    {
+      "path": "document/build/dissertation.log",
+      "bytes": 68640,
+      "sha256": "965FC962F147A833D4FDAE5751C988CD14FE0BCC0B7155B74847F1A1A54746A8"
+    },
+    {
+      "path": "document/build/dissertation.out",
+      "bytes": 26519,
+      "sha256": "55896ED424C6D586A017EE0357CC5B85BCC8AEBC447FD98D7930B440E9237C23"
+    },
+    {
+      "path": "document/build/dissertation.pdf",
+      "bytes": 387767,
+      "sha256": "92404BCC22FAD459B7F5C36706C63E19B58212AE7523794E7A6368E92E481768"
+    },
+    {
+      "path": "document/build/dissertation.toc",
+      "bytes": 8978,
+      "sha256": "6A07E416961E5875E74208EDAB6D34F41EB76075859C8D07273FA107D928F170"
+    },
+    {
+      "path": "document/chapters/00-introduction.tex",
+      "bytes": 26832,
+      "sha256": "E9027123E9F61B0B3B4C0A607D7B9FB339D4E9C990547E647C9884D8B29987DA"
+    },
+    {
+      "path": "document/chapters/01-foundations.tex",
+      "bytes": 118860,
+      "sha256": "4991CB136E0FEC4310497E688B25F95BC27E98EB57CD8367055028553E461F50"
+    },
+    {
+      "path": "document/chapters/02-data-components.tex",
+      "bytes": 2467,
+      "sha256": "DE8EC3E0D314740DF05EB012607195BF8505645B7DBE5FC03EE1AF08B1298957"
+    },
+    {
+      "path": "document/chapters/03-transfer-evaluation.tex",
+      "bytes": 5399,
+      "sha256": "E75CD78D8B9635A6E17F79C2AFD218701F10C9C69C78B92B005D1379B25439EE"
+    },
+    {
+      "path": "document/chapters/04-validation.tex",
+      "bytes": 2270,
+      "sha256": "3601D8EB4D7651C7C544459D2C97D8E34E0AC4119F90848923ADA335BDBC6CB0"
+    },
+    {
+      "path": "document/config/bibliography.tex",
+      "bytes": 1444,
+      "sha256": "3FFE96424FC2560E19A89D1B82F569AEA1FA8C1F41DB959A43BD3105140B3A1C"
+    },
+    {
+      "path": "document/config/metadata.tex",
+      "bytes": 1102,
+      "sha256": "5EF76E9DC6F8DFF4ABB95A130D26FC4F04828F246946C16E38CAABD3F5007DD4"
+    },
+    {
+      "path": "document/config/object-layout.tex",
+      "bytes": 1427,
+      "sha256": "E6868A9D87795CDE214241EDDF9DFAB06C32E51E7FB401BAB6D54D538C80E0EB"
+    },
+    {
+      "path": "document/dissertation.pdf",
+      "bytes": 396170,
+      "sha256": "768ABC5F84E81BC6FB10A2C0C0B8987FE03262B81B1048748573FC426F936194"
+    },
+    {
+      "path": "document/dissertation.tex",
+      "bytes": 4215,
+      "sha256": "4342F28AFA6CEFD2BE0EFDF31099EAC093C626EA17E1C44F5D7BF0A6A58F9C12"
+    },
+    {
+      "path": "document/figures/ecap-formation.tex",
+      "bytes": 2311,
+      "sha256": "5768125B345456AC315299C21E551D5531B10AB90C25B8C0C2E77BE744A66C52"
+    },
+    {
+      "path": "document/figures/planned-method.tex",
+      "bytes": 2929,
+      "sha256": "F832C361F3A9733365E37F0DF8C7FC5A690CC8D41C8FF623187F131B66A9678D"
+    },
+    {
+      "path": "document/frontmatter/abstract.tex",
+      "bytes": 3114,
+      "sha256": "EE750A5D6CBDF85C3052785728579F77CB85B6889D198D1FBBD0949794AC2F1D"
+    },
+    {
+      "path": "document/frontmatter/title.tex",
+      "bytes": 1113,
+      "sha256": "8F798C4234EC574528BC08ACB0218C2EBCF0BC1D8DFA5DCCE3A6CF063372FE65"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 901,
+      "sha256": "C9705A7307D62674FA54AC23EE04FFF1E4A7E7129F9F20F922D2B371032E5792"
+    },
+    {
+      "path": "sidecar.json",
+      "bytes": 772,
+      "sha256": "4E76BCDCEADCBA4D60CBCFA2483097CF0F9CBFFBAA8833C1CFA6905F96C25781"
+    },
+    {
+      "path": "uv.lock",
+      "bytes": 71733,
+      "sha256": "1078642D5AF5E22FE9978D06EA97AC50CF863A22860628AA50794441710721B4"
+    }
+  ]
+}

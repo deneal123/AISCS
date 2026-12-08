@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+TABLES = 7
 
 
 def sha256(path: Path) -> str:
@@ -73,14 +74,14 @@ def main() -> None:
     headings = re.findall(r"\\section\{([^}]+)\}", chapter)
     assert headings == [item["title"] for item in proof["section_map"]]
     assert len(headings) == 6
-    ipr = ROOT.parent / "docs/material/IPR_chistovoi-tekst_2026-2030.md"
+    ipr = ROOT.parents[2] / "docs" / "Материалы" / "IPR_chistovoi-tekst_2026-2030.md"
     if ipr.is_file():
         assert sha256(ipr) == meta["ipr_sha256"], "The IPR changed after this review"
         ipr_text = ipr.read_text(encoding="utf-8")
         assert all(heading in ipr_text for heading in headings)
     assert len(re.findall(r"\\subsection\{", chapter)) == 12
     assert "\\ResultPending" not in chapter
-    assert len(re.findall(r"\\begin\{longtable\}", chapter)) == 5
+    assert len(re.findall(r"\\begin\{longtable\}", chapter)) == TABLES
     assert len(re.findall(r"\\begin\{figure\}", chapter)) == 1
     assert len(re.findall(r"\\begin\{equation\}", chapter)) == 5
     labels = re.findall(r"\\label\{([^}]+)\}", chapter)
@@ -130,7 +131,7 @@ def main() -> None:
                 "sections": 6,
                 "sources": len(refs),
                 "citation_groups": len(groups),
-                "tables": 5,
+                "tables": 7,
                 "figures": 1,
                 "equations": 5,
                 "bibliography": 300,
