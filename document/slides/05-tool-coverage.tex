@@ -1,0 +1,25 @@
+\begin{frame}{Второй обзор: средства моделирования обрываются за пределами динамики}
+\centering
+\includegraphics[width=0.98\linewidth]{assets/generated/layers.png}
+\SlideFigureCaption{Полное, частичное и отсутствующее покрытие четырёх слоёв описания в 32 средствах моделирования}
+\SlideGap
+\raggedright
+Полное покрытие структуры имеют 5 средств, динамики --- 16, тела и среды --- 4, оператора регистрации --- ни одного. Работающих средств, то есть прошедших и программные проверки, и функциональный сценарий, --- 20 из 32; остальные двенадцать описаны, но не проверены.
+\vfill
+\begin{center}
+\begin{minipage}[t]{0.29\linewidth}\centering
+{\fontsize{26}{30}\selectfont\bfseries 32\par}
+\vspace{1mm}{\fontsize{10}{12}\selectfont средства, 778 проверок\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}\centering
+{\fontsize{26}{30}\selectfont\bfseries 20\par}
+\vspace{1mm}{\fontsize{10}{12}\selectfont проходят код и сценарий\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}\centering
+{\fontsize{26}{30}\selectfont\bfseries 0\par}
+\vspace{1mm}{\fontsize{10}{12}\selectfont покрывают оператор регистрации\par}
+\end{minipage}
+\end{center}
+\SlideGap
+\SourceNote{Второй обзор: 32 средства, 778 проверок; классификация по фактическому экспорту, а не по декларации.}
+\end{frame}

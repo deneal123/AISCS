@@ -46,7 +46,9 @@ def test_slide_limit_blocks_validation(tmp_path: Path) -> None:
     )
     checked = sidecar.validate()
     assert checked["ok"] is False
-    assert any("exceed max_slides 20" in error for error in checked["errors"])
+    assert any(
+        f"exceed max_slides {defence['max_slides']}" in error for error in checked["errors"]
+    )
     # The progress deck has no limit and does not see the defence slides.
     assert sidecar.slide_count(sidecar.get_document("PRES-002")) >= 1
 

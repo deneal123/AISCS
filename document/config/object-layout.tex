@@ -24,3 +24,15 @@
   \refstepcounter{figure}%
   {\centering\fontsize{14}{16.8}\selectfont Рис. \thefigure. #1\par}%
 }
+% Плитка с числом: значение крупно, подпись мелко. Ширина задаётся снаружи.
+\newcommand{\MetricCard}[3]{%
+  \begin{minipage}[t]{#1}%
+    \centering
+    {\fontsize{26}{30}\selectfont\bfseries #2\par}%
+    \vspace{1.2mm}%
+    {\fontsize{10}{12}\selectfont #3\par}%
+  \end{minipage}%
+}
+\newcommand{\MetricBox}[1]{%
+  \fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\vspace{1.5mm}#1\vspace{1.5mm}\end{minipage}}%
+}

@@ -1,0 +1,123 @@
+[
+  {
+    "asset": "document/assets/generated/funnel.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-001 neiro-miet/manuscript.md:67",
+      "PUB-003 metrics.json: clinical.records"
+    ],
+    "note": "Отбор публикаций первого обзора: 403 -> 130",
+    "sha256": "a9b4883f7affe0a72f89a123d9067f38a95959295fcf1f67ea870b2b06bbbc6d"
+  },
+  {
+    "asset": "document/assets/generated/access.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-003 metrics.json: clinical.access, clinical.ecap.access"
+    ],
+    "note": "Режим доступа к корпусу и к записям ECAP; ни одна запись ECAP не открыта",
+    "sha256": "c9bf3cee868d1e8f47e4123c2d226cfa9e340b05edfa2156668f5ab74702803f"
+  },
+  {
+    "asset": "document/assets/generated/chain.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-003 metrics.json: clinical.chain_nested"
+    ],
+    "note": "Цепь требований к целевой записи: 130 -> 125 -> 31 -> 11 -> 0",
+    "sha256": "d7d4893775ae1092f3269c741c1f76db52ea84d471bd8d9fc205c0e88140e7c6"
+  },
+  {
+    "asset": "document/assets/generated/layers.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-003 metrics.json: tools.layers"
+    ],
+    "note": "Покрытие четырёх слоёв описания 32 средствами моделирования",
+    "sha256": "487912d5606648da90d1c9ec92bda37e5dd993a8f3987afbc2cff547559067c9"
+  },
+  {
+    "asset": "document/assets/generated/checks.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-002 manuscript-source.md (проверки и сценарии)"
+    ],
+    "note": "Совместный исход программных проверок и функционального сценария",
+    "sha256": "e4fd1621ee427173afbaffc205eef0d089ed5e955dfb6faae679e2a3ecfada5b"
+  },
+  {
+    "asset": "document/assets/generated/rates.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-002 manuscript-source.md:161"
+    ],
+    "note": "Удельная частота событий у трёх средств: разброс в 1170 раз",
+    "sha256": "ca3583685adb38fa2d3c177528e7dbbaa7c636c59e3ebabf59883d83a59f601b"
+  },
+  {
+    "asset": "document/assets/generated/bridge.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-003 metrics.json: tools.full_counts"
+    ],
+    "note": "Средств с полным покрытием обоих слоёв: 0 из 32 при ожидании 2,5",
+    "sha256": "be51426a665522f14645d0fd42938fb4043f4a5244d01258196bc364dac27b7a"
+  },
+  {
+    "asset": "document/assets/generated/matrix.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-003: таблицы 4 и 5"
+    ],
+    "note": "Пять свойств целевого домена в двух корпусах и в объединении",
+    "sha256": "6be8fe25573d2f09dd9aaac1803404e41411575b6fb44679a491aeb27451d0bb"
+  },
+  {
+    "asset": "document/assets/generated/pair-quality.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-003 metrics.json: tools",
+      "PUB-002 manuscript-source.md:161"
+    ],
+    "note": "Работающие средства расходятся в 1170 раз по частоте событий",
+    "sha256": "ea08ed22821144d7214381932147e29c365294e5a5e345280e7a3836e55fe47e"
+  },
+  {
+    "asset": "document/assets/generated/pair-feasibility.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "PUB-003 metrics.json: operator.derived, operator.power"
+    ],
+    "note": "Допуск на оператор регистрации и объём проверки, доступный на корпусе",
+    "sha256": "6d12917f29ab1344da88a1859c24e1d64dc9388ec282589f0d28d73bc0af93bb"
+  },
+  {
+    "asset": "document/assets/generated/twin-heatmap.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl",
+      "labels, reason, current_na (126 эпизодов)"
+    ],
+    "note": "Доля эпизодов с побегом по точке стимула и току, 126 эпизодов",
+    "sha256": "06d8770d0c8890d6e64fa56b45274e9ae658d050e7ca5eb29261b01c03d9d18a"
+  },
+  {
+    "asset": "document/assets/generated/twin-dose.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl",
+      "source_cell_count, current_na, reason"
+    ],
+    "note": "Кривые набора афферентов по шести точкам стимуляции",
+    "sha256": "569fc43c1f09fd33e9adeaea0bb9386cab67d7ef702d065c3ca158c59427634b"
+  },
+  {
+    "asset": "document/assets/generated/twin-transfer.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "39-twin-dataset-2026-11-26.md, раздел 5"
+    ],
+    "note": "AUC внутри точки и точность переноса порога на удержанную точку",
+    "sha256": "1159eb8b5869b2e1e7b4d6481940e01a8b86e429a53723912e0fc289dcb2bfad"
+  }
+]

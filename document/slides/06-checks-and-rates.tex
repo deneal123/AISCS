@@ -1,0 +1,25 @@
+\begin{frame}{Проверенные средства расходятся в 1170 раз по частоте событий}
+\centering
+\includegraphics[width=0.96\linewidth]{assets/generated/pair-quality.png}
+\SlideFigureCaption{Слева: совместный исход программных проверок и функционального сценария. Справа: удельная частота событий у трёх работающих средств}
+\SlideGap
+\raggedright
+Двадцать средств проходят и проверки, и сценарий; семь имеют код без работающего сценария, четыре --- сценарий без проверок, одно не имеет ни того, ни другого. Среди работающих удельная частота событий различается в 1170 раз: 114,7 против 3,08 и 0,098 события на нейрон в секунду.
+\vspace*{1mm}
+\begin{center}
+\begin{minipage}[t]{0.29\linewidth}\centering
+{\fontsize{26}{30}\selectfont\bfseries 20 из 32\par}
+\vspace{1mm}{\fontsize{10}{12}\selectfont проходят код и сценарий\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}\centering
+{\fontsize{26}{30}\selectfont\bfseries 1170×\par}
+\vspace{1mm}{\fontsize{10}{12}\selectfont разброс удельной частоты событий\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}\centering
+{\fontsize{26}{30}\selectfont\bfseries 778\par}
+\vspace{1mm}{\fontsize{10}{12}\selectfont проверок в инвентаризации\par}
+\end{minipage}
+\end{center}
+\SlideGap
+\SourceNote{Второй обзор: исходы проверок и частоты событий; частоты пересчитаны на число нейронов модели.}
+\end{frame}
