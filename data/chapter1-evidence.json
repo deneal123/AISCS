@@ -3,7 +3,7 @@
     "schema_version": "1.0.0",
     "review_date": "2026-12-08",
     "chapter": "document/chapters/01-foundations.tex",
-    "chapter_sha256": "4991cb136e0fec4310497e688b25f95bc27e98eb57cd8367055028553e461f50",
+    "chapter_sha256": "eca72e65484447cccec82f8baecbfccf35852a8f937d5b0d48bf825d7937cb61",
     "ipr_sha256": "a3a9e91942ecf21889bc2e8fb2982d0b6ed5ffb8aeab241f4b0b3a95c3b07d4b",
     "generation": "g-f36b941a0426b642916d1cc1",
     "source_count": 38,
