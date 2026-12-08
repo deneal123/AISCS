@@ -1,30 +1,17 @@
-\begin{frame}{Первый обзор: записи ECAP существуют, но ни одна не открыта}
-\begin{minipage}[t]{0.485\linewidth}
-\centering
-\includegraphics[width=\linewidth]{assets/generated/funnel.png}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.485\linewidth}
-\centering
-\includegraphics[width=\linewidth]{assets/generated/access.png}
-\end{minipage}
-\SlideGap
-\raggedright
-Из 130 включённых работ двенадцать содержат записи ECAP, и ни одна из этих двенадцати не открывает сигнал: восемь вообще не сообщают режим доступа. Дефицит относится к целевой записи, а не к методам её обработки.
-\vfill
+\begin{frame}[t]
+\frametitle{130 клинических работ не дают ни одной записи,\\ пригодной и для обучения, и для проверки}
+
+\vspace{2mm}
 \begin{center}
-\begin{minipage}[t]{0.29\linewidth}\centering
-{\fontsize{26}{30}\selectfont\bfseries 403 $\rightarrow$ 130\par}
-\vspace{1mm}{\fontsize{10}{12}\selectfont отбор публикаций первого обзора\par}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.29\linewidth}\centering
-{\fontsize{26}{30}\selectfont\bfseries 12\par}
-\vspace{1mm}{\fontsize{10}{12}\selectfont работ с записями ECAP\par}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.29\linewidth}\centering
-{\fontsize{26}{30}\selectfont\bfseries 0\par}
-\vspace{1mm}{\fontsize{10}{12}\selectfont открытых записей ECAP\par}
-\end{minipage}
+\includegraphics[width=0.97\linewidth]{assets/generated/s02-deficit.png}
 \end{center}
-\SlideGap
-\SourceNote{Собственный отбор: 403 выявлено, 382 после снятия дубликатов, 197 запрошено, 132 получено, 130 включено. König et al., J. Neural Eng., 2025, DOI: \href{https://doi.org/10.1088/1741-2552/adbfbe}{10.1088/1741-2552/adbfbe}; Anaya et al., Neuromodulation, 2020, DOI: \href{https://doi.org/10.1111/ner.12965}{10.1111/ner.12965}.}
+
+\vspace{4mm}
+{\fontsize{13.5}{16.2}\selectfont
+Из 12 работ с записями ECAP не открыта ни одна: у 8 режим доступа не указан, 3 закрыты, 1 с контролируемым доступом.
+Внешняя проверка не встречается без межсубъектной оценки: 11 работ против 0, точный критерий Фишера $p = 4{,}4\cdot10^{-8}$.
+Расширение корпуса добавляет записи в звено, где запаса больше всего (125 из 130), а не в пустое.\par}
+
+\vfill
+\SourceNote{Отбор: 403 выявлено, 21 дубликат снят, 382 просмотрено, 197 запрошено, 132 получено, 130 включено (PRISMA 2020). DOI 10.1088/1741-2552/adbfbe}
 \end{frame}
