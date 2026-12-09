@@ -6,10 +6,10 @@
 \setmathfont{Cambria Math}
 \usetikzlibrary{arrows.meta,positioning,calc,fit}
 \geometry{paperwidth=254mm,paperheight=190.5mm}
+\usefonttheme{professionalfonts}
 \setmainfont{Arial}
 \setsansfont{Arial}
 \setmonofont{Courier New}
-\usefonttheme{professionalfonts}
 \definecolor{footgrey}{gray}{0.54}
 \setbeamercolor{normal text}{fg=black,bg=white}
 \setbeamercolor{structure}{fg=black}
@@ -21,6 +21,15 @@
 \setbeamerfont{block title}{size=\fontsize{16}{21}\selectfont,series=\bfseries}
 \setbeamerfont{block body}{size=\fontsize{14}{16.8}\selectfont}
 \setbeamersize{text margin left=12mm,text margin right=12mm}
+% Semantic size tiers: only these four are used by the frames, so the deck keeps one
+% body size and three documented reductions instead of ad-hoc fontsize values.
+\newcommand{\DeckText}{\fontsize{14}{16.8}\selectfont}
+\newcommand{\DeckDense}{\fontsize{12.6}{15.1}\selectfont}
+\newcommand{\DeckList}{\fontsize{10.8}{13}\selectfont}
+\newcommand{\DeckFine}{\fontsize{9.6}{11.6}\selectfont}
+\newcommand{\DeckReq}{\fontsize{13}{15.6}\selectfont}
+\newcommand{\DeckName}{\fontsize{22}{26.4}\selectfont}
+\newcommand{\DeckTheme}{\fontsize{17}{20.4}\selectfont}
 \input{config/object-layout.tex}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{itemize item}{\textbullet}
@@ -30,8 +39,6 @@
 \setbeamertemplate{caption}[numbered]
 \setbeamerfont{caption}{size=\fontsize{14}{16.8}\selectfont}
 \newcommand{\SourceNote}[1]{\par\vspace{\SourceNoteGap}{\fontsize{10}{13}\selectfont #1\par}}
-\newcommand{\Evidence}[1]{}
-\newcommand{\ResultPending}[1]{#1}
 \tikzset{nohyphen/.style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},process/.style={nohyphen,draw=black,fill=white,align=center,minimum height=18mm,text width=50mm,font=\fontsize{14}{16.8}\selectfont},flow/.style={-{Latex[length=3mm]},thick}}
 \input{config/metadata.tex}
 \hypersetup{pdftitle={\WorkingTitle},pdfauthor={\AuthorName},colorlinks=false}

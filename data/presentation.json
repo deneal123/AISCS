@@ -12,7 +12,7 @@
   "documents": [
     {
       "id": "PRES-001",
-      "title": "Дефицит данных, коннектом Drosophila и проверяемый перенос динамического представления",
+      "title": "Дефицит данных для нейростимулятора и перенос динамического представления с коннектома Drosophila",
       "kind": "research_proposal_presentation",
       "language": "ru",
       "status": "draft",
@@ -53,22 +53,21 @@
           ]
         },
         {
-          "section": "04-cross-domain",
+          "section": "04-statement",
           "slides": "04",
           "target_construct": "methodological_transfer",
           "refs": [
             "S105",
-            "S743",
-            "S775"
+            "S743"
           ]
         },
         {
-          "section": "05-problem-goal",
+          "section": "05-target-quantity",
           "slides": "05",
-          "target_construct": "methodological_transfer",
+          "target_construct": "ecap_like_observation",
           "refs": [
-            "S105",
-            "S743"
+            "S766",
+            "S767"
           ]
         },
         {
@@ -81,31 +80,30 @@
           ]
         },
         {
-          "section": "07-twin-transfer",
+          "section": "07-response-label",
           "slides": "07",
-          "target_construct": "ecap_like_observation",
+          "target_construct": "nociceptive_response",
           "refs": [
             "S105",
+            "S775"
+          ]
+        },
+        {
+          "section": "08-transfer",
+          "slides": "08",
+          "target_construct": "simulation_dynamics",
+          "refs": [
+            "S775",
             "S767"
           ]
         },
         {
-          "section": "08-feasibility",
-          "slides": "08",
+          "section": "09-feasibility",
+          "slides": "09",
           "target_construct": "ecap_like_observation",
           "refs": [
             "S105",
             "S766"
-          ]
-        },
-        {
-          "section": "09-contribution",
-          "slides": "09",
-          "target_construct": "methodological_transfer",
-          "refs": [
-            "S105",
-            "S743",
-            "S744"
           ]
         },
         {
