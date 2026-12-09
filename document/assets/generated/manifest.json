@@ -25,7 +25,7 @@
       "labels, reason, current_na (126 эпизодов)"
     ],
     "note": "Число побегов из трёх прогонов по шести точкам и семи токам; нули не подписаны",
-    "sha256": "58f0b54e326eb90815ed91c3caefce198043614f53bda7bd67cf95db645a90ed"
+    "sha256": "c31ab616de70b7938079458e6ddb817c3c40de7d34957b2b4e2abbf62ec3197a"
   },
   {
     "asset": "document/assets/generated/s08-response.png",
@@ -45,7 +45,7 @@
       "39-twin-dataset-2026-11-26.md, разделы 4-5"
     ],
     "note": "Набор афферентов по шести точкам, порог 200 и зона 200--833, перенос на новую точку",
-    "sha256": "b0193f6767bceca61b51a45c97ebb2ba711f82efec8e6a5f42c83ee0f5774c7c"
+    "sha256": "0eeb061f1b9f3d0cf8818c19c94da3dccf19095bd833951c3ba9a8eb5edaacef"
   },
   {
     "asset": "document/assets/generated/s10-feasibility.png",
@@ -54,7 +54,7 @@
       "PUB-003 metrics.json: operator.derived, operator.power"
     ],
     "note": "Ошибка оператора против допуска и число парных наблюдений при CV 0,2 и 0,3",
-    "sha256": "fe0f3c6d6ad8f0473d38128b50c1e1ef74c0789df8b3653d0e61a9975011a06b"
+    "sha256": "a810dcd5a7f32b52fff99be96af341567fe427dc61751f9336d459efe3dfbd7a"
   },
   {
     "asset": "document/assets/generated/s06-ecap.png",
@@ -64,35 +64,5 @@
     ],
     "note": "Форма ответа P1--N1--P2 после артефакта стимула и кривая роста с порогом и наклоном",
     "sha256": "fb848a953ccd8e0349c544d58235bfe5cc215daa79ed3ce06b13903ba9e2a44f"
-  },
-  {
-    "asset": "document/assets/generated/twin-body.png",
-    "generated_by": "scripts/prepare_twin.py",
-    "sources": [
-      "R:\\Aspa\\docs\\Материалы\\План_генератора_2026-10\\visuals\\runtime\\full-connectome\\whole-body-60ms.png"
-    ],
-    "crop": [
-      600,
-      190,
-      1400,
-      830
-    ],
-    "note": "снимок работающего двойника, яркость поднята для проектора",
-    "sha256": "01dcbb924630fa699e55dcfb77165135e1dcef4581f7692d36b55d02131ee524"
-  },
-  {
-    "asset": "document/assets/generated/twin-route.png",
-    "generated_by": "scripts/prepare_twin.py",
-    "sources": [
-      "R:\\Aspa\\docs\\Материалы\\План_генератора_2026-10\\visuals\\runtime\\body-routes\\abdominal-nerve-response.png"
-    ],
-    "crop": [
-      240,
-      150,
-      1680,
-      900
-    ],
-    "note": "снимок работающего двойника, яркость поднята для проектора",
-    "sha256": "a0a91ede8915434b7405ecb99bb4bcba4c6bc0c161fa97a3d70b688de670292b"
   }
 ]

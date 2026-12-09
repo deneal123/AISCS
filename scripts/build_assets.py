@@ -207,10 +207,10 @@ def fig_layers() -> None:
 
 # ------------------------------------------------ кадр 7: побеги по точкам
 
-SITES = [("abdomen_behavioural", "поведенческая"), ("abdomen_posterior", "заднее брюшко"),
+SITES = [("abdomen_behavioural", "брюшко поведенческое"), ("abdomen_posterior", "заднее брюшко"),
          ("abdomen_anterior", "переднее брюшко"), ("abdomen_front", "передний край"),
          ("thorax", "грудь"), ("brain", "мозг")]
-SHORT = [("abdomen_behavioural", "поведенческая"), ("abdomen_posterior", "заднее\nбрюшко"),
+SHORT = [("abdomen_behavioural", "брюшко\nповеденческое"), ("abdomen_posterior", "заднее\nбрюшко"),
          ("abdomen_anterior", "переднее\nбрюшко"), ("abdomen_front", "передний\nкрай"),
          ("thorax", "грудь"), ("brain", "мозг")]
 MICRO = {0: "0", 1200: "1,2", 2400: "2,4", 3000: "3,0", 3600: "3,6", 4800: "4,8", 9600: "9,6"}
@@ -339,7 +339,7 @@ def fig_transfer(rows) -> None:
             color=ACCENT, ha="right", va="bottom")
     ax.text(10.1, 520, "зона 200--833", fontsize=9.5, color=ACCENT, ha="right", va="center")
     ax.set_xlabel("Ток стимуляции, мкА", fontsize=10.5, labelpad=4)
-    ax.set_ylabel("Набрано афферентов", fontsize=10.5)
+    ax.set_ylabel("Возбуждено афферентов", fontsize=10.5)
     ax.set_xlim(0, 10.2)
     ax.set_ylim(0, 1520)
     clean(ax, "y", 10.5)
@@ -388,7 +388,7 @@ def fig_feasibility() -> None:
     ax.set_xlim(0, 178)
     ax.set_ylim(-0.5, 1.5)
     ax.set_xticks([0, 25, 50, 75, 100, 125])
-    ax.set_xlabel("Ошибка и допуск, % от эффекта положения тела", fontsize=10, labelpad=4)
+    ax.set_xlabel("Ошибка и допуск, % от исходного значения", fontsize=10, labelpad=4)
     clean(ax, "x", 10)
     ax.tick_params(axis="y", length=0)
 

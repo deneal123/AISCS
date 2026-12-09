@@ -21,8 +21,8 @@
 \setbeamerfont{block title}{size=\fontsize{16}{21}\selectfont,series=\bfseries}
 \setbeamerfont{block body}{size=\fontsize{14}{16.8}\selectfont}
 \setbeamersize{text margin left=12mm,text margin right=12mm}
-% Semantic size tiers: only these four are used by the frames, so the deck keeps one
-% body size and three documented reductions instead of ad-hoc fontsize values.
+% Semantic size tiers: frames use only these seven named steps, so the deck keeps one body
+% size and a small documented set of reductions instead of ad-hoc fontsize values.
 \newcommand{\DeckText}{\fontsize{14}{16.8}\selectfont}
 \newcommand{\DeckDense}{\fontsize{12.6}{15.1}\selectfont}
 \newcommand{\DeckList}{\fontsize{10.8}{13}\selectfont}
@@ -30,6 +30,7 @@
 \newcommand{\DeckReq}{\fontsize{13}{15.6}\selectfont}
 \newcommand{\DeckName}{\fontsize{22}{26.4}\selectfont}
 \newcommand{\DeckTheme}{\fontsize{17}{20.4}\selectfont}
+\newcommand{\DeckTitle}{\fontsize{20}{24}\selectfont}
 \input{config/object-layout.tex}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{itemize item}{\textbullet}
@@ -37,8 +38,8 @@
 \setbeamertemplate{frametitle}{\vspace{4mm}\centering\hyphenpenalty=10000\exhyphenpenalty=10000\insertframetitle\par\vspace{3mm}}
 \setbeamertemplate{footline}{\hfill{\color{footgrey}\fontsize{12}{14.4}\selectfont\insertframenumber/\inserttotalframenumber}\hspace{9mm}\vspace{4mm}}
 \setbeamertemplate{caption}[numbered]
-\setbeamerfont{caption}{size=\fontsize{14}{16.8}\selectfont}
-\newcommand{\SourceNote}[1]{\par\vspace{\SourceNoteGap}{\fontsize{10}{13}\selectfont #1\par}}
+\setbeamerfont{caption}{size=\DeckText}
+\newcommand{\SourceNote}[1]{\par\vspace{\SourceNoteGap}{\fontsize{10}{13}\selectfont #1\par}} % smaller than DeckFine: a source line, not body text
 \tikzset{nohyphen/.style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},process/.style={nohyphen,draw=black,fill=white,align=center,minimum height=18mm,text width=50mm,font=\fontsize{14}{16.8}\selectfont},flow/.style={-{Latex[length=3mm]},thick}}
 \input{config/metadata.tex}
 \hypersetup{pdftitle={\WorkingTitle},pdfauthor={\AuthorName},colorlinks=false}
