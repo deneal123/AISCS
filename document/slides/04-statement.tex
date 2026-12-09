@@ -37,13 +37,13 @@
 \vspace{2.4mm}
 \begin{center}
 \begin{tikzpicture}[x=1mm,y=1mm,every node/.style={nohyphen,draw,align=center,inner sep=1.2mm,
-  font=\DeckList,minimum height=12mm,text width=40mm}]
-\node (a) at (0,0) {коннектомная динамика \textit{Drosophila}};
-\node (b) at (45,0) {предобучение временного модуля};
-\node (c) at (90,0) {начальные параметры};
-\node (d) at (135,0) {дообучение на данных человека};
-\node (e) at (180,0) {биофизический оператор ECAP};
-\foreach \s/\t in {a/b,b/c,c/d,d/e}{\draw[-{Latex[length=2.2mm]},thick] (\s.east)--(\t.west);}
+  font=\DeckFine,minimum height=13mm,text width=27mm}]
+\node (a) at (0,0) {коннектомная динамика};
+\node (b) at (31.5,0) {предобучение модуля};
+\node (c) at (63,0) {начальные параметры};
+\node (d) at (94.5,0) {дообучение на человеке};
+\node (e) at (126,0) {оператор ECAP};
+\foreach \s/\t in {a/b,b/c,c/d,d/e}{\draw[-{Latex[length=1.8mm]},thick] (\s.east)--(\t.west);}
 \end{tikzpicture}
 \end{center}
 
