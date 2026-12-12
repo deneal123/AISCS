@@ -2,13 +2,14 @@
 # requires-python = ">=3.12"
 # dependencies = ["matplotlib>=3.8", "numpy>=1.26"]
 # ///
-"""Ассеты доклада PRES-001 (12 кадров).
+"""Ассеты доклада PRES-001 (11 кадров).
 
 Один рисунок --- одно утверждение: внутреннего заголовка нет, утверждение несёт
-заголовок кадра. Ширина рисунка равна ширине его показа на кадре, поэтому кегль
-подписей на слайде совпадает с заданным здесь (полный кадр --- 9,0 дюйма,
-половина кадра --- 4,3 дюйма). Источники: PUB-003 metrics.json, корпус эпизодов
-цифрового двойника, отчёт 39-twin-dataset-2026-11-26.md.
+заголовок кадра, пояснения остаются в речи спикера. Ширина рисунка равна ширине
+его показа на кадре, поэтому кегль подписей на слайде совпадает с заданным здесь
+(полный кадр --- 9,0 дюйма, половина кадра --- 4,3 дюйма). Источники: PUB-003
+metrics.json, корпус эпизодов цифрового двойника, корпус ЭКАП-совместимых
+эпизодов, обученная базовая модель.
 """
 from __future__ import annotations
 
@@ -28,6 +29,8 @@ ROOT = HERE.parent
 OUT = ROOT / "document" / "assets" / "generated"
 METRICS = ROOT.parent / "publications" / "documents" / "PUB-003" / "manuscript" / "metrics.json"
 EPISODES = Path(r"R:/Aspa/.work/connectome-routing-20261028/twin-dataset/episodes.jsonl")
+ECAP = HERE / "ecap-real.json"
+TRAINING = HERE / "training-results.json"
 
 INK = "#1a1a1a"
 DARK = "#3f3f3f"
@@ -53,11 +56,24 @@ plt.rcParams.update({
 FULL = 9.0
 HALF = 4.3
 M = json.loads(METRICS.read_text("utf-8"))
+ECAP_DATA = json.loads(ECAP.read_text("utf-8"))
+TRAIN = json.loads(TRAINING.read_text("utf-8"))
 manifest: list[dict] = []
 
 
 def dec(value: float, digits: int = 1) -> str:
     return f"{value:.{digits}f}".replace(".", ",")
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Доля и её 95 % интервал Уилсона; знаменатель --- число средств или работ."""
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)
 
 
 def save(fig, name: str, sources: list[str], note: str) -> None:
@@ -83,72 +99,81 @@ def clean(ax, grid: str = "x", size: int = 11) -> None:
     ax.tick_params(length=3.5, labelsize=size)
 
 
-# ------------------------------------------------------------ кадр 2: дефицит
+# --------------------------------------------------- кадр 3: дефицит в корпусе
 
 def fig_deficit() -> None:
     stages = ["включено в корпус",
               "целевая переменная\nотлична от класса стимула",
               "межсубъектная\nоценка",
               "внешняя\nпроверка",
-              "сообщён разброс\nоценки"]
-    vals = [130, 125, 31, 11, 0]
+              "разброс при внешней\nпроверке"]
+    vals = list(M["clinical"]["chain_nested"])
     y = np.arange(len(stages))[::-1].astype(float)
     fig, (ax, ax2) = plt.subplots(1, 2, figsize=(FULL, 4.15),
-                                  gridspec_kw={"width_ratios": [1.62, 1.0]})
+                                  gridspec_kw={"width_ratios": [1.72, 1.0]})
     colors = [MID, DARK, DARK, DARK, ACCENT]
     ax.barh(y, vals, height=0.56, color=colors, edgecolor=INK, linewidth=0.9, zorder=3)
     for yy, v in zip(y, vals, strict=True):
+        lo, hi = (round(b * 130, 3) for b in wilson(v, 130))
+        ax.errorbar(v, yy + 0.34, xerr=[[v - lo], [hi - v]], fmt="none",
+                    ecolor=INK, elinewidth=1.1, capsize=3, capthick=1.1, zorder=5)
         if v >= 60:
             ax.text(v - 3, yy, str(v), va="center", ha="right", fontsize=14,
                     fontweight="bold", color="white")
         else:
-            ax.text(v + 2.5, yy, str(v), va="center", ha="left", fontsize=14,
+            ax.text(hi + 2.0, yy, str(v), va="center", ha="left", fontsize=14,
                     fontweight="bold", color=ACCENT if v == 0 else INK)
     for i in range(len(vals) - 1):
         mid = (y[i] + y[i + 1]) / 2
         ax.text(139, mid, "\u2212" + str(vals[i] - vals[i + 1]), va="center", ha="left",
                 fontsize=11.5, color=GREY)
-    ax.text(139, y[0] + 0.44, "выбыло", va="center", ha="left", fontsize=10, color=GREY)
     ax.set_yticks(y)
     ax.set_yticklabels(stages, fontsize=11.5, linespacing=0.95)
-    ax.set_xlim(0, 158)
+    ax.set_xlim(0, 165)
     ax.set_xticks([0, 30, 60, 90, 120])
-    ax.set_xlabel("Работ, прошедших все предыдущие звенья, из 130", fontsize=10.5, labelpad=4)
+    ax.set_xlabel("Работ из 130", fontsize=10.5, labelpad=4)
     clean(ax, "x", 10.5)
     ax.tick_params(axis="y", length=0)
 
-    # Ветка записей ECAP: сколько работ их содержит и сколько открыто.
-    ax2.barh([1], [12], height=0.42, color=DARK, edgecolor=INK, linewidth=0.9, zorder=3)
-    ax2.barh([0], [12], height=0.42, color="white", edgecolor=ACCENT, linewidth=1.2,
+    ecap = M["clinical"]["ecap"]
+    ax2.barh([1], [ecap["n"]], height=0.42, color=DARK, edgecolor=INK, linewidth=0.9, zorder=3)
+    ax2.barh([0], [ecap["n"]], height=0.42, color="white", edgecolor=ACCENT, linewidth=1.2,
              hatch="///", zorder=3)
-    ax2.text(12.5, 1, "12 работ", va="center", ha="left", fontsize=12.5, fontweight="bold")
-    ax2.text(12.5, 0, "0 наборов", va="center", ha="left", fontsize=12.5,
+    for yy, k in ((1, ecap["n"]), (0, ecap["access"]["closed"] - ecap["access"]["closed"])):
+        lo, hi = (round(b * ecap["n"], 3) for b in wilson(k, ecap["n"]))
+        ax2.errorbar(k, yy, xerr=[[k - lo], [hi - k]], fmt="none",
+                     ecolor=ACCENT if k == 0 else INK, elinewidth=1.1, capsize=3.5,
+                     capthick=1.1, zorder=5)
+    ax2.text(ecap["n"] + 0.9, 1, "12 работ", va="center", ha="left", fontsize=12.5,
+             fontweight="bold")
+    ax2.text(ecap["n"] + 0.9, 0, "0 наборов", va="center", ha="left", fontsize=12.5,
              fontweight="bold", color=ACCENT)
     ax2.set_yticks([1, 0])
-    ax2.set_yticklabels(["с записью\nсигнала", "открытый\nдоступ"],
+    ax2.set_yticklabels(["с записью\nответа", "с открытым\nдоступом"],
                         fontsize=10.5, linespacing=0.95)
-    ax2.set_xlim(0, 12.6)
+    ax2.set_xlim(0, 17.4)
     ax2.set_xticks([0, 4, 8, 12])
-    ax2.set_xlabel("Работ из 12 имеющих запись", fontsize=9.5, labelpad=4)
+    ax2.set_xlabel("Работ из 12", fontsize=9.5, labelpad=4)
     ax2.set_ylim(-0.55, 1.55)
     clean(ax2, "x", 10.5)
     ax2.tick_params(axis="y", length=0)
 
-    fig.subplots_adjust(wspace=0.55)
-    save(fig, "s02-deficit", ["PUB-003 metrics.json: clinical.chain_nested, clinical.ecap"],
-         "Цепь требований 130 -> 125 -> 31 -> 11 -> 0 и ветка записей ECAP 12 -> 0 открытых")
+    fig.subplots_adjust(wspace=0.62)
+    save(fig, "s03-deficit", ["PUB-003 metrics.json: clinical.chain_nested, clinical.ecap"],
+         "Последовательность отбора 130 -> 125 -> 31 -> 11 -> 0 и ветка записей ответа "
+         "12 -> 0 открытых; отрезки --- 95 % интервал Уилсона доли в пересчёте на число работ")
 
 
-# ------------------------------------------------- кадр 3: слои и их сложение
+# ------------------------------------------------ кадр 4: покрытие слоёв
 
 def fig_layers() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.45), gridspec_kw={"width_ratios": [1.6, 1]})
     ax = axes[0]
-    labels = ["L1 структура связей", "L2 нейронная динамика", "L3 тело и среда",
-              "L4 измерительный канал"]
-    full = [5, 16, 4, 0]
-    part = [9, 4, 2, 1]
-    none = [18, 12, 26, 31]
+    labels = ["структура связей", "нейронная динамика", "тело и среда",
+              "измерительный канал"]
+    full = [M["tools"]["layers"][k]["yes"] for k in ("L1", "L2", "L3", "L4")]
+    part = [M["tools"]["layers"][k]["partial"] for k in ("L1", "L2", "L3", "L4")]
+    none = [M["tools"]["layers"][k]["no"] for k in ("L1", "L2", "L3", "L4")]
     y = np.arange(len(labels))[::-1]
     ax.barh(y, full, height=0.54, color=INK, edgecolor=INK, linewidth=0.9, zorder=3,
             label="полное")
@@ -164,48 +189,57 @@ def fig_layers() -> None:
             ax.text(f + p / 2, yy, str(p), ha="center", va="center", fontsize=11.5)
         if n:
             ax.text(f + p + n / 2, yy, str(n), ha="center", va="center", fontsize=11.5)
+        lo, hi = (v * 32 for v in wilson(f, 32))
+        ax.errorbar(f, yy + 0.33, xerr=[[f - lo], [hi - f]], fmt="none",
+                    ecolor=ACCENT, elinewidth=1.0, capsize=2.5, capthick=1.0, zorder=6)
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=11)
+    ax.set_ylim(-0.62, 3.6)
     ax.set_xlim(0, 32)
     ax.set_xticks([0, 8, 16, 24, 32])
-    ax.set_xlabel("Средств моделирования из 32", fontsize=10.5, labelpad=4)
+    ax.set_xlabel("Инструментов из 32", fontsize=10.5, labelpad=4)
     clean(ax, "x", 10.5)
     ax.tick_params(axis="y", length=0)
     ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.27), ncol=3, frameon=False,
               fontsize=10, handlelength=1.3, columnspacing=1.6)
 
     ax = axes[1]
-    pairs = [("структура\nи динамика", 0, 2.5), ("структура\nи тело", 0, 0.62),
-             ("динамика\nи тело", 2, 2.0)]
-    x = np.arange(len(pairs))
-    obs = [p[1] for p in pairs]
-    exp = [p[2] for p in pairs]
+    pairs = M["tools"]["pairs"]
+    keys = ["L1&L2", "L1&L3", "L2&L3"]
+    names = ["структура\nи динамика", "структура\nи тело", "динамика\nи тело"]
+    x = np.arange(len(keys))
+    obs = [pairs[k]["observed"] for k in keys]
+    exp = [pairs[k]["expected"] for k in keys]
     w = 0.36
     ax.bar(x - w / 2, obs, width=w, color=INK, edgecolor=INK, linewidth=0.9, zorder=3,
            label="наблюдено")
     ax.bar(x + w / 2, exp, width=w, color="white", edgecolor=ACCENT, linewidth=1.3,
-           hatch="///", zorder=3, label="ожидание при независимости")
-    for xx, v in zip(x - w / 2, obs, strict=True):
-        ax.text(xx, v + 0.10, str(v), ha="center", fontsize=12.5, fontweight="bold")
+           hatch="///", zorder=3, label="ожидание")
+    for xx, v, k in zip(x - w / 2, obs, keys, strict=True):
+        ax.text(xx, v + 0.12, str(v), ha="center", fontsize=12.5, fontweight="bold")
+        ax.text(xx, 4.30, "p = " + dec(pairs[k]["fisher_p"], 3), ha="center", fontsize=8.5,
+                color=ACCENT)
     for xx, v in zip(x + w / 2, exp, strict=True):
-        ax.text(xx, v + 0.10, dec(v, 2) if v < 1 else dec(v, 1), ha="center", fontsize=11,
+        ax.text(xx, v + 0.12, dec(v, 2) if v < 1 else dec(v, 1), ha="center", fontsize=11,
                 color=ACCENT)
     ax.set_xticks(x)
-    ax.set_xticklabels([p[0] for p in pairs], fontsize=10, linespacing=0.95)
-    ax.set_ylim(0, 4.5)
+    ax.set_xticklabels(names, fontsize=10, linespacing=0.95)
+    ax.set_ylim(0, 5.2)
     ax.set_yticks([0, 1, 2, 3, 4])
-    ax.set_ylabel("Средств из 32", fontsize=10.5)
+    ax.set_ylabel("Инструментов из 32", fontsize=10.5)
     clean(ax, "y", 10.5)
     ax.tick_params(axis="x", length=0)
-    ax.legend(frameon=False, fontsize=9, loc="upper left", ncol=1,
-              bbox_to_anchor=(-0.02, 1.02), handlelength=1.2, borderpad=0.1, labelspacing=0.2)
+    ax.legend(frameon=False, fontsize=8.5, loc="upper center", ncol=2,
+              bbox_to_anchor=(0.5, -0.20), handlelength=1.2, borderpad=0.1,
+              labelspacing=0.2, columnspacing=1.0)
 
     fig.subplots_adjust(wspace=0.30)
-    save(fig, "s03-layers", ["PUB-003 metrics.json: tools.layers, tools.pairs"],
-         "Полное покрытие четырёх слоёв и совместное покрытие пар слоёв против ожидания")
+    save(fig, "s04-layers", ["PUB-003 metrics.json: tools.layers, tools.pairs"],
+         "Полное покрытие четырёх слоёв с 95 % интервалом Уилсона доли и совместное "
+         "покрытие трёх пар слоёв против ожидания при независимости с точным критерием Фишера")
 
 
-# ------------------------------------------------ кадр 7: побеги по точкам
+# --------------------------------------------- кадр 5: побеги по точкам
 
 SITES = [("abdomen_behavioural", "брюшко поведенческое"), ("abdomen_posterior", "заднее брюшко"),
          ("abdomen_anterior", "переднее брюшко"), ("abdomen_front", "передний край"),
@@ -223,250 +257,326 @@ def fig_heatmap(rows) -> None:
         for j, cur in enumerate(currents):
             sel = [r for r in rows if r["reason"] == site and r["current_na"] == cur]
             grid[i, j] = sum("escape" in r["labels"] for r in sel) / max(len(sel), 1)
-    fig, ax = plt.subplots(figsize=(HALF, 2.35))
-    mesh = ax.pcolormesh(np.arange(len(currents) + 1) - 0.5, np.arange(len(SHORT) + 1) - 0.5,
-                         grid, cmap="Greys", vmin=-0.22, vmax=1.0, edgecolors="white",
-                         linewidth=3.0)
+    fig, (ax, axr) = plt.subplots(1, 2, figsize=(5.85, 2.75),
+                                  gridspec_kw={"width_ratios": [2.35, 1.0]}, sharey=True)
+    ax.pcolormesh(np.arange(len(currents) + 1) - 0.5, np.arange(len(SHORT) + 1) - 0.5,
+                  grid, cmap="Greys", vmin=-0.22, vmax=1.0, edgecolors="white", linewidth=3.0)
     for i in range(len(SHORT)):
         for j in range(len(currents)):
             n = int(round(grid[i, j] * 3))
             if n:
-                ax.text(j, i, str(n), ha="center", va="center", fontsize=11,
-                        color="white" if grid[i, j] > 0.55 else INK)
+                ax.text(j, i, str(n), ha="center", va="center", fontsize=13.5, color="white")
     ax.set_xticks(range(len(currents)))
-    ax.set_xticklabels([MICRO.get(abs(int(c)), str(c)) for c in currents], fontsize=9.5,
+    ax.set_xticklabels([MICRO.get(abs(int(c)), str(c)) for c in currents], fontsize=11,
                        rotation=45, ha="right", rotation_mode="anchor")
     ax.set_yticks(range(len(SHORT)))
-    ax.set_yticklabels([name for _, name in SHORT], fontsize=9.5, linespacing=0.95)
-    ax.set_xlabel("Ток стимуляции, мкА", fontsize=10, labelpad=3)
+    ax.set_yticklabels([name for _, name in SHORT], fontsize=11, linespacing=0.95)
+    ax.set_xlabel("Ток стимуляции, мкА", fontsize=11.5, labelpad=2)
     ax.tick_params(length=0)
     ax.set_frame_on(False)
     ax.set_ylim(len(SHORT) - 0.5, -0.5)
-    bar = fig.colorbar(mesh, ax=ax, fraction=0.042, pad=0.02, ticks=[0, 1 / 3, 2 / 3, 1])
-    bar.ax.set_yticklabels(["0", "1", "2", "3"], fontsize=9)
-    bar.set_label("побегов из 3", fontsize=9, labelpad=2)
-    bar.outline.set_visible(False)
-    bar.ax.tick_params(length=0)
-    save(fig, "s07-heatmap", [str(EPISODES), "labels, reason, current_na (126 эпизодов)"],
-         "Число побегов из трёх прогонов по шести точкам и семи токам; нули не подписаны")
+
+    for i, (site, _) in enumerate(SHORT):
+        sel = [r for r in rows if r["reason"] == site]
+        k = sum("escape" in r["labels"] for r in sel)
+        frac = k / max(len(sel), 1)
+        lo, hi = wilson(k, len(sel))
+        axr.errorbar(frac, i, xerr=[[frac - lo], [hi - frac]], fmt="o", markersize=4.0,
+                     color=INK, markerfacecolor=INK if k else "white", ecolor=GREY,
+                     elinewidth=1.0, capsize=2.2, capthick=1.0, zorder=4)
+        axr.text(1.04, i, f"{k}/{len(sel)}", va="center", ha="left", fontsize=9.5,
+                 color=GREY)
+    axr.set_xlim(-0.08, 1.32)
+    axr.set_xticks([0, 0.5, 1.0])
+    axr.set_xticklabels(["0", "0,5", "1"], fontsize=11)
+    axr.set_xlabel("Доля побегов", fontsize=11.5, labelpad=2)
+    for side in ("top", "right", "left"):
+        axr.spines[side].set_visible(False)
+    axr.tick_params(axis="y", length=0)
+    axr.tick_params(axis="x", length=2.5, labelsize=11)
+
+    fig.subplots_adjust(wspace=0.06)
+    save(fig, "s05-heatmap", [str(EPISODES), "labels, reason, current_na (126 эпизодов)"],
+         "Число побегов из трёх прогонов по шести точкам и семи токам и доля побегов "
+         "по точке с 95 % интервалом Уилсона")
 
 
-# ------------------------------------------ кадр 8: отклик сети и изгиб брюшка
+# ----------------------------------- кадр 7: отклик сети и изгиб брюшка
 
 def fig_response(rows) -> None:
-    def series(site: str, cur: float, key: str):
-        sel = [r for r in rows if r["reason"] == site and r["current_na"] == cur]
-        return [r[key] for r in sel]
-
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL, 3.15),
                                    gridspec_kw={"width_ratios": [1.42, 1]})
     t = np.arange(121)
     for cur, color, label, z in ((-9600.0, INK, "9,6 мкА", 3), (0.0, MID, "0 мкА", 2)):
-        acts = series("abdomen_behavioural", cur, "network")["activity"] \
-            if False else [r["network"]["activity"] for r in rows
-                           if r["reason"] == "abdomen_behavioural" and r["current_na"] == cur]
-        act = np.mean(acts, axis=0)
-        ax1.step(t, act, where="mid", color=color, linewidth=1.3, zorder=z, label=label)
-    ax1.annotate("", xy=(3, 1144), xytext=(3, 60),
-                 arrowprops=dict(arrowstyle="-|>", color=ACCENT, linewidth=1.3))
-    ax1.text(5.0, 1010, "импульс, 3-я мс", fontsize=9.5, color=ACCENT, va="center")
-    ax1.annotate("", xy=(26, 690), xytext=(3, 690),
-                 arrowprops=dict(arrowstyle="<|-|>", color=GREY, linewidth=1.0))
-    ax1.text(28, 690, "латентность побега 9--12 мс", fontsize=9.5, color=GREY,
-             ha="left", va="center")
+        acts = [r["network"]["activity"] for r in rows
+                if r["reason"] == "abdomen_behavioural" and r["current_na"] == cur]
+        mean = np.mean(acts, axis=0)
+        sd = np.std(acts, axis=0, ddof=1)
+        ax1.fill_between(t, mean - sd, mean + sd, color=color, alpha=0.18, linewidth=0,
+                         zorder=z - 0.5)
+        ax1.step(t, mean, where="mid", color=color, linewidth=1.3, zorder=z, label=label)
     ax1.set_xlim(0, 120)
-    ax1.set_ylim(-40, 1250)
+    ax1.set_ylim(-40, 1300)
     ax1.set_xticks([0, 20, 40, 60, 80, 100, 120])
     ax1.set_yticks([0, 400, 800, 1200])
     ax1.set_xlabel("Время от начала эпизода, мс", fontsize=10, labelpad=3)
     ax1.set_ylabel("Спайков за 1 мс", fontsize=10, labelpad=3)
     ax1.legend(frameon=False, fontsize=9.5, loc="upper right", handlelength=1.2,
-               borderpad=0.2)
+               borderpad=0.2, labelspacing=0.25)
     clean(ax1, "y", 9.5)
 
     curs = [0, 1.2, 2.4, 3.0, 3.6, 4.8, 9.6]
     for i, cur in enumerate(curs):
         vals = [np.degrees(r["body"]["curl_change_rad"]) for r in rows
                 if r["reason"] == "abdomen_behavioural" and abs(r["current_na"]) == cur * 1000]
-        ax2.plot([i] * len(vals), vals, marker="o", markersize=4.5, linestyle="none",
-                 color=INK, markerfacecolor=INK if np.mean(vals) < -2.86 else "white",
+        jitter = np.linspace(-0.12, 0.12, len(vals))
+        ax2.plot([i] * len(vals) + jitter, vals, marker="o", markersize=3.6, linestyle="none",
+                 color=MID, markerfacecolor=MID, markeredgecolor=INK, markeredgewidth=0.6,
                  zorder=3)
-        ax2.plot([i - 0.16, i + 0.16], [np.mean(vals)] * 2, color=ACCENT, linewidth=1.4,
-                 zorder=4)
+        mean = float(np.mean(vals))
+        sd = float(np.std(vals, ddof=1))
+        ax2.errorbar(i, mean, yerr=[[min(sd, mean - min(vals))], [min(sd, max(vals) - mean)]],
+                     fmt="none", ecolor=ACCENT, elinewidth=1.3, capsize=4, capthick=1.3,
+                     zorder=4)
+        ax2.plot([i - 0.19, i + 0.19], [mean] * 2, color=ACCENT, linewidth=1.8, zorder=5)
     ax2.axhline(-0.05 * 180 / np.pi, color=ACCENT, linewidth=1.1, linestyle=(0, (4, 2)),
                 zorder=1)
-    ax2.text(6.35, -0.05 * 180 / np.pi + 0.25, "порог \u22120,05 рад", fontsize=9, color=ACCENT,
-             ha="right", va="bottom")
+    ax2.text(6.35, -0.05 * 180 / np.pi + 0.35, "порог \u22120,05 рад", fontsize=9,
+             color=ACCENT, ha="right", va="bottom")
     ax2.axhspan(-0.98, -0.48, color=MID, alpha=0.20, zorder=1, linewidth=0)
     ax2.text(6.55, -0.73, "ходьба", fontsize=9, color=GREY, ha="right", va="center")
+
     ax2.set_xticks(range(len(curs)))
     ax2.set_xticklabels([dec(c, 1) for c in curs], fontsize=9.5)
     ax2.set_xlim(-0.6, 6.6)
-    ax2.set_ylim(-11.2, 1.2)
+    ax2.set_ylim(-11.6, 2.5)
     ax2.set_yticks([-10, -8, -6, -4, -2, 0])
     ax2.set_xlabel("Ток стимуляции, мкА", fontsize=10, labelpad=3)
     ax2.set_ylabel("Изгиб брюшка, градусы", fontsize=10, labelpad=3)
     clean(ax2, "y", 9.5)
 
     fig.subplots_adjust(wspace=0.30)
-    save(fig, "s08-response",
+    save(fig, "s07-response",
          [str(EPISODES), "network.activity и body.curl_change_rad, поведенческая точка"],
-         "Активность сети за 120 мс при 0 и 9,6 мкА и изгиб брюшка по токам против порога и ходьбы")
+         "Активность сети при 0 и 9,6 мкА с полосой стандартного отклонения по трём сидам "
+         "и изгиб брюшка по токам: три сида, среднее и разброс")
 
 
-# ------------------------------------ кадр 9: дозовые кривые и перенос порога
+# ------------------------------------ кадр 6: настоящая форма ответа и кривые роста
 
-def fig_transfer(rows) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.45), gridspec_kw={"width_ratios": [1.8, 1]})
-    ax = axes[0]
+def fig_ecap_real() -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL, 3.55),
+                                   gridspec_kw={"width_ratios": [1.25, 1]})
+    # Три реальные осциллограммы одной точки при разных токах: одна шкала, чтобы
+    # было видно, что рост амплитуды --- не перерисовка, а те же отсчёты.
+    picks = [(-2400.0, MID, "2,4 мкА"), (-3600.0, GREY, "3,6 мкА"), (-4800.0, INK, "4,8 мкА")]
+    for current, color, label in picks:
+        wave = next(w for w in ECAP_DATA["waves"]
+                    if w["site_name"] == "abdomen_behavioural" and w["current"] == current
+                    and w["seed"] == 1)
+        uv = np.asarray(wave["uv"], dtype=float)
+        time = np.arange(len(uv)) / wave["hz"] * 1000.0
+        ax1.plot(time, uv, color=color, linewidth=0.9, zorder=3, label=label)
+    ax1.axhline(0.0, color=LIGHT, linewidth=0.9, zorder=1)
+    ax1.set_xlim(0, 32)
+    ax1.set_ylim(-46, 66)
+    ax1.set_xlabel("Время от импульса, мс", fontsize=10, labelpad=3)
+    ax1.set_ylabel("Напряжение на контакте, мкВ", fontsize=10, labelpad=3)
+    ax1.legend(frameon=False, fontsize=9.5, loc="upper right", handlelength=1.2,
+               borderpad=0.2, labelspacing=0.25)
+    clean(ax1, "y", 9.5)
+
+    order = ["abdomen_behavioural", "abdomen_posterior", "abdomen_anterior", "thorax", "brain"]
     marks = {"abdomen_behavioural": "o", "abdomen_posterior": "s", "abdomen_anterior": "^",
-             "thorax": "v", "abdomen_front": "D", "brain": "P"}
-    for site, name in SITES:
-        xs, ys = [], []
-        for cur in sorted({r["current_na"] for r in rows}):
-            sel = [r for r in rows if r["reason"] == site and r["current_na"] == cur]
-            if not sel:
-                continue
+             "thorax": "v", "brain": "D"}
+    names = dict(SITES)
+    for site in order:
+        rows = ECAP_DATA["curves"][site]
+        xs, ys, err = [], [], []
+        for cur in sorted({r["current"] for r in rows}):
+            sel = [r for r in rows if r["current"] == cur]
             xs.append(abs(cur) / 1000.0)
-            ys.append(np.mean([r["source_cell_count"] for r in sel]))
+            ys.append(float(np.mean([r["ptp"] for r in sel])))
+            err.append(float(np.std([r["ptp"] for r in sel], ddof=1)))
         filled = site in ("abdomen_behavioural", "abdomen_posterior")
-        ax.plot(xs, ys, marker=marks[site], markersize=5.5, linewidth=1.4, color=INK,
-                markerfacecolor=INK if filled else "white", label=name, zorder=3)
-    ax.axvspan(0.0, 10.2, ymin=0.0, ymax=0.0)  # placeholder to keep axes stable
-    ax.axhspan(200, 833, color=ACCENT, alpha=0.10, zorder=1, linewidth=0)
-    ax.axhline(200, color=ACCENT, linewidth=1.1, linestyle=(0, (4, 2)), zorder=2)
-    ax.text(10.1, 38, "порог по пяти точкам: 200 афферентов", fontsize=9.5,
-            color=ACCENT, ha="right", va="bottom")
-    ax.text(10.1, 520, "зона 200--833", fontsize=9.5, color=ACCENT, ha="right", va="center")
-    ax.set_xlabel("Ток стимуляции, мкА", fontsize=10.5, labelpad=4)
-    ax.set_ylabel("Возбуждено афферентов", fontsize=10.5)
-    ax.set_xlim(0, 10.2)
-    ax.set_ylim(0, 1520)
-    clean(ax, "y", 10.5)
-    ax.legend(frameon=False, fontsize=8.8, ncol=2, loc="upper left", handlelength=1.1,
-              columnspacing=0.8, labelspacing=0.18, borderpad=0.1)
+        ax2.errorbar(xs, ys, yerr=err, marker=marks[site], markersize=5.0, linewidth=1.4,
+                     color=INK, markerfacecolor=INK if filled else "white", ecolor=GREY,
+                     elinewidth=0.9, capsize=2.5, capthick=0.9,
+                     label=names[site].replace("брюшко ", ""), zorder=3)
+    ax2.set_xlabel("Ток стимуляции, мкА", fontsize=10.5, labelpad=4)
+    ax2.set_ylabel("Размах ответа, мкВ", fontsize=10.5)
+    ax2.set_xlim(0, 10.2)
+    ax2.set_ylim(0, 372)
+    clean(ax2, "y", 10)
+    ax2.legend(frameon=False, fontsize=9, ncol=3, loc="upper center",
+               bbox_to_anchor=(0.5, -0.20), handlelength=1.1, columnspacing=1.0,
+               labelspacing=0.2, borderpad=0.1)
 
-    ax = axes[1]
-    bars = ax.bar(["пять точек\nобучения", "новая\nточка"], [100.0, 71.4], width=0.5,
-                  color=[DARK, ACCENT], edgecolor=INK, linewidth=0.9, zorder=3)
-    for bar, v, t in zip(bars, [100.0, 71.4], ["100 %", "71,4 %"], strict=True):
-        ax.text(bar.get_x() + bar.get_width() / 2, v + 4, t, ha="center", va="bottom",
-                fontsize=12, fontweight="bold")
-    ax.set_ylim(0, 128)
-    ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_ylabel("Верных меток порога, %", fontsize=10.5)
-    clean(ax, "y", 10.5)
-    ax.tick_params(axis="x", length=0, labelsize=10)
+    fig.subplots_adjust(wspace=0.30)
+    save(fig, "s06-ecap-real",
+         ["R:/Aspa/.work/ecap-export/corpus5-head.jsonl", "corpus5-channels.jsonl (70 эпизодов)"],
+         "Три осциллограммы поведенческой точки при 2,4 / 3,6 / 4,8 мкА и кривые роста пяти "
+         "точек по 14 эпизодам на точку; разброс --- два сида, абсолютная шкала не калибрована")
+
+
+# ------------------------------------------ кадр 8: состав корпуса и разбиение
+
+def fig_dataset(rows) -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL, 3.15),
+                                   gridspec_kw={"width_ratios": [1.55, 1]})
+    sites = [name for name, _ in SHORT]
+    names = dict(SHORT)
+    esc = [sum("escape" in r["labels"] for r in rows if r["reason"] == s) for s in sites]
+    rest = [sum("escape" not in r["labels"] for r in rows if r["reason"] == s) for s in sites]
+    x = np.arange(len(sites))
+    ax1.bar(x, rest, width=0.58, color=LIGHT, edgecolor=INK, linewidth=0.9, zorder=3,
+            label="побега нет")
+    ax1.bar(x, esc, width=0.58, bottom=rest, color=ACCENT, edgecolor=INK, linewidth=0.9,
+            zorder=3, label="побег")
+    for xx, k in zip(x, esc, strict=True):
+        if k:
+            ax1.text(xx, rest[list(x).index(xx)] + k / 2, str(k), ha="center", va="center",
+                     fontsize=10, color="white", fontweight="bold")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([names[s].replace("брюшко ", "") for s in sites], fontsize=9.5,
+                        rotation=30, ha="right", rotation_mode="anchor")
+    ax1.set_ylim(0, 28)
+    ax1.set_yticks([0, 7, 14, 21])
+    ax1.set_ylabel("Эпизодов на точку, из 21", fontsize=10.5)
+    clean(ax1, "y", 10)
+    ax1.tick_params(axis="x", length=0)
+    ax1.legend(frameon=False, fontsize=9, loc="upper right", handlelength=1.2,
+               borderpad=0.2, labelspacing=0.25)
+
+    first = TRAIN["random_split"][0]
+    parts = [("обучение", first["train"], INK), ("контроль", first["valid"], MID),
+             ("тест", first["test"], ACCENT)]
+    labels = [p[0] for p in parts]
+    values = [p[1] for p in parts]
+    bars = ax2.bar(labels, values, width=0.52, color=[p[2] for p in parts],
+                   edgecolor=INK, linewidth=0.9, zorder=3)
+    for bar, v in zip(bars, values, strict=True):
+        ax2.text(bar.get_x() + bar.get_width() / 2, v + 2.0, str(v), ha="center",
+                 fontsize=12, fontweight="bold")
+    ax2.set_ylim(0, 104)
+    ax2.set_yticks([0, 25, 50, 75, 100])
+    ax2.set_ylabel("Эпизодов", fontsize=10.5)
+    ax2.set_xlabel("Стратифицированное разбиение, 5 повторов", fontsize=9.5, labelpad=4)
+    clean(ax2, "y", 10)
+    ax2.tick_params(axis="x", length=0, labelsize=10)
 
     fig.subplots_adjust(wspace=0.32)
-    save(fig, "s09-transfer", [str(EPISODES), "39-twin-dataset-2026-11-26.md, разделы 4-5"],
-         "Набор афферентов по шести точкам, порог 200 и зона 200--833, перенос на новую точку")
+    save(fig, "s08-dataset", [str(EPISODES), str(TRAINING)],
+         "Эпизоды по шести точкам с разделением на побег и его отсутствие; размеры "
+         "стратифицированного разбиения 88 / 19 / 19 на одном из пяти повторов")
 
 
-# ------------------------------- кадр 10: допуск оператора и объём проверки
+# ------------------------------------- кадр 10: кривая обучения и перенос точки
 
-def fig_feasibility() -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.6), gridspec_kw={"width_ratios": [1.55, 1]})
-    ax = axes[0]
-    d = M["operator"]["derived"]
-    rows = [("порог ECAP", d["et_rel_err_pct"], d["et_bound_pct"], d["et_margin"]),
-            ("скорость роста", d["growth_rel_err_pct"], d["growth_bound_pct"],
-             d["growth_margin"])]
-    for i, (_, err, bound, margin) in enumerate(rows):
-        yy = 1 - i
-        ax.barh(yy, err, height=0.34, color=DARK, edgecolor=INK, linewidth=0.9, zorder=3)
-        ax.barh(yy, bound - err, left=err, height=0.34, color=PALE, edgecolor=MID,
-                linewidth=0.9, hatch="///", zorder=2)
-        ax.plot([bound, bound], [yy - 0.22, yy + 0.22], color=ACCENT, linewidth=2.6, zorder=4)
-        ax.text(104, yy + 0.03, "допуск " + dec(bound) + " %", va="center", ha="left",
-                fontsize=9.5, color=ACCENT)
-        ax.text(104, yy - 0.23, "запас " + dec(margin) + "\u00d7", va="center", ha="left",
-                fontsize=9.5, color=ACCENT)
-    ax.set_yticks([1, 0])
-    ax.set_yticklabels([r[0] + "\nошибка " + dec(r[1]) + " %" for r in rows],
-                       fontsize=9.5, linespacing=1.25)
-    ax.set_xlim(0, 178)
-    ax.set_ylim(-0.5, 1.5)
-    ax.set_xticks([0, 25, 50, 75, 100, 125])
-    ax.set_xlabel("Ошибка и допуск, % от исходного значения", fontsize=10, labelpad=4)
-    clean(ax, "x", 10)
-    ax.tick_params(axis="y", length=0)
+def fig_learning() -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL, 3.20),
+                                   gridspec_kw={"width_ratios": [1.25, 1]})
+    curve = TRAIN["learning_curve"]
+    size = np.array([c["size"] for c in curve], dtype=float)
+    acc = np.array([c["test_accuracy"] for c in curve], dtype=float) * 100
+    sd = np.array([c["test_sd"] for c in curve], dtype=float) * 100
+    tr = np.array([c["train_accuracy"] for c in curve], dtype=float) * 100
+    ax1.fill_between(size, acc - sd, acc + sd, color=MID, alpha=0.35, linewidth=0, zorder=2)
+    ax1.plot(size, acc, color=INK, linewidth=1.6, marker="o", markersize=5, zorder=3,
+             label="на отложенных 25 эпизодах")
+    ax1.plot(size, tr, color=GREY, linewidth=1.2, linestyle=(0, (3, 2)), zorder=3,
+             label="на обучении")
+    ax1.axhline(76.2, color=ACCENT, linewidth=1.0, linestyle=(0, (4, 2)), zorder=1)
+    ax1.text(88, 78.0, "всегда «побега нет»", fontsize=9, color=ACCENT, ha="right",
+             va="bottom")
+    ax1.set_xlim(10, 92)
+    ax1.set_ylim(70, 103)
+    ax1.set_yticks([75, 85, 95])
+    ax1.set_xlabel("Эпизодов в обучении", fontsize=10.5, labelpad=3)
+    ax1.set_ylabel("Верных меток, %", fontsize=10.5, labelpad=3)
+    ax1.legend(frameon=False, fontsize=9, loc="lower right", handlelength=1.3,
+               borderpad=0.2, labelspacing=0.25)
+    clean(ax1, "y", 10)
 
-    ax = axes[1]
-    width = 0.34
-    for j, cv in enumerate((0.2, 0.3)):
-        xs = np.arange(3) + (j - 0.5) * width
-        vs = [next(r["paired"] for r in M["operator"]["power"]
-                   if r["cv"] == cv and r["rel"] == rel) for rel in (0.10, 0.15, 0.20)]
-        bars = ax.bar(xs, vs, width=width, color=[INK, MID][j], edgecolor=INK, linewidth=0.8,
-                      label="CV = " + dec(cv), zorder=3)
-        for bar, v in zip(bars, vs, strict=True):
-            ax.text(bar.get_x() + bar.get_width() / 2, v + 2.5, f"{v:.0f}", ha="center",
-                    fontsize=9.5, fontweight="bold")
-    ax.set_xticks(np.arange(3))
-    ax.set_xticklabels(["10 %", "15 %", "20 %"], fontsize=10)
-    ax.set_xlabel("Обнаруживаемое различие", fontsize=10, labelpad=4)
-    ax.set_ylabel("Пар наблюдений", fontsize=10.5)
-    ax.set_ylim(0, 92)
-    ax.set_yticks([0, 20, 40, 60, 80])
-    clean(ax, "y", 10)
-    ax.legend(frameon=False, fontsize=9, loc="upper left", ncol=1,
-              bbox_to_anchor=(0.0, 1.02), handlelength=1.1, labelspacing=0.2,
-              borderpad=0.1)
-    ax.tick_params(axis="x", length=0)
+    # Сводная матрица шести фолдов: точность, чувствительность и специфичность
+    # считаются по объединённым предсказаниям, поэтому фолд без положительных
+    # эпизодов не даёт ложных ста процентов.
+    pooled = TRAIN["pooled_loso"]["model"]
+    names = ["точность", "чувстви-\nтельность", "специфи-\nчность"]
+    vals = [pooled["accuracy"] * 100, pooled["sensitivity"] * 100, pooled["specificity"] * 100]
+    x = np.arange(len(names))
+    bars = ax2.bar(x, vals, width=0.55, color=[INK, MID, MID], edgecolor=INK, linewidth=0.9,
+                   zorder=3)
+    ax2.axhline(76.2, color=ACCENT, linewidth=1.0, linestyle=(0, (4, 2)), zorder=2,
+                label="всегда «побега нет»: 76,2 %")
+    for bar, v in zip(bars, vals, strict=True):
+        ax2.text(bar.get_x() + bar.get_width() / 2, v + 1.8, dec(v), ha="center",
+                 fontsize=11.5, fontweight="bold")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(names, fontsize=9.5, linespacing=0.95)
+    ax2.set_xlim(-0.62, len(names) - 0.38)
+    ax2.set_ylim(0, 112)
+    ax2.set_yticks([0, 25, 50, 75, 100])
+    ax2.set_ylabel("Верных меток, %", fontsize=10.5, labelpad=3)
+    ax2.set_xlabel("Шесть фолдов «одна точка вон»", fontsize=9.5, labelpad=4)
+    ax2.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.30),
+               handlelength=1.6)
+    clean(ax2, "y", 10)
+    ax2.tick_params(axis="x", length=0)
+
+    fig.subplots_adjust(wspace=0.30)
+    save(fig, "s10-learning", [str(TRAINING)],
+         "Кривая обучения по пяти повторам с полосой стандартного отклонения и сводные "
+         "точность, чувствительность и специфичность по шести фолдам «одна точка вон» "
+         "против доли мажоритарного класса")
+
+
+# ------------------------------- кадр 9: признаки и их разделяющая способность
+
+def fig_features(rows) -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL, 3.10),
+                                   gridspec_kw={"width_ratios": [1.15, 1]})
+    names = ["ток стимуляции", "возбуждённые\nклетки", "спайки", "пиковая\nактивность",
+             "активные\nтики"]
+    coef = TRAIN["full_fit"]["coefficients"]
+    y = np.arange(len(names))[::-1]
+    colors = [GREY] + [INK] * 4
+    ax1.barh(y, coef, height=0.55, color=colors, edgecolor=INK, linewidth=0.9, zorder=3)
+    for yy, v in zip(y, coef, strict=True):
+        ax1.text(v + 0.04, yy, dec(v, 2), va="center", ha="left", fontsize=10.5)
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(names, fontsize=10, linespacing=0.95)
+    ax1.set_xlim(0, 1.85)
+    ax1.set_xticks([0, 0.5, 1.0, 1.5])
+    ax1.set_xlabel("Вес признака после стандартизации", fontsize=10, labelpad=3)
+    clean(ax1, "x", 9.5)
+    ax1.tick_params(axis="y", length=0)
+
+    # Разделение по числу возбуждённых клеток: два облака эпизодов и общая зона
+    # 523--555, из-за которой остаются ошибки на отложенной точке.
+    esc = [r["dataset"]["recruited_afferents"] for r in rows if "escape" in r["labels"]]
+    no = [r["dataset"]["recruited_afferents"] for r in rows if "escape" not in r["labels"]]
+    rng = np.random.default_rng(7)
+    for value, yy, color, label in ((no, 0, MID, "побега нет"), (esc, 1, ACCENT, "побег")):
+        jitter = rng.uniform(-0.16, 0.16, len(value))
+        ax2.plot(value, np.full(len(value), yy) + jitter, marker="o", markersize=4.0,
+                 linestyle="none", color=color, markeredgecolor=INK, markeredgewidth=0.5,
+                 zorder=3, label=label)
+    ax2.axvline(523, color=INK, linewidth=1.0, linestyle=(0, (4, 2)), zorder=2)
+    ax2.text(523, 1.62, "порог 523", fontsize=9, ha="center", va="bottom")
+    ax2.set_yticks([0, 1])
+    ax2.set_yticklabels(["побега нет", "побег"], fontsize=10)
+    ax2.set_ylim(-0.55, 1.85)
+    ax2.set_xlim(-40, 1230)
+    ax2.set_xticks([0, 300, 600, 900, 1200])
+    ax2.set_xlabel("Возбуждённых сенсорных клеток", fontsize=10, labelpad=3)
+    clean(ax2, "x", 9.5)
+    ax2.tick_params(axis="y", length=0)
 
     fig.subplots_adjust(wspace=0.34)
-    save(fig, "s10-feasibility", ["PUB-003 metrics.json: operator.derived, operator.power"],
-         "Ошибка оператора против допуска и число парных наблюдений при CV 0,2 и 0,3")
-
-
-# -------------------------------------------- кадр 6: форма ECAP и кривая роста
-
-def fig_ecap() -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL, 2.75),
-                                   gridspec_kw={"width_ratios": [1.15, 1]})
-    t = np.linspace(0.0, 12.0, 1200)
-
-    def bump(c, w, a):
-        return a * np.exp(-((t - c) / w) ** 2)
-
-    sig = bump(2.45, 0.42, 4.2) + bump(3.35, 0.34, -8.6) + bump(4.55, 0.60, 5.0) \
-        + bump(6.6, 1.1, -1.3)
-    ax1.axvspan(0.0, 1.5, color=ACCENT, alpha=0.13, zorder=1, linewidth=0)
-    ax1.plot(t, sig, color=INK, linewidth=1.3, zorder=3)
-    ax1.axhline(0, color=MID, linewidth=0.8, zorder=1)
-    ax1.text(0.75, 0.0, "артефакт стимула, на 2--3 порядка больше", fontsize=8.5,
-             color=ACCENT, ha="center", va="center", rotation=90)
-    for x, y, s, dy in ((2.45, 4.2, "P1", 0.7), (3.35, -8.6, "N1", -0.6),
-                        (4.55, 5.0, "P2", 0.7)):
-        ax1.text(x, y + dy, s, fontsize=10, ha="center",
-                 va="bottom" if dy > 0 else "top", fontweight="bold")
-    ax1.set_xlim(0, 12)
-    ax1.set_ylim(-11.5, 9.5)
-    ax1.set_yticks([])
-    ax1.set_xlabel("Время от импульса, мс", fontsize=10, labelpad=3)
-    ax1.set_ylabel("Напряжение\nна контактах", fontsize=9.5, labelpad=3, linespacing=0.95)
-    clean(ax1, "", 9.5)
-
-    cur = np.linspace(0, 9.6, 400)
-    thr, slope, top = 1.9, 1.55, 1.0
-    amp = top / (1 + np.exp(-(cur - thr) / slope * 1.6))
-    ax2.plot(cur, amp, color=INK, linewidth=1.6, zorder=3)
-    ax2.plot([thr], [top / (1 + np.exp(0))], marker="o", markersize=5, color=ACCENT, zorder=4)
-    ax2.annotate("порог", xy=(thr, 0.5), xytext=(thr + 0.9, 0.20), fontsize=9.5, color=ACCENT,
-                 arrowprops=dict(arrowstyle="-", color=ACCENT, linewidth=0.9))
-    ax2.axhline(1.0, color=MID, linewidth=0.8, linestyle=(0, (3, 2)), zorder=1)
-    ax2.text(9.6, 0.93, "насыщение", fontsize=9, color=GREY, ha="right", va="top")
-    ax2.set_xlim(0, 9.8)
-    ax2.set_ylim(0, 1.12)
-    ax2.set_yticks([0, 0.5, 1.0])
-    ax2.set_ylabel("Амплитуда\nECAP", fontsize=10, labelpad=2, linespacing=0.95)
-    ax2.set_xlabel("Ток стимуляции, мкА", fontsize=10, labelpad=3)
-    clean(ax2, "y", 9.5)
-
-    fig.subplots_adjust(wspace=0.28)
-    save(fig, "s06-ecap", ["качественная схема по [S766]; амплитуды и токи условны"],
-         "Форма ответа P1--N1--P2 после артефакта стимула и кривая роста с порогом и наклоном")
+    save(fig, "s09-features", [str(TRAINING), str(EPISODES)],
+         "Веса пяти признаков логистической регрессии после стандартизации и распределение "
+         "числа возбуждённых клеток по классам с общей зоной 523--555")
 
 
 if __name__ == "__main__":
@@ -479,10 +589,11 @@ if __name__ == "__main__":
     fig_deficit()
     fig_layers()
     fig_heatmap(rows)
+    fig_ecap_real()
     fig_response(rows)
-    fig_transfer(rows)
-    fig_feasibility()
-    fig_ecap()
+    fig_dataset(rows)
+    fig_features(rows)
+    fig_learning()
     (OUT / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", "utf-8")
     print("assets", len(manifest))

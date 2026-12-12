@@ -19,8 +19,11 @@ SRC = Path(r"R:/Aspa/docs/Материалы/План_генератора_2026-
 OUT = Path(__file__).resolve().parent.parent / "document" / "assets" / "generated"
 MANIFEST = OUT / "manifest.json"
 
+# На кадре нужен не снимок окна интерфейса, а сам объект: тело мухи с зажжённой
+# сетью и панель ответа брюшного нерва. Поэтому кадрируем по объекту, без панелей
+# управления, и поднимаем яркость для проектора.
 CROPS = [
-    ("full-connectome/whole-body-60ms.png", "twin-body", (600, 190, 1400, 830)),
+    ("full-connectome/whole-body-60ms.png", "twin-body", (600, 200, 1400, 840)),
     ("body-routes/abdominal-nerve-response.png", "twin-route", (240, 150, 1680, 900)),
 ]
 

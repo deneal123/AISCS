@@ -1,68 +1,79 @@
 [
   {
-    "asset": "document/assets/generated/s02-deficit.png",
+    "asset": "document/assets/generated/s03-deficit.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
       "PUB-003 metrics.json: clinical.chain_nested, clinical.ecap"
     ],
-    "note": "Цепь требований 130 -> 125 -> 31 -> 11 -> 0 и ветка записей ECAP 12 -> 0 открытых",
-    "sha256": "3ba386536285d1f0360f3af02adef47d4007774a8cee15a9bc00b1248c5bb6d4"
+    "note": "Последовательность отбора 130 -> 125 -> 31 -> 11 -> 0 и ветка записей ответа 12 -> 0 открытых; отрезки --- 95 % интервал Уилсона доли в пересчёте на число работ",
+    "sha256": "f1b4967ec35159a09b3440a4cc2a86dfda1c2359791c41493b3ffe24bf02a2c7"
   },
   {
-    "asset": "document/assets/generated/s03-layers.png",
+    "asset": "document/assets/generated/s04-layers.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
       "PUB-003 metrics.json: tools.layers, tools.pairs"
     ],
-    "note": "Полное покрытие четырёх слоёв и совместное покрытие пар слоёв против ожидания",
-    "sha256": "92c4646678ccc0643362a396d50a251b93d5ed554d52267e97eea4f55a04574c"
+    "note": "Полное покрытие четырёх слоёв с 95 % интервалом Уилсона доли и совместное покрытие трёх пар слоёв против ожидания при независимости с точным критерием Фишера",
+    "sha256": "3456fc4b63bd19abd5053acf39e6eb1d3d8c9094cda12b85d5ca4fe7c482db5a"
   },
   {
-    "asset": "document/assets/generated/s07-heatmap.png",
+    "asset": "document/assets/generated/s05-heatmap.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
       "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl",
       "labels, reason, current_na (126 эпизодов)"
     ],
-    "note": "Число побегов из трёх прогонов по шести точкам и семи токам; нули не подписаны",
-    "sha256": "c31ab616de70b7938079458e6ddb817c3c40de7d34957b2b4e2abbf62ec3197a"
+    "note": "Число побегов из трёх прогонов по шести точкам и семи токам и доля побегов по точке с 95 % интервалом Уилсона",
+    "sha256": "719af17851beca06e59bf412799dd01c95cac44bf26951767dd4069b4dab3ab7"
   },
   {
-    "asset": "document/assets/generated/s08-response.png",
+    "asset": "document/assets/generated/s06-ecap-real.png",
+    "generated_by": "scripts/build_assets.py",
+    "sources": [
+      "R:/Aspa/.work/ecap-export/corpus5-head.jsonl",
+      "corpus5-channels.jsonl (70 эпизодов)"
+    ],
+    "note": "Три осциллограммы поведенческой точки при 2,4 / 3,6 / 4,8 мкА и кривые роста пяти точек по 14 эпизодам на точку; разброс --- два сида, абсолютная шкала не калибрована",
+    "sha256": "3b04262f2c6506b5225ec1cdbb02606a0574fcb02130bab566152cf3f59abde3"
+  },
+  {
+    "asset": "document/assets/generated/s07-response.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
       "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl",
       "network.activity и body.curl_change_rad, поведенческая точка"
     ],
-    "note": "Активность сети за 120 мс при 0 и 9,6 мкА и изгиб брюшка по токам против порога и ходьбы",
-    "sha256": "f09550a5f7edead671b60d89fb020d15ad4891ce0440ac7b51d4304dc7df41f5"
+    "note": "Активность сети при 0 и 9,6 мкА с полосой стандартного отклонения по трём сидам и изгиб брюшка по токам: три сида, среднее и разброс",
+    "sha256": "453e798e839477c579c961c56fa7cba5ca51ca9ab449ef2d0cf7bdde9cd415ca"
   },
   {
-    "asset": "document/assets/generated/s09-transfer.png",
+    "asset": "document/assets/generated/s08-dataset.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
       "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl",
-      "39-twin-dataset-2026-11-26.md, разделы 4-5"
+      "R:\\Aspa\\materials\\presentation\\scripts\\training-results.json"
     ],
-    "note": "Набор афферентов по шести точкам, порог 200 и зона 200--833, перенос на новую точку",
-    "sha256": "0eeb061f1b9f3d0cf8818c19c94da3dccf19095bd833951c3ba9a8eb5edaacef"
+    "note": "Эпизоды по шести точкам с разделением на побег и его отсутствие; размеры стратифицированного разбиения 88 / 19 / 19 на одном из пяти повторов",
+    "sha256": "01158d94ca037512b3b90c06b753b530b6593c30f2d1e7f9a272b1ae82336ed7"
   },
   {
-    "asset": "document/assets/generated/s10-feasibility.png",
+    "asset": "document/assets/generated/s09-features.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
-      "PUB-003 metrics.json: operator.derived, operator.power"
+      "R:\\Aspa\\materials\\presentation\\scripts\\training-results.json",
+      "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl"
     ],
-    "note": "Ошибка оператора против допуска и число парных наблюдений при CV 0,2 и 0,3",
-    "sha256": "a810dcd5a7f32b52fff99be96af341567fe427dc61751f9336d459efe3dfbd7a"
+    "note": "Веса пяти признаков логистической регрессии после стандартизации и распределение числа возбуждённых клеток по классам с общей зоной 523--555",
+    "sha256": "bd893884da910869c2013de4c93a91ae813ce7592a8e227e636155601f10cbd6"
   },
   {
-    "asset": "document/assets/generated/s06-ecap.png",
+    "asset": "document/assets/generated/s10-learning.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
-      "качественная схема по [S766]; амплитуды и токи условны"
+      "R:\\Aspa\\materials\\presentation\\scripts\\training-results.json"
     ],
-    "note": "Форма ответа P1--N1--P2 после артефакта стимула и кривая роста с порогом и наклоном",
-    "sha256": "fb848a953ccd8e0349c544d58235bfe5cc215daa79ed3ce06b13903ba9e2a44f"
+    "note": "Кривая обучения по пяти повторам с полосой стандартного отклонения и сводные точность, чувствительность и специфичность по шести фолдам «одна точка вон» против доли мажоритарного класса",
+    "sha256": "6a19b5f3e0ef11a6a0ad228ba2a0facbeaf4acda9da3a40664734b50f16a7f6e"
   }
 ]
