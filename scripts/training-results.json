@@ -388,5 +388,5 @@
       "train_accuracy": 0.9727272727272727
     }
   ],
-  "learning_curve_test_n": 25
+  "learning_curve_test_n": 26
 }

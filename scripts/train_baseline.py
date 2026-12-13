@@ -4,6 +4,12 @@
 The point is not a strong model: it is to show that the generation pipeline
 produces episodes whose label can be recovered from pre-behavioural features,
 and to measure how that recovery degrades when the stimulation site is new.
+
+The sidecar environment ships neither numpy nor scikit-learn, so the script is
+reproduced with them supplied on the command line. The run writes
+scripts/training-results.json, which build_assets.py reads:
+
+    uv run --with numpy --with scikit-learn python scripts/train_baseline.py
 """
 import json
 from pathlib import Path
@@ -11,9 +17,9 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, roc_auc_score
-from sklearn.model_selection import StratifiedKFold, train_test_split
+from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler, FunctionTransformer
+from sklearn.preprocessing import StandardScaler
 
 EPISODES = Path(r"R:\Aspa\.work\connectome-routing-20261028\twin-dataset\episodes.jsonl")
 OUT = Path(r"R:\Aspa\materials\presentation\scripts\training-results.json")
@@ -93,7 +99,8 @@ for s in sorted(set(site)):
 
 summary = {
     "corpus": {"episodes": int(len(rows)), "escapes": int(y.sum()), "no_escape": int((1 - y).sum()),
-               "sites": int(len(set(site))), "currents": int(len(set(current))), "seeds": int(len(set(seed)))},
+               "sites": int(len(set(site))), "currents": int(len(set(current))),
+               "seeds": int(len(set(seed)))},
     "features": ["|ток|, мкА", "log1p(возбуждённых сенсорных клеток)", "log1p(спайков)",
                  "log1p(пиковой активности)", "log1p(активных тиков)"],
     "label_rule": "побег = изгиб брюшка <= -0.05 рад и зафиксирована латентность",
@@ -105,8 +112,11 @@ summary = {
 
 def agg(key_list, field):
     vals = [d[field] for d in key_list if field in d]
-    return {"mean": float(np.mean(vals)), "sd": float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0,
-            "min": float(np.min(vals)), "max": float(np.max(vals))} if vals else None
+    if not vals:
+        return None
+    sd = float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0
+    return {"mean": float(np.mean(vals)), "sd": sd,
+            "min": float(np.min(vals)), "max": float(np.max(vals))}
 
 summary["aggregates"] = {
     "random_test_accuracy": agg([r["test_scores"] for r in rand], "accuracy"),
@@ -127,10 +137,10 @@ for s in sorted(set(site)):
     true_all.extend(y[te].tolist())
 
 def confusion(pred):
-    tp = int(sum(1 for t, p in zip(true_all, pred) if t == 1 and p == 1))
-    fn = int(sum(1 for t, p in zip(true_all, pred) if t == 1 and p == 0))
-    fp = int(sum(1 for t, p in zip(true_all, pred) if t == 0 and p == 1))
-    tn = int(sum(1 for t, p in zip(true_all, pred) if t == 0 and p == 0))
+    tp = int(sum(1 for t, p in zip(true_all, pred, strict=True) if t == 1 and p == 1))
+    fn = int(sum(1 for t, p in zip(true_all, pred, strict=True) if t == 1 and p == 0))
+    fp = int(sum(1 for t, p in zip(true_all, pred, strict=True) if t == 0 and p == 1))
+    tn = int(sum(1 for t, p in zip(true_all, pred, strict=True) if t == 0 and p == 0))
     return {"tp": tp, "fn": fn, "fp": fp, "tn": tn,
             "accuracy": (tp + tn) / max(len(true_all), 1),
             "sensitivity": tp / max(tp + fn, 1), "specificity": tn / max(tn + fp, 1)}
@@ -140,7 +150,8 @@ summary["pooled_loso"] = {"model": confusion(pred_model), "rule": confusion(pred
 # coefficients of the model trained on everything, for the slide's explanation
 m = model().fit(X, y)
 coef = m[-1].coef_[0].tolist()
-summary["full_fit"] = {"coefficients": [float(c) for c in coef], "intercept": float(m[-1].intercept_[0]),
+summary["full_fit"] = {"coefficients": [float(c) for c in coef],
+                       "intercept": float(m[-1].intercept_[0]),
                        "train_accuracy": float(m.score(X, y))}
 
 # E. learning curve: fixed stratified test set, growing stratified training set
@@ -150,7 +161,8 @@ rest_idx = np.arange(len(y))
 for rs in range(5):
     tr_idx, te_idx = train_test_split(rest_idx, test_size=0.20, random_state=100 + rs, stratify=y)
     for size in (16, 24, 32, 48, 64, 88):
-        sub, _ = train_test_split(tr_idx, train_size=size, random_state=200 + rs, stratify=y[tr_idx])
+        sub, _ = train_test_split(tr_idx, train_size=size, random_state=200 + rs,
+                                  stratify=y[tr_idx])
         m = model().fit(X[sub], y[sub])
         curve.append({"repeat": rs, "size": int(size),
                       "test_accuracy": float(accuracy_score(y[te_idx], m.predict(X[te_idx]))),
@@ -163,7 +175,7 @@ summary["learning_curve"] = [
      "train_accuracy": float(np.mean([c["train_accuracy"] for c in curve if c["size"] == s]))}
     for s in sizes
 ]
-summary["learning_curve_test_n"] = 25
+summary["learning_curve_test_n"] = int(len(te_idx))
 
 
 OUT.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
