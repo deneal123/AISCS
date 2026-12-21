@@ -411,8 +411,8 @@ export default function FragmentPopulationRecording({ sceneRunId, sceneManifest,
         const synapse = { weight_us: .001, tau1_ms: .2, tau2_ms: 2, reversal_mv: 0 };
         launchedFull.current = { sceneId: sceneRunId, signature: operatorContactSignature.current };
         await full.start({ graph_manifest_sha256: sceneManifest,
-          simulation: { ...simulation, pulse_count: simulation.pulse_count ?? null,
-            pulse_interval_ms: simulation.pulse_interval_ms ?? null },
+          simulation: Object.fromEntries(Object.entries(simulation)
+            .filter(([, value]) => value !== null && value !== undefined)),
           excitatory: synapse, inhibitory: { ...synapse, reversal_mv: -80 }, threshold_mv: -20,
           max_source_distance_um: 6, max_target_distance_um: 4, max_iterations: 16,
           max_events: 1000000, allow_known_geometry_repair: true,
@@ -421,7 +421,11 @@ export default function FragmentPopulationRecording({ sceneRunId, sceneManifest,
           // opt-in publishes those synapses as an explicit exclusion receipt
           // instead of silently treating them as silence, and every other cell
           // still needs its geometry inside the 6 um tolerance.
-          allow_partial_source_geometry: true },
+          allow_partial_source_geometry: true,
+          // Target synapses whose closest cable lies beyond the 4 um tolerance
+          // are declared explicitly instead of stopping the population pass;
+          // the receipt publishes every unmapped synapse and its ticks.
+          allow_partial_target_geometry: true },
         { signature: operatorContactSignature.current });
       } catch {
         if (!preparation.signal.aborted) {

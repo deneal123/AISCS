@@ -4,6 +4,18 @@ import { validFullProgress } from './fieldProgress';
 
 const active = new Set(['queued', 'preparing', 'running', 'publishing', 'cancelling']);
 
+// The generator normalizes optional null values away and the backend compares the
+// returned configuration with the submitted one, so pending payloads are sent without them.
+function withoutNulls(value) {
+  if (Array.isArray(value)) return value.map(withoutNulls);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value)
+      .filter(([, item]) => item !== null && item !== undefined)
+      .map(([key, item]) => [key, withoutNulls(item)]));
+  }
+  return value;
+}
+
 // Polling is authoritative; websocket messages only trigger a fresh read.
 export default function useFullPopulationFeedback(onComplete, sceneId, resumeContext) {
   const [state, setState] = useState({ status: 'idle', run: null });
@@ -18,10 +30,13 @@ export default function useFullPopulationFeedback(onComplete, sceneId, resumeCon
     pendingResume.current = null;
     const controller = new AbortController(); abort.current = controller;
     setState({ status: 'loading', run: null });
-    const request = restoredRequest || { request_id: crypto.randomUUID(),
-      title: 'Связанный расчёт ЦНС', configuration };
+    const request = restoredRequest
+      ? { ...restoredRequest, configuration: withoutNulls(restoredRequest.configuration) }
+      : { request_id: crypto.randomUUID(), title: 'Связанный расчёт ЦНС',
+          configuration: withoutNulls(configuration) };
+    const configurationForReceipt = request.configuration;
     const receipt = { version: 1, signature: context?.signature,
-      graph: configuration.graph_manifest_sha256 };
+      graph: configurationForReceipt.graph_manifest_sha256 };
     if (sceneId && context?.signature) {
       try { sessionStorage.setItem(`simulation:full:${sceneId}`, JSON.stringify({
         ...receipt, pending: request,

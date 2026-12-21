@@ -39,8 +39,13 @@ test('full calculation submits four current contacts and displays matching resul
   await act(async () => fireEvent.submit(view.container.querySelector('form')));
   expect(start).toHaveBeenCalledWith(expect.objectContaining({ graph_manifest_sha256: graph,
     simulation: expect.objectContaining({ source_um: expect.any(Array), return_um: expect.any(Array),
-      electrode_um: expect.any(Array), reference_um: expect.any(Array), pulse_count: null,
-      pulse_interval_ms: null }) }), expect.objectContaining({ signature: expect.any(String) }));
+      electrode_um: expect.any(Array), reference_um: expect.any(Array) }) }),
+  expect.objectContaining({ signature: expect.any(String) }));
+  const submitted = start.mock.calls[0][0].simulation;
+  expect(start).toHaveBeenCalledWith(expect.objectContaining({
+    allow_partial_source_geometry: true, allow_partial_target_geometry: true }), expect.anything());
+  expect(submitted).not.toHaveProperty('pulse_count');
+  expect(submitted).not.toHaveProperty('pulse_interval_ms');
   expect(simulationApi.contactPositions).toHaveBeenCalledWith('scene', expect.objectContaining({
     positions_um: expect.arrayContaining([expect.any(Array), expect.any(Array), expect.any(Array), expect.any(Array)]),
   }), expect.any(AbortSignal));
