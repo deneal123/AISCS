@@ -95,6 +95,18 @@ def test_full_feedback_settings_reject_a_budget_that_cannot_hold_one_batch():
         full_feedback_batch_settings({'GENERATOR_GPU_OUTPUT_BYTES': '1048576',
                                       'GENERATOR_GPU_SEGMENT_BUDGET': '3000000'})
 
+def test_full_feedback_table_clamp_is_an_explicit_opt_in():
+    # Fail-closed by default: the experimental boundary policy is not inherited
+    # silently, and the independent recording path never offers it.
+    assert full_feedback_batch_settings({})['allow_table_clamp'] is False
+    assert 'allow_table_clamp' not in independent_batch_settings({})
+    assert full_feedback_batch_settings(
+        {'GENERATOR_FULL_ALLOW_TABLE_CLAMP': '1'})['allow_table_clamp'] is True
+    assert full_feedback_batch_settings(
+        {'GENERATOR_FULL_ALLOW_TABLE_CLAMP': '0'})['allow_table_clamp'] is False
+    with pytest.raises(ValueError, match='Invalid GENERATOR_FULL_ALLOW_TABLE_CLAMP'):
+        full_feedback_batch_settings({'GENERATOR_FULL_ALLOW_TABLE_CLAMP': 'true'})
+
 def test_reported_settings_read_back_only_the_supplied_bounds():
     settings = full_feedback_batch_settings({})
     assert reported_settings(settings) == settings

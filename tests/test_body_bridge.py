@@ -90,21 +90,49 @@ def test_reset_clears_every_command():
     assert drive.spikes_seen == 0
 
 
-def test_a_spike_on_a_mapped_neuron_decides_that_the_fly_escapes():
-    """Against the real body: the loop turns a burst into a decision and a latency."""
+def test_a_burst_on_a_mapped_neuron_decides_that_the_fly_escapes():
+    """Against the real body: a burst of mapped spikes becomes a decision and a latency.
+
+    A SINGLE spike used to be enough, and that was the defect: the closed graph emits
+    mapped spikes on its own, so the escape programme fired with no stimulus at all.
+    The rule now asks for a burst (see ESCAPE_BURST_SPIKES), which is what a noxious
+    answer looks like and what the background never reaches.
+    """
     try:
         from service.infrastructure.body.twin import TwinBody
         import mujoco  # noqa: F401
     except ImportError:  # pragma: no cover - the twin needs the physics engine
         pytest.skip("mujoco is not installed")
-    from service.infrastructure.body.loop import BehaviourLoop
+    from service.infrastructure.body.loop import BehaviourLoop, ESCAPE_BURST_SPIKES
     body = TwinBody()
     loop = BehaviourLoop(body, compliance=1.0)
     loop.settle(steps=50)
     mapped = next(iter(loop._mapped))
-    loop.advance(0.001, {int(mapped): 1})
+    loop.advance(0.001, {int(mapped): ESCAPE_BURST_SPIKES})
     assert loop.escape_latency_ms is not None
     assert loop.escape.active
+
+
+def test_a_trickle_of_mapped_spikes_does_not_start_the_escape():
+    """The background the graph produces alone must not read as a nociceptive answer."""
+    try:
+        from service.infrastructure.body.twin import TwinBody
+        import mujoco  # noqa: F401
+    except ImportError:  # pragma: no cover - the twin needs the physics engine
+        pytest.skip("mujoco is not installed")
+    from service.infrastructure.body.loop import BehaviourLoop, ESCAPE_BURST_SPIKES
+    body = TwinBody()
+    loop = BehaviourLoop(body, compliance=1.0)
+    loop.settle(steps=50)
+    mapped = next(iter(loop._mapped))
+    # The measured background is a trickle, not a burst: over eighteen unstimulated
+    # episodes the total was 54 to 100 mapped spikes across 120 milliseconds, so one or
+    # two per millisecond is the right shape, and ten milliseconds of it is far below
+    # the burst threshold.
+    for _ in range(60):
+        loop.advance(0.001, {int(mapped): 2})
+    assert loop.escape_latency_ms is None
+    assert not loop.escape.active
 
 
 def test_a_spike_outside_the_motor_map_does_not_start_the_escape():
@@ -119,8 +147,9 @@ def test_a_spike_outside_the_motor_map_does_not_start_the_escape():
     loop = BehaviourLoop(body, compliance=1.0)
     loop.settle(steps=50)
     unmapped = max(loop._mapped) + 1000
-    loop.advance(0.001, {int(unmapped): 5})
+    loop.advance(0.001, {int(unmapped): 500})
     assert loop.escape_latency_ms is None
+
 
 def test_only_spikes_that_reach_a_muscle_are_counted_as_motor_spikes():
     """The receipt used to add every spike, so a sensory burst looked like a motor one."""
@@ -142,3 +171,27 @@ def test_only_spikes_that_reach_a_muscle_are_counted_as_motor_spikes():
     loop.advance(0.001, {int(mapped): 3})
     assert loop.motor_spikes == 3
     assert loop.mapped_first_tick_ms is not None
+
+def test_the_escape_direction_follows_the_recruited_flank_when_the_motor_window_is_noisy():
+    """R1.3: the ten-millisecond motor window can be background-dominated; the
+    recruited flank decides the side and the recorded turn follows the command."""
+    try:
+        from service.infrastructure.body.twin import TwinBody
+        import mujoco  # noqa: F401
+    except ImportError:  # pragma: no cover - the twin needs the physics engine
+        pytest.skip("mujoco is not installed")
+    from service.infrastructure.body.loop import BehaviourLoop
+    body = TwinBody()
+    loop = BehaviourLoop(body, compliance=1.0)
+    loop.settle(steps=50)
+    left, right = list(loop._mapped_left), list(loop._mapped_right)
+    # A burst on the RIGHT motor neurons with the stimulus recruited from the
+    # LEFT flank must turn left, not right.
+    loop.stimulus_side = -0.8
+    spikes = {int(cell): 30 for cell in right + left}
+    loop.advance(0.001, spikes)
+    assert loop.escape_latency_ms is not None
+    assert loop.escape.side < 0.0
+    for _ in range(30):
+        loop.advance(0.001)
+    assert abs(loop.gait.body_yaw() - loop.gait.heading) < 1e-6

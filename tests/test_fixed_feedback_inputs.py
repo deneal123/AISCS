@@ -57,6 +57,30 @@ def test_factory_rejects_incompatible_schedules(mutation):
                             expected_schedule_sha256=fixed_input_digest(broken))
 
 
+def test_factory_accepts_a_complete_unresolved_target_declaration():
+    schedule, hashes = fixture()
+    schedule['unresolved'] = [{'source_id': 10, 'target_id': 20,
+        'source_position_8nm': [1, 2, 3], 'target_position_8nm': [4, 5, 6],
+        'target_distance_um': 7.5, 'stimulated_ticks_ms': [1]}]
+    get = fixed_input_factory(schedule, [10, 20], hashes, graph_sha256='a' * 64,
+                              expected_schedule_sha256=fixed_input_digest(schedule))
+    assert get((20,)) == {20: [{'child_node_id': 7}]}
+
+
+def test_merge_fixed_schedules_preserves_unresolved_target_declarations():
+    schedule, hashes = fixture()
+    schedule['unresolved'] = [{'source_id': 10, 'target_id': 20,
+        'source_position_8nm': [1, 2, 3], 'target_position_8nm': [4, 5, 6],
+        'target_distance_um': 7.5, 'stimulated_ticks_ms': [1]}]
+    schedule['outside_window'] = 0
+    digest = fixed_input_digest(schedule)
+    merged = merge_fixed_input_schedules([(schedule, digest), (schedule, digest)],
+        [10, 20], hashes, graph_sha256='a' * 64, max_events=2)
+    assert merged['unresolved'] == schedule['unresolved'] * 2
+    fixed_input_factory(merged, [10, 20], hashes, graph_sha256='a' * 64,
+                        expected_schedule_sha256=fixed_input_digest(merged))
+
+
 def test_factory_rejects_event_changed_after_schedule_digest():
     schedule, hashes = fixture()
     trusted = fixed_input_digest(schedule)

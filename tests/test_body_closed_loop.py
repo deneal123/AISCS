@@ -1,33 +1,31 @@
 """Closed loop: the body state reaches the connectome and changes what it does."""
 
-import numpy as np
-import pyarrow.feather as feather
+import os
 from pathlib import Path
 
 from service.infrastructure.body.coupled import run_closed_loop
 from service.infrastructure.body.loop import BehaviourLoop
 from service.infrastructure.body.proprioception import (Proprioception,
-                                                        PROPRIOCEPTIVE_CLASSES,
+                                                        cells_from_annotations,
                                                         joint_class)
 from service.infrastructure.body.twin import TwinBody
 from service.infrastructure.connectome.dataset import load_registered_graph
 
-GRAPH = Path("/work/datasets/malecns-v1/graph")
-ANNOTATION = GRAPH / "neurons.feather"
+# The registered graph lives in the image's scratch volume, which is mounted where the
+# caller puts it; the variable exists so a test run can point at a bind mount without
+# pretending the volume is in its usual place.
+GRAPH = Path(os.environ.get("MALECNS_GRAPH", "/work/datasets/malecns-v1/graph"))
 
 
 def _classes():
-    """Sensory class -> body ids present in the graph, from the shipped annotation."""
+    """Sensory class -> (body id, nerve, side), from the graph's own annotations.
+
+    The test used to read neurons.feather a second time by hand, which is a second path
+    to the same numbers and a place for them to drift apart. The graph is loaded once
+    and its table is the one the twin builds its sensors from.
+    """
     graph = load_registered_graph(GRAPH)
-    present = {int(v) for v in graph.ids}
-    rows = feather.read_table(ANNOTATION).to_pylist()
-    out = {}
-    for row in rows:
-        sensory = row.get("subclass")
-        cell = row.get("bodyId")
-        if sensory in PROPRIOCEPTIVE_CLASSES and cell is not None and int(cell) in present:
-            out.setdefault(sensory, []).append(int(cell))
-    return graph, out
+    return graph, cells_from_annotations(graph.annotations)
 
 
 def test_the_connectome_has_the_cells_that_feel_the_body():
@@ -40,17 +38,26 @@ def test_the_connectome_has_the_cells_that_feel_the_body():
 
 
 def test_every_leg_joint_family_has_a_sensor_class():
-    for joint in ("coxa_T1_left", "femur_T1_left", "tibia_T1_left", "tarsus2_T1_left"):
+    for joint in ("coxa_T1_left", "femur_T1_left", "tibia_T1_left", "tarsus_T1_left",
+                  "abdomen_3"):
         assert joint_class(joint) is not None, joint
     assert joint_class("wing_yaw_left") is None
+    # The four passive tarsal joints behind the first are not measured here, and they
+    # must not take a share of the leg campaniform cells: matching the bare "tarsus"
+    # prefix put 218 abdominal sensilla on them.
+    for joint in ("tarsus2_T1_left", "tarsus5_T3_right"):
+        assert joint_class(joint) is None, joint
 
 
-def test_every_leg_joint_gets_a_share_of_its_class():
+def test_every_measured_joint_gets_a_share_of_its_class():
     body = TwinBody()
     cells = {"hair plate": list(range(1, 61)), "chordotonal organ": list(range(100, 140)),
              "campaniform sensilla": list(range(200, 240))}
     sense = Proprioception(body, cells)
-    assert len(sense.joints) == 66, len(sense.joints)
+    # Seven measured joints per leg -- three at the coxa, two at the femur, one at the
+    # tibia, the first tarsal -- on six legs, plus the fourteen abdominal segments, and
+    # none of the thirty passive tarsal joints behind the first.
+    assert len(sense.joints) == 6 * 7 + 14, len(sense.joints)
     for joint, ids in sense.by_joint.items():
         assert ids, joint
     # every driven cell is used exactly once across the joints
@@ -96,7 +103,7 @@ def test_closing_the_loop_changes_the_raster():
     controller = BehaviourLoop(body)
     controller.settle()
     sense = Proprioception(body, classes)
-    cells = [int(v) for v in classes["campaniform sensilla"][:8]]
+    cells = [int(entry[0]) for entry in classes["campaniform sensilla"][:8]]
     forced = {tick: cells for tick in (3, 40, 80)}
     closed, _ = run_closed_loop(graph, controller=controller, proprioception=sense,
                                 duration_ms=120, forced=forced, source_cells=cells)
@@ -125,7 +132,7 @@ def test_the_body_events_reach_cells_that_are_not_the_sensors():
 
     run_closed_loop(graph, controller=controller, proprioception=sense, duration_ms=120,
                     on_tick=collect)
-    driven = {int(v) for ids in classes.values() for v in ids}
+    driven = {int(entry[0]) for ids in classes.values() for entry in ids}
     downstream = fired - driven
     assert len(downstream) > 20, len(downstream)
 
@@ -162,7 +169,7 @@ def _bent_signature(graph, classes, bends):
                     duration_ms=400, on_tick=collect)
     # The sensory cells themselves fire in every condition, so they carry no
     # information about which leg moved; only what they recruited does.
-    driven = {int(v) for ids in classes.values() for v in ids}
+    driven = {int(entry[0]) for ids in classes.values() for entry in ids}
     return fired - driven
 
 

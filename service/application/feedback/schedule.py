@@ -21,7 +21,8 @@ def schedule_verified_source_batch(batch, source_ids, graph, index, directories,
                                    duration_ms, max_events, max_source_distance_um,
                                    max_target_distance_um, target_provider=None, pair_cache=None,
                                    include_control_crossings=False,
-                                   allow_partial_source_geometry=False):
+                                   allow_partial_source_geometry=False,
+                                   allow_partial_target_geometry=False):
     """Map one provisional physical-output batch to an experimental replay schedule.
 
     The producer must exhaust and verify the complete source stream before any
@@ -38,12 +39,15 @@ def schedule_verified_source_batch(batch, source_ids, graph, index, directories,
     mappings = match_fragment_inputs_batch(pairs, batch['diagnostics'], index, graph,
         directories, max_source_distance_um=max_source_distance_um,
         max_target_distance_um=max_target_distance_um, duration_ms=duration_ms,
+        allow_partial=allow_partial_target_geometry,
         allow_partial_source=allow_partial_source_geometry,
         _target_provider=target_provider, _pair_cache=pair_cache, **control_options)
     return population_feedback_schedule(source_ids, {'graph_sha256':
         graph.provenance['manifest_sha256'], 'delivery_delay_ms': 2,
         'events': batch['events']}, mappings, parameters, duration_ms=duration_ms,
-        max_events=max_events, allow_partial_geometry=allow_partial_source_geometry,
+        max_events=max_events,
+        allow_partial_geometry=(allow_partial_source_geometry
+                                or allow_partial_target_geometry),
         output_targets=sorted({target for _, target in pairs}))
 
 
@@ -133,7 +137,9 @@ def build_feedback_schedule_from_archives(graph, source_ids, index, directories,
                                           max_source_distance_um, max_target_distance_um,
                                           target_provider=None, pair_cache=None,
                                           check_cancelled=None, include_control_crossings=False,
-                                          allow_partial_source_geometry=False, events_only=False):
+                                          allow_partial_source_geometry=False,
+                                          allow_partial_target_geometry=False,
+                                          events_only=False):
     """Build a provisional fixed schedule after consuming both authenticated archives.
 
     The caller must independently verify paired run configurations, source
@@ -143,7 +149,8 @@ def build_feedback_schedule_from_archives(graph, source_ids, index, directories,
     from .event_archive import iter_aligned_archive_batches
     from .fixed_inputs import fixed_input_digest
 
-    if type(allow_partial_source_geometry) is not bool:
+    if (type(allow_partial_source_geometry) is not bool
+            or type(allow_partial_target_geometry) is not bool):
         raise ValueError('Invalid partial source geometry policy')
     graph_sha256 = graph.provenance['manifest_sha256']
     batches = iter_verified_source_feedback(graph, source_ids,
@@ -178,6 +185,7 @@ def build_feedback_schedule_from_archives(graph, source_ids, index, directories,
                         max_source_distance_um=max_source_distance_um,
                         max_target_distance_um=max_target_distance_um,
                         allow_partial_source_geometry=allow_partial_source_geometry,
+                        allow_partial_target_geometry=allow_partial_target_geometry,
                         target_provider=target_provider, pair_cache=pair_cache, **control_options)
         finally:
             close = getattr(batches, 'close', None)

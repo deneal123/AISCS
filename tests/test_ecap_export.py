@@ -24,14 +24,16 @@ def _record(index, *, ptp=12.5, fibres=7, escaped=True, samples=200, offset=0):
             "ptp_uv": ptp,
             "peak_at_ms": 3.0 if ptp else None,
             "recruited_fibres": fibres,
-            "classes": {"ascending_small": fibres},
+            "classes": {"small": fibres},
             "skipped_spikes": 0,
             "samples": len(kept),
             "waveform_uv": kept,
             "recruitment_curve": [(n, 0.5 * n) for n in range(1, fibres + 1)],
         },
         "body": {"escape_latency_ms": 9.5 if escaped else None,
-                 "curl_change_rad": 0.25 if escaped else 0.0,
+                 # The curl is signed: an escape is a negative abdominal curl, and the
+                 # export reads it through the same signature the dataset uses.
+                 "curl_change_rad": -0.25 if escaped else 0.0,
                  "displacement_mm": 1.5 if escaped else 0.0},
     }
 
@@ -76,21 +78,34 @@ def test_a_channel_that_is_absent_is_dropped_and_counted_not_zero_filled():
         assert card["episodes_without_channel"] == 1
 
 
-def test_the_landmarks_are_the_first_trough_and_the_peak_after_it():
+def test_the_three_landmarks_are_taken_in_the_order_they_happen():
+    """A triphasic wave has P1 before N1 and P2 after it, and the names must say so.
+
+    The earlier reader searched for a maximum after the trough and stored it as P1,
+    so every exported row carried P2 in the P1 column. A pipeline that fitted P1
+    latency to that column was fitting the wrong landmark and could not know it.
+    """
     signal = np.zeros(100)
-    signal[10] = -4.0
-    signal[30] = 6.0
+    signal[14] = 2.0     # P1, before the trough, after blanking ends
+    signal[20] = -4.0    # N1, the deepest point
+    signal[40] = 6.0     # P2, after the trough
     time = np.arange(100) * 0.05
-    marks = ecap_export.n1_p1(signal, time)
+    marks = ecap_export.extract_ecap_peaks(signal, time)
+    assert abs(marks["p1_uv"] - 2.0) < 1e-9
     assert abs(marks["n1_uv"] + 4.0) < 1e-9
-    assert abs(marks["p1_uv"] - 6.0) < 1e-9
-    assert abs(marks["n1_ms"] - 0.5) < 1e-9
-    assert abs(marks["p1_ms"] - 1.5) < 1e-9
+    assert abs(marks["p2_uv"] - 6.0) < 1e-9
+    assert abs(marks["p1_ms"] - 0.7) < 1e-9
+    assert abs(marks["n1_ms"] - 1.0) < 1e-9
+    assert abs(marks["p2_ms"] - 2.0) < 1e-9
+    # P2 minus N1 is the peak-to-peak an ECAP report quotes, and it is not the same
+    # number as the whole window range once P1 is present.
+    assert abs(marks["ptp_n1_p2_uv"] - 10.0) < 1e-9
 
 
 def test_a_flat_channel_reports_no_landmarks_rather_than_zero_volts():
-    marks = ecap_export.n1_p1(np.zeros(50), np.arange(50) * 0.05)
+    marks = ecap_export.extract_ecap_peaks(np.zeros(50), np.arange(50) * 0.05)
     assert marks["n1_uv"] is None and marks["p1_uv"] is None
+    assert marks["p2_uv"] is None and marks["ptp_n1_p2_uv"] is None
 
 
 def test_a_peak_before_the_search_window_is_ignored():
@@ -98,7 +113,8 @@ def test_a_peak_before_the_search_window_is_ignored():
     signal[2] = -9.0
     signal[50] = -2.0
     signal[70] = 3.0
-    marks = ecap_export.n1_p1(signal, np.arange(100) * 0.05, search_ms=(1.0, 40.0))
+    marks = ecap_export.extract_ecap_peaks(signal, np.arange(100) * 0.05,
+                                           search_ms=(1.0, 40.0))
     assert abs(marks["n1_uv"] + 2.0) < 1e-9
 
 
@@ -125,6 +141,51 @@ def test_every_row_carries_the_behaviour_of_its_own_episode():
         assert float(rows[0]["recruited_fibres"]) == 7.0
         assert rows[1]["escape_latency_ms"] == ""
         assert rows[0]["calibrated"] == "False"
+
+
+
+
+def test_the_pulse_width_row_is_the_episodes_own_protocol():
+    """A hard-coded width makes every latency in the corpus wrong by the difference."""
+    import csv
+    import tempfile
+    from pathlib import Path
+
+    narrow = _record(0)
+    narrow["pulse_width_ms"] = 0.2
+    narrow["onset_ms"] = 3.0
+    silent = _record(1)
+    with tempfile.TemporaryDirectory() as directory:
+        ecap_export.export([narrow, silent], directory)
+        with open(Path(directory) / "protocol.csv", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        assert float(rows[0]["pulse_width_ms"]) == 0.2
+        assert float(rows[0]["onset_ms"]) == 3.0
+        assert rows[1]["pulse_width_ms"] == ""
+
+
+
+
+def test_an_escape_needs_the_curl_as_well_as_the_programme():
+    """The bundle must not call an episode an escape on the latency alone.
+
+    The dataset reads an escape through escape_signature, which needs the curl and the
+    fired programme. The export used to read the latency alone, so a groom that fired
+    the programme without curling was written as an escape in channels.csv and as a
+    non-escape in the JSONL of the same bundle.
+    """
+    import csv
+    import tempfile
+    from pathlib import Path
+
+    fired_only = _record(0)
+    fired_only["body"] = {"escape_latency_ms": 9.5, "curl_change_rad": -0.01,
+                          "displacement_mm": 0.4}
+    with tempfile.TemporaryDirectory() as directory:
+        ecap_export.export([fired_only], directory)
+        with open(Path(directory) / "channels.csv", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        assert rows[0]["escaped"] == "False"
 
 
 def test_an_export_without_any_channel_still_writes_a_readable_card():

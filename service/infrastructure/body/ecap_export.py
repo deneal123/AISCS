@@ -71,32 +71,77 @@ def waveforms(records, dt_ms=DT_MS):
             "records": kept}
 
 
-def n1_p1(signal, time_ms, *, search_ms=(0.5, 40.0)):
-    """The two landmarks an ECAP pipeline reads: first trough and the peak after it.
+def extract_ecap_peaks(signal, time_ms, *, valid=None, onset_ms=0.0,
+                       search_ms=(0.5, 40.0)):
+    """The three landmarks an ECAP pipeline reads, in the order they happen.
 
-    Returned with the times, because a latency without its timebase is not a latency.
-    A flat channel returns None for both rather than a zero that would look measured.
+    A compound action potential is triphasic: a first positive peak P1, a deep negative
+    trough N1 and a second positive peak P2.  An earlier version took the deepest
+    trough and then the maximum after it and called that maximum P1, so every exported
+    row carried P2 in the P1 column and any pipeline fitting P1 latency was fitting the
+    wrong landmark.  The windows here are derived from the trough, not from a fixed
+    order: P1 is the maximum between the blanking end and N1, P2 the maximum after N1.
+
+    ``valid`` is the acquisition mask; a sample hidden by blanking is not a peak, so a
+    window is cut by it rather than by time alone.  A flat channel returns None for
+    every landmark rather than a zero that would read as measured.
     """
     signal = np.asarray(signal, dtype=float)
     time_ms = np.asarray(time_ms, dtype=float)
-    if not len(signal) or not np.any(signal):
-        return {"n1_uv": None, "n1_ms": None, "p1_uv": None, "p1_ms": None}
-    window = (time_ms >= search_ms[0]) & (time_ms <= search_ms[1])
+    empty = {"p1_uv": None, "p1_ms": None, "n1_uv": None, "n1_ms": None,
+             "p2_uv": None, "p2_ms": None, "ptp_n1_p2_uv": None,
+             "ptp_total_uv": None, "auc_abs_uv_ms": None, "rms_uv": None,
+             "n1_fwhm_ms": None, "onset_latency_ms": None, "p2_n1_ratio": None}
+    if not len(signal) or signal.shape != time_ms.shape or not np.any(signal):
+        return empty
+    usable = np.ones(len(signal), dtype=bool) if valid is None else np.asarray(valid, dtype=bool)
+    if usable.shape != signal.shape:
+        raise ValueError("Invalid acquisition mask")
+    window = (time_ms >= max(search_ms[0], float(onset_ms))) & (time_ms <= search_ms[1])
+    window &= usable
     if not window.any():
-        return {"n1_uv": None, "n1_ms": None, "p1_uv": None, "p1_ms": None}
+        return empty
     index = np.flatnonzero(window)
     local = signal[index]
     trough = int(index[int(np.argmin(local))])
+    before = index[index < trough]
     after = index[index > trough]
-    if not len(after):
-        return {"n1_uv": round(float(signal[trough]), 6),
-                "n1_ms": round(float(time_ms[trough]), 6),
-                "p1_uv": None, "p1_ms": None}
-    crest = int(after[int(np.argmax(signal[after]))])
-    return {"n1_uv": round(float(signal[trough]), 6),
-            "n1_ms": round(float(time_ms[trough]), 6),
-            "p1_uv": round(float(signal[crest]), 6),
-            "p1_ms": round(float(time_ms[crest]), 6)}
+    p1 = int(before[int(np.argmax(signal[before]))]) if len(before) else None
+    p2 = int(after[int(np.argmax(signal[after]))]) if len(after) else None
+    out = dict(empty)
+    out["n1_uv"] = round(float(signal[trough]), 6)
+    out["n1_ms"] = round(float(time_ms[trough]), 6)
+    if p1 is not None:
+        out["p1_uv"] = round(float(signal[p1]), 6)
+        out["p1_ms"] = round(float(time_ms[p1]), 6)
+    if p2 is not None:
+        out["p2_uv"] = round(float(signal[p2]), 6)
+        out["p2_ms"] = round(float(time_ms[p2]), 6)
+        out["ptp_n1_p2_uv"] = round(float(signal[p2]) - float(signal[trough]), 6)
+        out["p2_n1_ratio"] = (round(float(signal[p2]) / float(signal[trough]), 6)
+                              if float(signal[trough]) else None)
+    kept = signal[index]
+    out["ptp_total_uv"] = round(float(np.ptp(kept)), 6)
+    out["rms_uv"] = round(float(np.sqrt(np.mean(kept ** 2))), 6)
+    out["auc_abs_uv_ms"] = round(float(np.trapezoid(np.abs(kept), time_ms[index])), 6)
+    # Onset: the first sample after blanking that leaves the pre-stimulus noise band,
+    # at a tenth of this channel's own peak.  A fraction of the channel's peak is the
+    # only scale available without a measured baseline per episode.
+    noise = float(np.max(np.abs(kept))) * 0.1
+    above = np.flatnonzero(np.abs(kept) > noise)
+    if len(above):
+        first = int(index[above[0]])
+        out["onset_latency_ms"] = round(float(time_ms[first]) - float(onset_ms), 6)
+    # Width of N1 at half its own depth, which is the duration an ECAP fit reports.
+    half = float(signal[trough]) / 2.0
+    left = trough
+    while left > 0 and signal[left] < half:
+        left -= 1
+    right = trough
+    while right < len(signal) - 1 and signal[right] < half:
+        right += 1
+    out["n1_fwhm_ms"] = round(float(time_ms[right] - time_ms[left]), 6)
+    return out
 
 
 def recruitment_csv(rows):
@@ -112,6 +157,8 @@ def recruitment_csv(rows):
 def export(records, directory, *, dt_ms=DT_MS, card_extra=None):
     """Write the five files and return the card that describes them."""
     from pathlib import Path
+
+    from .dataset import escape_signature
 
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
@@ -131,30 +178,69 @@ def export(records, directory, *, dt_ms=DT_MS, card_extra=None):
         name = str(ids[index])
         block = record.get("compound_action") or {}
         body = record.get("body") or {}
+        # The pulse width is the episode's own protocol, not a constant: a corpus that
+        # declares 1.0 ms for a 0.2 ms pulse shifts every latency by 0.8 ms, and a
+        # latency is the column an ECAP fit is read from.
+        reference = block.get("reference_um")
         protocol_rows.append({
             "episode": name,
-            "site_um": " ".join(f"{float(v):.3f}" for v in (record.get("site_um") or ()))
-            ,
+            "site_um": " ".join(f"{float(v):.3f}" for v in (record.get("site_um") or ())),
             "current_na": float(record.get("current_na") or 0.0),
-            "pulse_width_ms": 1.0,
+            # Empty when the record never declared a protocol: an unknown width is not
+            # the same fact as a one-millisecond pulse, and writing the default back
+            # would make the corpus look as if it had been measured.
+            "pulse_width_ms": ("" if record.get("pulse_width_ms") is None
+                               else float(record["pulse_width_ms"])),
+            "onset_ms": ("" if record.get("onset_ms") is None
+                         else float(record["onset_ms"])),
             "duration_ms": int(record.get("duration_ms") or 0),
             "dt_ms": float(dt_ms),
             "seed": int(record.get("seed") or 0),
+            "reference_um": ("" if not reference
+                             else " ".join(f"{float(v):.3f}" for v in reference)),
+            "conduction_distance_um": ("" if block.get("conduction_distance_um") is None
+                                       else float(block["conduction_distance_um"])),
+            "preparation": str(block.get("preparation") or ""),
         })
-        landmarks = n1_p1(bundle["signals"][index], bundle["time_ms"])
+        # Peaks are read from the recorded channel when the acquisition stage ran,
+        # because that is what a pipeline downstream of the amplifier sees; the neural
+        # channel is the fallback for an episode built before the stage existed.
+        recorded = block.get("recorded_uv")
+        valid = block.get("valid_mask")
+        samples = (np.asarray(recorded, dtype=float) if recorded
+                   else bundle["signals"][index])
+        landmarks = extract_ecap_peaks(
+            samples, bundle["time_ms"][:len(samples)], valid=valid,
+            onset_ms=float(record.get("onset_ms") or 0.0),
+            search_ms=(0.5, min(40.0, float(dt_ms) * max(len(samples) - 1, 1))))
         channel_rows.append({
             "episode": name,
             "ptp_uv": float(block.get("ptp_uv") or 0.0),
+            "recorded_ptp_uv": ("" if block.get("recorded_ptp_uv") is None
+                                else float(block["recorded_ptp_uv"])),
             "peak_at_ms": ("" if block.get("peak_at_ms") is None
                            else float(block["peak_at_ms"])),
             "n1_uv": "" if landmarks["n1_uv"] is None else landmarks["n1_uv"],
             "n1_ms": "" if landmarks["n1_ms"] is None else landmarks["n1_ms"],
             "p1_uv": "" if landmarks["p1_uv"] is None else landmarks["p1_uv"],
             "p1_ms": "" if landmarks["p1_ms"] is None else landmarks["p1_ms"],
+            "p2_uv": "" if landmarks["p2_uv"] is None else landmarks["p2_uv"],
+            "p2_ms": "" if landmarks["p2_ms"] is None else landmarks["p2_ms"],
+            "ptp_n1_p2_uv": ("" if landmarks["ptp_n1_p2_uv"] is None
+                             else landmarks["ptp_n1_p2_uv"]),
+            "auc_abs_uv_ms": ("" if landmarks["auc_abs_uv_ms"] is None
+                              else landmarks["auc_abs_uv_ms"]),
+            "n1_fwhm_ms": ("" if landmarks["n1_fwhm_ms"] is None
+                           else landmarks["n1_fwhm_ms"]),
+            "onset_latency_ms": ("" if landmarks["onset_latency_ms"] is None
+                                 else landmarks["onset_latency_ms"]),
             "recruited_fibres": int(block.get("recruited_fibres") or 0),
             "classes": " ".join(sorted((block.get("classes") or {}).keys())),
             "skipped_spikes": int(block.get("skipped_spikes") or 0),
-            "escaped": bool(body.get("escape_latency_ms") is not None),
+            # Read through the same signature the dataset uses. A latency alone is one
+            # of the two marks, and an episode that fired the programme without curling
+            # is not an escape; the two files in one bundle must not disagree about it.
+            "escaped": bool(escape_signature({"body": body})["escaped"]),
             "escape_latency_ms": ("" if body.get("escape_latency_ms") is None
                                    else float(body["escape_latency_ms"])),
             "curl_rad": float(body.get("curl_change_rad") or 0.0),

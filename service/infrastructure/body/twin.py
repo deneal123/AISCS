@@ -72,8 +72,16 @@ class TwinBody:
         self.model = mujoco.MjModel.from_xml_path(model_path)
         self.data = mujoco.MjData(self.model)
         self.muscles = MuscleSet.load(muscles_path)
-        self.mapping, self.unmapped = build_map(leg_inventory, abdominal_inventory,
-                                                     wing_inventory)
+        self.mapping, self.mapping_weights, self.unmapped = build_map(
+            leg_inventory, abdominal_inventory, wing_inventory)
+        # A key the body has no actuator for is not a harmless extra: the bridge writes
+        # into it, MuJoCo ignores the write, and the muscle it was supposed to drive
+        # stays still with no error anywhere.  Four wing_pitch keys were exactly that
+        # until this assertion was added.
+        unknown = sorted(set(self.mapping) - set(self.muscles.order))
+        if unknown:
+            raise ValueError("Motor map names %d muscles the body does not have (%s)"
+                             % (len(unknown), unknown[:3]))
         self.actuator_index = {}
         for index in range(self.model.nu):
             name = mujoco.mj_id2name(self.model, mujoco.mjtObj.mjOBJ_ACTUATOR, index)
@@ -190,10 +198,20 @@ class TwinBody:
         self.mujoco.mj_resetData(self.model, self.data)
         self.beat = {}
         self.external_force = None
+        self.aerodynamic_torque = (0.0, 0.0)
         self.steering_torque = 0.0
+        # Every piece of state that survives a step has to be cleared here, or two runs
+        # of the same episode on one body start from different states and the second
+        # one is not a repeat.  The series element was the one that mattered: it leads
+        # activation by a factor of four inside a control period, so a leftover 0.7
+        # began the next episode with most of a twitch already in the muscle.
         for name in self.muscles.order:
-            self.muscles.muscles[name].activation = 0.
+            muscle = self.muscles.muscles[name]
+            muscle.activation = 0.
+            muscle.series = 0.
         self.commands = {name: 0. for name in self.muscles.order}
+        self.data.act[:] = 0.
+        self.data.ctrl[:] = 0.
         self.data.qpos[:] = self.model.qpos0
         if height_cm is not None:
             self.data.qpos[2] = height_cm
@@ -342,32 +360,34 @@ class TwinBody:
         force.  What the connectome commands is still the beat; what this holds is the
         body's attitude, and the report says so.
         """
-        roll, pitch, _, _ = self.thorax_attitude()
+        roll, pitch, yaw, _ = self.thorax_attitude()
         limit = float(max_rate_rad_s) * float(dt_s)
         target_roll = max(-limit, min(limit, -roll))
         target_pitch = max(-limit, min(limit, -pitch))
         if abs(target_roll) < 1e-9 and abs(target_pitch) < 1e-9:
             return 0.0, 0.0
-        self._rotate_world(target_roll, target_pitch)
+        self._set_attitude(roll + target_roll, pitch + target_pitch, yaw)
         root = self.dof_index.get("free", 0)
         self.data.qvel[root + 3:root + 6] = 0.0
         self.mujoco.mj_forward(self.model, self.data)
         return target_roll, target_pitch
 
-    def _rotate_world(self, roll_rad, pitch_rad):
-        """Pre-multiply the free joint's quaternion by a roll and a pitch, world frame."""
-        import math as _math
-        q = [float(v) for v in self.data.qpos[3:7]]
-        for angle, axis in ((roll_rad, 0), (pitch_rad, 1)):
-            if not angle:
-                continue
-            half = 0.5 * float(angle)
-            c, s = _math.cos(half), _math.sin(half)
-            r = [c, 0.0, 0.0, 0.0]
-            r[axis + 1] = s
-            q = _quaternion_product(r, q)
-        norm = _math.sqrt(sum(v * v for v in q)) or 1.0
-        self.data.qpos[3:7] = [v / norm for v in q]
+    def _set_attitude(self, roll_rad, pitch_rad, yaw_rad):
+        """Write the free joint's quaternion from roll, pitch and yaw, leaving yaw alone.
+
+        The heading belongs to the gait: a world-frame roll or pitch correction
+        (pre-multiplying the quaternion) starts to mix yaw into the other angles once
+        the body has any roll, and the recorded turn then drifts with the body's
+        attitude instead of the commanded turn.  Rebuilding the quaternion as
+        Rz(yaw) * Ry(pitch) * Rx(roll) keeps yaw exactly what the caller handed in.
+        """
+        cr, sr = math.cos(0.5 * float(roll_rad)), math.sin(0.5 * float(roll_rad))
+        cp, sp = math.cos(0.5 * float(pitch_rad)), math.sin(0.5 * float(pitch_rad))
+        cy, sy = math.cos(0.5 * float(yaw_rad)), math.sin(0.5 * float(yaw_rad))
+        qx = (cr, sr, 0.0, 0.0)
+        qy = (cp, 0.0, sp, 0.0)
+        qz = (cy, 0.0, 0.0, sy)
+        self.data.qpos[3:7] = _quaternion_product(qz, _quaternion_product(qy, qx))
 
     def rotate_heading(self, delta_rad):
         """Turn the whole animal about the vertical axis through its own thorax.
@@ -400,7 +420,11 @@ class TwinBody:
         commands = {}
         for name in self.muscles.order:
             neurons = self.mapping.get(name, ())
-            commands[name] = recruitment(spikes, neurons, gain=gain) if neurons else 0.
+            if not neurons:
+                commands[name] = 0.
+                continue
+            commands[name] = recruitment(spikes, neurons, gain=gain,
+                                         weights=self.mapping_weights.get(name))
         return commands
 
     def set_commands(self, commands):

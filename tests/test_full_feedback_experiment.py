@@ -111,6 +111,13 @@ def test_request_binds_operator_configuration_and_rejects_wrong_graph(tmp_path, 
     assert seen['request_sha256'] == FullFeedbackConfig.model_validate(request).digest()
     assert seen['synapse_parameters'][1]['reversal_mv'] == 0.
     assert seen['synapse_parameters'][-1]['reversal_mv'] == -80.
+    request['allow_partial_target_geometry'] = True
+    execute_full_feedback_request(graph, object(), request, geometry_cache={},
+        output_directory=tmp_path / 'result', directories=[], solver_options={})
+    assert seen['allow_partial_target_geometry'] is True
+    assert FullFeedbackConfig.model_validate(request).allow_partial_target_geometry is True
+    with pytest.raises(ValueError):
+        FullFeedbackConfig.model_validate({**request, 'allow_partial_target_geometry': 'yes'})
     graph.provenance['manifest_sha256'] = 'f' * 64
     with pytest.raises(ValueError, match='graph mismatch'):
         execute_full_feedback_request(graph, object(), request, geometry_cache={},

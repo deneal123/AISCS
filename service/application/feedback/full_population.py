@@ -11,9 +11,11 @@ from pathlib import Path
 import numpy as np
 
 from service.infrastructure.execution.gpu_batch_settings import reported_settings
+from service.infrastructure.stimulation.feedback.unresolved import validate_unresolved
 
 from .archive_replay import iterate_archived_feedback
-from .pause import PauseController, load as load_pause
+from .pause import PauseController
+from .pause import load as load_pause
 from .population_bulk_replay import replay_verified_feedback_to_archive
 
 _log = logging.getLogger(__name__)
@@ -31,6 +33,35 @@ def _exclusion_receipt(exclusions):
     return {'cells': len(exclusions), 'synapses': sum(exclusions.values()),
             'affected': [{'body_id': body, 'synapses': exclusions[body]}
                          for body in sorted(exclusions)]}
+
+
+def _unresolved_target_receipt(rows):
+    """Describe synapses left unmapped by the partial target geometry policy.
+
+    The rows are declarations, not silence: each one names its physical
+    positions, measured distance and every tick it would have fired. Counting
+    them per source-target pair keeps the exclusion visible in the result.
+    """
+    ordered = {}
+    for row in rows:
+        ordered[json.dumps(row, sort_keys=True, separators=(',', ':'),
+                           allow_nan=False)] = row
+    rows = [ordered[key] for key in sorted(ordered)]
+    grouped = {}
+    for row in rows:
+        pair = (row['source_id'], row['target_id'])
+        entry = grouped.setdefault(pair, {'source_id': pair[0], 'target_id': pair[1],
+                                          'synapses': 0, 'events': 0})
+        entry['synapses'] += 1
+        entry['events'] += len(row['stimulated_ticks_ms'])
+    # The counts are exact; the per-pair list is bounded so a broad target gap
+    # cannot grow the published preview beyond its size limit.
+    pairs = [grouped[pair] for pair in sorted(grouped)]
+    return {'cells': len({row['source_id'] for row in rows}),
+            'synapses': len(rows),
+            'events': sum(len(row['stimulated_ticks_ms']) for row in rows),
+            'affected_pairs': len(pairs),
+            'affected': pairs[:128]}
 
 
 def _timeline(time, active, control, stimulus, *, spikes=None, max_bins=400):
@@ -76,9 +107,11 @@ def derived_cache_directories(options):
     Separate from the run so that a caller can see, and a test can check, that an
     unset setting means "no cache" rather than "cache in the current directory".
     """
-    from service.settings import (narrow_cell_cache_directory,
-                                  output_selection_cache_directory,
-                                  recording_coefficient_cache_directory)
+    from service.settings import (
+        narrow_cell_cache_directory,
+        output_selection_cache_directory,
+        recording_coefficient_cache_directory,
+    )
 
     derived = {}
     if 'narrow_cache_directory' not in options:
@@ -95,6 +128,7 @@ def run_full_population_from_geometry(metadata, stimulus, rate_table, *, graph, 
                                       output_directory, replay_options,
                                       max_source_distance_um,
                                       allow_partial_source_geometry=False,
+                                      allow_partial_target_geometry=False,
                                       pause_directory=None, **options):
     """Build source diagnostics once and reuse them across physical replay passes.
 
@@ -102,14 +136,19 @@ def run_full_population_from_geometry(metadata, stimulus, rate_table, *, graph, 
     configuration identities must already have been authenticated by the caller.
     """
     from service.infrastructure.stimulation.population.source_store import SourceDiagnosticsStore
-    from service.settings import (full_control_policy, full_pause_directory,
-                                  full_replay_cache_directory,
-                                  source_diagnostics_cache_path, source_pair_directory)
+    from service.settings import (
+        full_control_policy,
+        full_pause_directory,
+        full_replay_cache_directory,
+        source_diagnostics_cache_path,
+        source_pair_directory,
+    )
 
     parent = Path(output_directory).parent
     if (not parent.is_dir() or 'metadata_factory' in options
             or 'diagnostics_factory' in options
-            or type(allow_partial_source_geometry) is not bool):
+            or type(allow_partial_source_geometry) is not bool
+            or type(allow_partial_target_geometry) is not bool):
         raise ValueError('Invalid source geometry replay options')
     cache_path = options.pop('source_cache_path', None) or source_diagnostics_cache_path()
     scratch = None if cache_path is not None else tempfile.TemporaryDirectory(
@@ -200,6 +239,7 @@ def run_full_population_from_geometry(metadata, stimulus, rate_table, *, graph, 
                 metadata_factory=complete_metadata, diagnostics_factory=sources.diagnostics,
                 source_geometry_exclusions=excluded,
                 allow_partial_source_geometry=allow_partial_source_geometry,
+                allow_partial_target_geometry=allow_partial_target_geometry,
                 control_policy=options.pop('control_policy', None) or full_control_policy(),
                 pause_directory=pause_directory or full_pause_directory(),
                 **options)
@@ -220,6 +260,7 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
                                  output_selection_directory=None,
                                  source_geometry_exclusions=None,
                                  allow_partial_source_geometry=False,
+                                 allow_partial_target_geometry=False,
                                  control_policy='required', pause_directory=None):
     """Stage paired physical replays and publish only converged experimental results.
 
@@ -244,6 +285,7 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
             or signal.ndim != 1 or len(signal) < 2 or not np.isfinite(signal).all()
             or type(export_markers) is not bool
             or type(allow_partial_source_geometry) is not bool
+            or type(allow_partial_target_geometry) is not bool
             or (source_geometry_exclusions is not None and (
                 not isinstance(source_geometry_exclusions, dict)
                 or any(type(body) is not int or body <= 0
@@ -307,7 +349,9 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
                 replay_options={**replay_options,
                                 'max_source_distance_um': max_source_distance_um,
                                 'allow_partial_source_geometry':
-                                    allow_partial_source_geometry})
+                                    allow_partial_source_geometry,
+                                'allow_partial_target_geometry':
+                                    allow_partial_target_geometry})
 
         def initial(values, path, phase):
             if phase in receipts:
@@ -421,6 +465,7 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
                     baseline_schedule=baseline_schedule, baseline_sha256=baseline_sha256,
                     max_iterations=max_iterations, include_control_crossings=True,
                     allow_partial_source_geometry=allow_partial_source_geometry,
+                    allow_partial_target_geometry=allow_partial_target_geometry,
                     events_only=True, narrow_cache_directory=narrow_cache_directory,
                     recording_cache_directory=recording_cache_directory,
                     output_selection_directory=output_selection_directory,
@@ -448,6 +493,7 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
                 baseline_schedule=baseline_schedule, baseline_sha256=baseline_sha256,
                 max_iterations=max_iterations, include_control_crossings=True,
                 allow_partial_source_geometry=allow_partial_source_geometry,
+                allow_partial_target_geometry=allow_partial_target_geometry,
                 # See the coupled iteration below: complete_metadata owns the
                 # population-wide unresolved-geometry policy, so mapping only the
                 # emitting cells here cannot hide an unresolvable source.
@@ -469,6 +515,7 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
             replay_options={**replay_options, 'max_source_distance_um': max_source_distance_um,
                             'max_target_distance_um': max_target_distance_um,
                             'max_iterations': max_iterations,
+                            'allow_partial_target_geometry': allow_partial_target_geometry,
                             # The policy decides whether the archive was measured or
                             # declared, so it is part of the branch identity: a
                             # restored entry must never stand for the other policy.
@@ -499,10 +546,13 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
                 cache.save(branch_key, control_path, control_iteration['replay'],
                     extra={'initial_control': {
                                key: initial_control[key] for key in ('event_sha256', 'cells',
-                                   'solver_kernels', 'endpoint_relocation')},
+                                   'solver_kernels', 'endpoint_relocation',
+                                   'table_clamped_cell_ids') if key in initial_control},
                            'control_iteration': {
-                               key: control_iteration[key] for key in ('status', 'iterations',
-                                   'feedback_schedule_sha256')}})
+                               **{key: control_iteration[key] for key in ('status', 'iterations',
+                                   'feedback_schedule_sha256')},
+                               'unresolved_target_geometry':
+                                   control_iteration.get('unresolved_target_geometry', [])}})
         if control_iteration['status'] != 'converged':
             return {'status': control_iteration['status'], 'stage': 'control',
                     'iterations': control_iteration['iterations']}
@@ -520,6 +570,7 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
             replay_options={**replay_options, 'max_source_distance_um': max_source_distance_um,
                             'max_target_distance_um': max_target_distance_um,
                             'max_iterations': max_iterations,
+                            'allow_partial_target_geometry': allow_partial_target_geometry,
                             'active_archive_sha256': active['event_sha256'],
                             'control_archive_sha256': control['event_sha256']})
         restored = None if cache is None else cache.load(final_key, final_path)
@@ -553,6 +604,7 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
                 baseline_schedule=baseline_schedule, baseline_sha256=baseline_sha256,
                 max_iterations=max_iterations, include_control_crossings=True,
                 allow_partial_source_geometry=allow_partial_source_geometry,
+                allow_partial_target_geometry=allow_partial_target_geometry,
                 # Only cells that actually emitted a crossing are mapped; a quiet
                 # cell contributes no schedule entry and its diagnostics would be
                 # read, re-verified and merged only to be dropped again.
@@ -566,10 +618,22 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
                               'done': done, 'total': total})))
             if iteration['status'] == 'converged' and cache is not None:
                 cache.save(final_key, final_path, iteration['replay'],
-                    extra={key: iteration[key] for key in ('status', 'iterations',
-                                                           'feedback_schedule_sha256')})
+                    extra={**{key: iteration[key] for key in ('status', 'iterations',
+                                                           'feedback_schedule_sha256')},
+                           'unresolved_target_geometry':
+                               iteration.get('unresolved_target_geometry', [])})
         if iteration['status'] != 'converged':
             return {'status': iteration['status'], 'iterations': iteration['iterations']}
+        unresolved_rows = []
+        for item in (control_iteration, iteration):
+            rows = item.get('unresolved_target_geometry', [])
+            try:
+                validate_unresolved(rows, source_ids=source_ids)
+            except ValueError as exc:
+                raise ValueError(
+                    'Population feedback unresolved target receipt is invalid') from exc
+            unresolved_rows.extend(rows)
+        unresolved_target = _unresolved_target_receipt(unresolved_rows)
         final = iteration['replay']
         relocation = {'initial_active': initial_active.get('endpoint_relocation'),
                       'initial_control': initial_control.get('endpoint_relocation'),
@@ -579,6 +643,11 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
         # batch reports whether the accelerated cell-major path or the generic
         # node-major fallback ran, and the totals go into the published result.
         kernels = {'accelerated_cell_major': 0, 'generic': 0, 'batches': 0}
+        # Cells whose membrane voltage left the HH rate-table domain during the
+        # pass. Reported, not hidden: with allow_table_clamp=True their rates are
+        # evaluated at the clamped table edge, so the clamped id set is part of
+        # the result's identity and is aggregated across all population passes.
+        clamped_cells = set()
         for item in (initial_active, initial_control, control, final):
             receipt = item.get('solver_kernels')
             if not isinstance(receipt, dict):
@@ -588,6 +657,11 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
                 if type(value) is not int or value < 0:
                     raise ValueError('Population feedback kernel receipt is invalid')
                 kernels[key] += value
+            clamped = item.get('table_clamped_cell_ids', [])
+            if (not isinstance(clamped, list)
+                    or any(type(body) is not int for body in clamped)):
+                raise ValueError('Population feedback table clamp receipt is invalid')
+            clamped_cells.update(clamped)
         if kernels['batches'] < 1 or kernels['accelerated_cell_major'] < 1:
             raise ValueError('Full-population feedback ran without the accelerated '
                              'cell-major kernel')
@@ -655,6 +729,10 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
             'candidate_cell_time_markers': (None if marker_receipt is None
                                             else marker_receipt['events']),
             'endpoint_relocation': relocation, 'solver_kernels': kernels,
+            'allow_table_clamp': batch_settings.get('allow_table_clamp', False),
+            'table_clamped_cell_ids': sorted(clamped_cells),
+            'allow_partial_target_geometry': allow_partial_target_geometry,
+            'unresolved_target_geometry': unresolved_target,
             # The second recording channel: whole-cell spike counts per graph
             # millisecond, published beside the electrode potential.
             'spikes': {'initial_active': int(activities[0].sum()),
@@ -691,8 +769,12 @@ def run_full_population_feedback(metadata, stimulus, rate_table, *, graph, sourc
                                        1 + (0 if control_iteration.get('empty_feedback')
                                             else control_iteration['iterations'])),
                     'endpoint_relocation': relocation, 'solver_kernels': kernels,
+                    'allow_table_clamp': batch_settings.get('allow_table_clamp', False),
+                    'table_clamped_cell_ids': sorted(clamped_cells),
                     'batch_settings': batch_settings,
                     'allow_partial_source_geometry': allow_partial_source_geometry,
+                    'allow_partial_target_geometry': allow_partial_target_geometry,
+                    'unresolved_target_geometry': unresolved_target,
                     'source_geometry_exclusions':
                         _exclusion_receipt(source_geometry_exclusions),
                     'interpretation': 'numerical schedule convergence; not biological validation'}

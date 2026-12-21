@@ -113,11 +113,20 @@ def load_registered_graph(directory: Path) -> SparseGraph:
         or not counts.min() > 0
     ):
         raise ValueError("Malformed or incomplete registered MaleCNS CSR")
+    # The fine-grained labels are carried because the receptors the twin needs
+    # are only named there: "campaniform sensilla" and "leg bristle" are
+    # subclasses of mechanosensory neurons, and the olfactory receptor type is a
+    # separate column rather than the generic type.  Without these four the body
+    # silently builds an empty touch sheet and loses every hair plate.
     names = [
         "bodyId",
         "superclass",
         "class",
         "type",
+        "subclass",
+        "receptorType",
+        "assignedOlHex1",
+        "assignedOlHex2",
         "somaNeuromere",
         "rootSide",
         "somaSide",

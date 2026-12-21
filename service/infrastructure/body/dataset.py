@@ -33,15 +33,30 @@ NOXIOUS_CURRENT_NA = -3600.0
 
 
 def escape_signature(record):
-    """The two measured marks of an escape, read from the body block."""
+    """The two measured marks of an escape, read from the body block.
+
+    The curl mark is the extreme reached on any tick, not the value at the end: the
+    flight that follows an escape straightens the abdomen, so three episodes at -9600 nA
+    curled to -0.10 rad, took off in 5-6 ms and were labelled "no escape" by the end
+    value alone.  A beating wing after the stimulus is a lift-off, which is the strongest
+    escape the animal has, so it marks the escape even if the abdomen has already
+    straightened (audit R1.3).
+    """
     body = record.get("body") or {}
-    curl = body.get("curl_change_rad")
+    curl = body.get("min_curl_change_rad")
+    if curl is None:
+        curl = body.get("curl_change_rad")
     latency = body.get("escape_latency_ms")
+    flight = body.get("flight") or {}
     curled = curl is not None and float(curl) <= ESCAPE_CURL_RAD
     fired = latency is not None
+    airborne = bool(flight.get("beating"))
     return {"curl_rad": curl, "latency_ms": latency,
             "curled": bool(curled), "programme_fired": bool(fired),
-            "escaped": bool(curled and fired)}
+            "lifted": airborne,
+            # A lift-off counts only when the escape programme also fired: a wing that
+            # beats with no stimulus is grooming noise, not an answer to a pulse.
+            "escaped": bool((curled or airborne) and fired)}
 
 
 def label(record):

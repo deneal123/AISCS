@@ -66,6 +66,53 @@ def test_archive_replay_merges_authenticated_baseline(tmp_path, monkeypatch):
         baseline_schedule=schedule, baseline_sha256=digest)
     assert observed[0]['event_count'] == 2
     assert result['baseline_schedule_sha256'] == result['feedback_schedule_sha256'] == digest
+    assert result['unresolved_target_geometry'] == []
+
+
+def test_archived_replay_forwards_partial_target_policy(tmp_path, monkeypatch):
+    from service.application.feedback import archive_replay
+    from service.application.feedback.fixed_inputs import fixed_input_digest
+    from tests.test_fixed_feedback_inputs import fixture
+
+    schedule, hashes = fixture()
+    schedule['outside_window'] = 0
+    unresolved = [{'source_id': 10, 'target_id': 20, 'source_position_8nm': [1, 2, 3],
+        'target_position_8nm': [4, 5, 6], 'target_distance_um': 7.5,
+        'stimulated_ticks_ms': [1]}]
+    schedule['unresolved'] = unresolved
+    digest = fixed_input_digest(schedule)
+    seen = {}
+
+    def build(*args, **kwargs):
+        seen['build'] = kwargs
+        return {'schedule': schedule, 'schedule_sha256': digest}
+
+    def replay(*args, **kwargs):
+        return {'cells': 2}
+
+    monkeypatch.setattr(archive_replay, 'build_feedback_schedule_from_archives', build)
+    monkeypatch.setattr(archive_replay, 'replay_verified_feedback_to_archive', replay)
+    result = replay_archived_feedback({'graph_sha256': 'a' * 64}, [], None,
+        graph=SimpleNamespace(provenance={'manifest_sha256': 'a' * 64}), source_ids=[10, 20],
+        index=None, directories=[], synapse_parameters={}, active_path=tmp_path / 'a',
+        active_sha256='b' * 64, control_path=tmp_path / 'c', control_sha256='c' * 64,
+        diagnostics_factory=lambda ids: {}, morphology_sha256=hashes, duration_ms=10,
+        max_events=2, max_source_distance_um=2, max_target_distance_um=2,
+        output_event_path=tmp_path / 'o', metadata_factory=lambda cells: {},
+        replay_options={'expected_ids': [10, 20], 'duration_ms': 10},
+        allow_partial_target_geometry=True)
+    assert seen['build']['allow_partial_target_geometry'] is True
+    assert result['unresolved_target_geometry'] == unresolved
+    with pytest.raises(ValueError, match='identity mismatch'):
+        replay_archived_feedback({'graph_sha256': 'a' * 64}, [], None,
+            graph=SimpleNamespace(provenance={'manifest_sha256': 'a' * 64}), source_ids=[10, 20],
+            index=None, directories=[], synapse_parameters={}, active_path=tmp_path / 'a',
+            active_sha256='b' * 64, control_path=tmp_path / 'c', control_sha256='c' * 64,
+            diagnostics_factory=lambda ids: {}, morphology_sha256=hashes, duration_ms=10,
+            max_events=2, max_source_distance_um=2, max_target_distance_um=2,
+            output_event_path=tmp_path / 'o', metadata_factory=lambda cells: {},
+            replay_options={'expected_ids': [10, 20], 'duration_ms': 10},
+            allow_partial_target_geometry='yes')
 
 
 @pytest.mark.parametrize('signatures,limit,status', [(['a', 'a'], 1, 'converged'),

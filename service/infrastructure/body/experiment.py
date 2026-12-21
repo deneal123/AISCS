@@ -31,14 +31,25 @@ import math
 
 import numpy as np
 
+from . import echelons as echelon_module
+from .coupled import LOOP_GAIN
 from .episode import Episode
 from .loop import BehaviourLoop
+from .motors import lateral_of_muscle
 from .twin import TwinBody
 
 # A stimulus is a pulse, not a step: 2-3 ms is what the field configuration applies,
 # and the connectome is driven on the same grid.
-DEFAULT_ONSET_MS = 3
-DEFAULT_DURATION_MS = 120
+# 25 ms of closed-loop warm-up before the pulse: the network starts cold (voltage
+# uniform 0..2 mV against a 7 mV threshold) and needs a few milliseconds to reach the
+# stationary background the behaviour produces; a pulse at 3 ms hit a network that had
+# not yet fired once (audit R0.2).
+DEFAULT_ONSET_MS = 25
+DEFAULT_DURATION_MS = 140
+# Width of the pulse the record declares. It is a protocol parameter that travels with
+# every episode, because an export that hard-codes it makes every latency in a corpus
+# wrong by the difference between the declared and the applied pulse.
+DEFAULT_PULSE_WIDTH_MS = 0.12
 
 
 def _raster(result, ids):
@@ -78,6 +89,27 @@ def _soma_positions_um(graph):
         positions[int(cell)] = tuple(float(v) * 0.008 for v in point)
     return positions
 
+def _annotation_columns(graph):
+    """The four annotation columns the compound-action model needs, by body id.
+
+    They are carried as plain dicts because the model takes one value per spike, and a
+    spike raster is a list of ids: looking a cell up in the arrow table once per spike
+    would be a hidden cost and a hidden failure mode.
+    """
+    # An episode may be run against a graph stub that carries ids and nothing else:
+    # a silent run never looks a cell up, so demanding a full annotation table here
+    # would make the cheapest test of the body pay for a connectome it does not use.
+    info = getattr(graph, "annotations", None) or {}
+    ids = np.asarray(graph.ids).tolist()
+    out = {}
+    for column in ('type', 'superclass', 'somaNeuromere', 'hemibrainType'):
+        values = info.get(column)
+        if values is None:
+            continue
+        out[column] = {int(cell): values[index] for index, cell in enumerate(ids)}
+    return out
+
+
 def _activity(raster, duration_ms):
     """The per-millisecond spike counter, the channel the electrode trace cannot carry."""
     counts = np.zeros(int(duration_ms) + 1, dtype=np.int64)
@@ -85,6 +117,93 @@ def _activity(raster, duration_ms):
         if 0 <= tick < len(counts):
             counts[tick] += sum(int(v) for v in burst.values())
     return counts
+
+
+
+
+def _mapped_sides(body):
+    """Which flank each mapped motor neuron drives, as {cell: "left"|"right"}.
+
+    A cell that drives muscles on both flanks is left out rather than assigned to one,
+    because a laterality index built on a guess is worse than no index at all.
+    """
+    seen = {}
+    for name, ids in body.mapping.items():
+        side = lateral_of_muscle(name)
+        for neuron in ids:
+            seen.setdefault(int(neuron), set()).add(side)
+    out = {}
+    for neuron, sides in seen.items():
+        if sides == {"L"}:
+            out[neuron] = "left"
+        elif sides == {"R"}:
+            out[neuron] = "right"
+    return out
+
+
+_ENCODER_CACHE = {}
+
+
+def _encoder_ids(graph):
+    """The cells of the four body senses, in the shape the echelon split needs.
+
+    Cached per graph object: the walk over four sense tables costs more than an episode
+    and the tables do not change between episodes of one corpus.
+    """
+    key = id(graph)
+    if key in _ENCODER_CACHE:
+        return _ENCODER_CACHE[key]
+    from . import senses as sense_module
+
+    annotations = getattr(graph, "annotations", None) or {}
+    cells = sense_module.cells_from_annotations(annotations) if annotations else {}
+    ids = set()
+    for by_class in (cells.get("touch") or {}).values():
+        for group in (by_class or {}).values():
+            ids.update(int(c) for c in (group or ()))
+    for by_type in (cells.get("smell") or {}).values():
+        for group in (by_type or {}).values():
+            ids.update(int(c) for c in (group or ()))
+    for group in (cells.get("sight") or {}).values():
+        ids.update(int(c) for c in (group or ()))
+    _ENCODER_CACHE[key] = ids
+    return ids
+
+
+def _echelon_block(graph, body, spike_neurons, spike_times_ms, duration_ms,
+                    sense_ticks=None, forced_cells=None):
+    """The six-echelon split of one episode, ready for Episode.record_echelons.
+
+    The encode-and-deliver path never puts an encoder cell in the raster, so the raster
+    alone would report an animal that felt nothing.  The per-sense tick counts from the
+    loop are added here, in the same per-millisecond grid, so the sensory channel and the
+    raster channels can be read side by side.
+
+    The cells a stimulus forces are afferents, not encoders: a mechanoreceptor that is
+    recruited by the electric field is counted as afferent_evoked even though the same
+    cell, when the claw bends it, would be an encoder (audit R1.2).
+    """
+    columns = _annotation_columns(graph)
+    sides = _mapped_sides(body)
+    placed = echelon_module.classify(columns, sides, encoder_ids=_encoder_ids(graph))
+    for cell in forced_cells or ():
+        if int(cell) in placed:
+            placed[int(cell)] = "afferent_evoked"
+    block = echelon_module.per_tick(spike_neurons, spike_times_ms, placed,
+                                    duration_ms=duration_ms, mapped_side=sides)
+    if sense_ticks:
+        feedback = block["counts"]["sensory_feedback"]
+        by_sense = {}
+        for name, ticks in sense_ticks.items():
+            values = [int(v) for v in ticks]
+            by_sense[name] = values
+            for tick, value in enumerate(values):
+                if 0 <= tick < len(feedback):
+                    feedback[tick] += value
+        block["sense_events"] = by_sense
+        block["sense_totals"] = {name: int(sum(values))
+                                 for name, values in by_sense.items()}
+    return block
 
 
 def _curl(body, joints):
@@ -116,7 +235,8 @@ def run_episode(graph, *, source_cells, current_na, site_um, seed=1,
                 body=None, loop=None, reason="", electrode=None,
                 allow_silent=False, escape_threshold=None, onsets_ms=None,
                 flight_recruitment=None, electrode_um=None, fibre_classes=True,
-                behaviour=None):
+                behaviour=None, pulse_width_ms=DEFAULT_PULSE_WIDTH_MS,
+                reference_um=None):
     """Run one stimulus through the connectome and the body and return the record.
 
     The source_cells argument names the cells the stimulus drives. Which cells a
@@ -223,9 +343,14 @@ def run_episode(graph, *, source_cells, current_na, site_um, seed=1,
     # place the conversion happens.
     neuron_ids = np.asarray([int(ids[int(p)]) for p in np.asarray(spikes).tolist()], dtype=np.int64)
     record = Episode(seed=seed, site_um=site_um, current_na=current_na,
-                     source_cells=cells, duration_ms=duration_ms, reason=reason)
+                     source_cells=cells, duration_ms=duration_ms, reason=reason,
+                     onset_ms=(min(times_ms) if onsets_ms else onset_ms),
+                     pulse_width_ms=pulse_width_ms)
     record.record_network(spikes=spikes, spike_neurons=neuron_ids, spike_times_ms=times,
                           activity=activity, cell_ids=ids)
+
+    record.record_echelons(_echelon_block(graph, body, neuron_ids, times,
+                                              duration_ms))
     programme = getattr(control, "flight", None)
     airborne = (float(max(heights)) - float(heights[0])) if len(heights) > 1 else 0.0
     record.record_body(start=start, end=end, curl_start=curl0, curl_end=curl1,
@@ -249,12 +374,28 @@ def run_episode(graph, *, source_cells, current_na, site_um, seed=1,
     if electrode_um is not None:
         from ..stimulation.compound_action import channel_from_raster
 
+        columns = _annotation_columns(graph)
+        reference = (np.asarray(reference_um, dtype=float) if reference_um is not None
+                     else None)
         built = channel_from_raster(
             [(int(cell), float(time)) for cell, time in zip(neuron_ids.tolist(),
                                                             times.tolist(),
                                                             strict=True)],
             _soma_positions_um(graph), electrode_um,
-            duration_ms=float(duration_ms), dt_ms=0.05)
+            duration_ms=float(duration_ms), dt_ms=0.05,
+            # The cell TYPE travels too: the giant fibre is named only there, and a
+            # channel built without it puts DNp01 in the medium band, which is how the
+            # large band stayed empty even after the model learned about superclasses.
+            types_by_cell=columns.get('type'),
+            superclasses_by_cell=columns.get('superclass'),
+            neuromeres_by_cell=columns.get('somaNeuromere'),
+            hemibrain_types_by_cell=columns.get('hemibrainType'),
+            # The acquisition stage runs here so the record carries what an amplifier
+            # hands over, not only what the model summed. Without the pulse the stage
+            # cannot know which samples to blank, so the protocol is passed in.
+            onset_ms=float(min(times_ms) if onsets_ms else onset_ms),
+            pulse_width_ms=float(pulse_width_ms),
+            reference_um=reference)
         receipt = dict(built["receipt"])
         # Say what this channel is not. A forced-network preparation fires every cell it
         # is told to fire, and here it is told to fire the whole graph, so the volley is
@@ -275,7 +416,11 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
                        body=None, reason="", electrode=None,
                        sense_cells=None, onsets_ms=None,
                        flight_recruitment=None, escape_threshold=None,
-                       outer_senses=True, scene=None, odour=None):
+                       outer_senses=True, scene=None, odour=None, deaf=False,
+                       electrode_um=None, reference_um=None, fibre_classes=True,
+                       allow_silent=False, behaviour=None, loop=None,
+                       pulse_width_ms=DEFAULT_PULSE_WIDTH_MS, gain=LOOP_GAIN,
+                       silence_sources=True):
     """One episode with the loop closed: the body is heard while the stimulus runs.
 
     run_episode hands the body a raster that was computed before the body moved, so
@@ -285,20 +430,42 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
     same queue the stimulus uses (see coupled.py and proprioception.py).
 
     ``sense_cells`` is a mapping of sensory class to the body ids that carry it, in
-    the shape Proprioception takes. It is required: an episode that claims to be
-    closed loop and has no sensors is an open episode with a longer name.
+    the shape Proprioception takes. It is taken from the graph's own annotations when it
+    is not given: the connectome names the cells, so an episode that claims to be closed
+    loop must not depend on a hand-written list that can silently be empty.
+
+    ``deaf`` keeps every encoder running and every body event counted but does not
+    deliver one of them to the graph. It is the structural control the comparison needs:
+    closed and deaf differ in the one thing under test, at the same gain and same seed.
+
+    ``gain`` is the synaptic gain of the loop, and it is a parameter rather than a
+    constant because the whole graph sits close to its own threshold: at the loop
+    default the background a walking animal generates is enough to fire the escape
+    programme with no stimulus at all, which would make an escape label meaningless.
+    The value used is written into the loop receipt, so a corpus can say which gain
+    produced it.
+
+    ``electrode_um`` and ``reference_um`` place the recording pair. A closed episode that
+    never names them produces a behaviour and no channel, so a corpus built from it
+    cannot ask the one question the closed loop exists for -- what the electrode sees
+    while the animal reacts. The contact is measured against ``reference_um`` by axial
+    distance along the cord, which is why both are needed and neither defaults to the
+    stimulus site.
     """
-    if not sense_cells:
-        raise ValueError("A closed episode needs the sensory cells that close it")
     from . import senses as sense_module
     from .coupled import run_closed_loop
-    from .proprioception import Proprioception
+    from .proprioception import Proprioception, cells_from_annotations
+
+    if not sense_cells:
+        sense_cells = cells_from_annotations(graph.annotations)
+    if not sense_cells:
+        raise ValueError("A closed episode needs the sensory cells that close it")
 
     ids = np.asarray(graph.ids)
     present = {int(v) for v in ids}
     cells = [] if source_cells is None else sorted(int(c) for c in source_cells
                                                   if int(c) in present)
-    if source_cells is not None and not cells:
+    if source_cells is not None and not cells and not allow_silent:
         raise ValueError("No source cell is present in the graph")
     times_ms = [int(v) for v in onsets_ms] if onsets_ms else [int(onset_ms)]
     # Only the stimulus cells are pushed, at the onsets the caller asked for. An earlier
@@ -310,21 +477,49 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
     owner = body is None
     if body is None:
         body = TwinBody()
-    if escape_threshold is None:
+    # An injected controller is how a caller holds the gait fixed across a corpus: the
+    # loop owns the body state, and rebuilding it per episode would reset the phase the
+    # previous episode ended on.
+    if loop is not None:
+        control = loop
+    elif escape_threshold is None:
         control = BehaviourLoop(body)
     else:
         control = BehaviourLoop(body, escape_threshold=int(escape_threshold))
     reset = getattr(control, "reset", None)
     if reset is not None:
         reset()
+    # Which programme the legs run. A corpus of walks cannot say anything about a groom
+    # or a back-up, and the pose is what decides whether a pulse recruits an escape.
+    if behaviour is not None:
+        select = getattr(control, "select", None)
+        if select is None:
+            raise ValueError("This control has no behaviours to select")
+        select(behaviour)
     control.settle()
+    # The side of the stimulus pool, when the caller can tell it: the escape direction
+    # is decided by which flank the stimulus recruited, not by a ten-millisecond motor
+    # window that the background fills at threshold currents (see loop.py).
+    if hasattr(control, "stimulus_side"):
+        positions = _soma_positions_um(graph)
+        if cells and positions:
+            midline = float(np.median([p[0] for p in positions.values()]))
+            left = sum(1 for c in cells if c in positions and positions[c][0] > midline)
+            right = sum(1 for c in cells if c in positions and positions[c][0] <= midline)
+            if left or right:
+                control.stimulus_side = (left - right) / float(left + right)
+            else:
+                control.stimulus_side = None
+        else:
+            control.stimulus_side = None
     proprioception = Proprioception(body, sense_cells)
     # Touch, smell and sight are built from the same annotation table the proprioceptors
     # came from, so an episode hears everything the connectome has a cell for.  A caller
     # that wants the old proprioception-only loop passes outer_senses=False.
     if outer_senses:
         sense = sense_module.sensorium_from_annotations(
-            body, graph.annotations, proprioception=proprioception)
+            body, graph.annotations, proprioception=proprioception, scene=scene,
+            odour=odour)
     else:
         sense = proprioception
 
@@ -338,9 +533,11 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
     curl0 = _curl(body, joints)
     heading0 = _heading(body)
     heights = []
+    curls = []
 
     def watch(tick, spikes):
         heights.append(float(body.data.qpos[2]))
+        curls.append(_curl(body, joints))
 
     result, control = run_closed_loop(graph, controller=control,
                                       proprioception=proprioception,
@@ -348,7 +545,9 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
                                       forced=forced, source_cells=cells,
                                       seed=int(seed), on_tick=watch,
                                       senses=sense if outer_senses else None,
-                                      scene=scene, odour=odour)
+                                      scene=scene, odour=odour, deaf=bool(deaf),
+                                      gain=float(gain),
+                                      silence_sources=bool(silence_sources))
     end = body.state()["position_cm"]
     curl1 = _curl(body, joints)
     heading1 = _heading(body)
@@ -364,12 +563,24 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
     activity = _activity(raster, duration_ms)
 
     record = Episode(seed=seed, site_um=site_um, current_na=current_na,
-                     source_cells=cells, duration_ms=duration_ms, reason=reason)
+                     source_cells=cells, duration_ms=duration_ms, reason=reason,
+                     onset_ms=(min(times_ms) if onsets_ms else onset_ms),
+                     pulse_width_ms=pulse_width_ms)
     record.record_network(spikes=spikes, spike_neurons=neuron_ids,
                           spike_times_ms=stamps, activity=activity, cell_ids=ids)
+    record.record_echelons(_echelon_block(graph, body, neuron_ids, stamps,
+                                              duration_ms,
+                                              sense_ticks=result.get("sense_ticks"),
+                                              forced_cells=cells))
     programme = getattr(control, "flight", None)
     airborne = (float(max(heights)) - float(heights[0])) if len(heights) > 1 else 0.0
+    # The abdomen curls during the escape and straightens again when flight holds its
+    # attitude; the end value alone read that straightening as "no escape" (audit R1.3).
+    min_curl = min(curls) if curls else min(curl0, curl1)
+    max_curl = max(curls) if curls else max(curl0, curl1)
     record.record_body(start=start, end=end, curl_start=curl0, curl_end=curl1,
+                       min_curl_change_rad=float(min_curl - curl0),
+                       max_curl_change_rad=float(max_curl - curl0),
                        heading_start_rad=heading0,
                        turn_deg=_turn_deg(heading0, heading1),
                        behaviour=getattr(getattr(control, "behaviour", None), "name", None),
@@ -385,9 +596,51 @@ def run_closed_episode(graph, *, source_cells, current_na, site_um, seed=1,
                                            if programme is not None else 0.0),
                            airborne_cm=airborne,
                            beating=bool(programme is not None and programme.amplitude_rad)))
-    record.record_loop(sense.record(), body_events=int(result.get("body_events", 0)))
+    loop_record = sense.record()
+    loop_record["heard"] = bool(result.get("heard", True))
+    loop_record["deaf"] = bool(deaf)
+    loop_record["loop_gain"] = float(gain)
+    # The loop block used to be dropped on the floor here: every closed episode carried an
+    # empty dict, so a reader could not tell a closed run from an open one, let alone a
+    # deaf control from a hearing loop. The counts come from the loop, not from this
+    # module, because only the loop knows how many body events it tried to deliver.
+    record.record_loop(loop_record, body_events=int(result.get("body_events", 0)))
     if electrode is not None:
         record.record_electrode(**electrode)
+    if electrode_um is not None:
+        # The same channel builder the open-loop episode uses, so the two preparations
+        # stay comparable: one model, one set of bands, one acquisition stage. The
+        # reference is recorded with the contact, because a pair that shares a
+        # coordinate measures no travel time at all.
+        from ..stimulation.compound_action import channel_from_raster
+
+        columns = _annotation_columns(graph)
+        contact = np.asarray(electrode_um, dtype=float)
+        reference = (np.asarray(reference_um, dtype=float) if reference_um is not None
+                     else np.array([contact[0], contact[1], contact[2] - 1000.0]))
+        built = channel_from_raster(
+            [(int(cell), float(time)) for cell, time in zip(neuron_ids.tolist(),
+                                                            stamps.tolist(),
+                                                            strict=True)],
+            _soma_positions_um(graph), contact,
+            duration_ms=float(duration_ms), dt_ms=0.05,
+            # The cell TYPE travels too: the giant fibre is named only there, and a
+            # channel built without it puts DNp01 in the medium band, which is how the
+            # large band stayed empty even after the model learned about superclasses.
+            types_by_cell=columns.get('type'),
+            superclasses_by_cell=columns.get('superclass'),
+            neuromeres_by_cell=columns.get('somaNeuromere'),
+            hemibrain_types_by_cell=columns.get('hemibrainType'),
+            onset_ms=float(min(times_ms) if onsets_ms else onset_ms),
+            pulse_width_ms=float(pulse_width_ms),
+            reference_um=reference)
+        receipt = dict(built["receipt"])
+        receipt["preparation"] = "closed_loop"
+        receipt["fibre_classes"] = bool(fibre_classes)
+        receipt["reference_um"] = [round(float(v), 6) for v in reference]
+        receipt["conduction_distance_um"] = round(
+            float(np.linalg.norm(contact - reference)), 6)
+        record.record_compound_action(receipt)
     if owner:
         record.body["body_owned"] = True
     return record, control

@@ -18,7 +18,8 @@ def replay_archived_feedback(metadata, stimulus, rate_table, *, graph, source_id
                              metadata_factory, replay_options, target_provider=None,
                              pair_cache=None, baseline_schedule=None, baseline_sha256=None,
                              include_control_crossings=False, _feedback_gate=None,
-                             allow_partial_source_geometry=False, events_only=False,
+                             allow_partial_source_geometry=False,
+                             allow_partial_target_geometry=False, events_only=False,
                              active_replay=None, narrow_cache_directory=None,
                              recording_cache_directory=None, output_selection_directory=None,
                              pause=None, pause_context=None, resume=None):
@@ -30,6 +31,7 @@ def replay_archived_feedback(metadata, stimulus, rate_table, *, graph, source_id
     """
     if (not isinstance(metadata, dict) or not isinstance(replay_options, dict)
             or type(allow_partial_source_geometry) is not bool
+            or type(allow_partial_target_geometry) is not bool
             or (_feedback_gate is not None and not callable(_feedback_gate))
             or replay_options.get('expected_ids') != source_ids
             or replay_options.get('duration_ms') != duration_ms
@@ -48,6 +50,7 @@ def replay_archived_feedback(metadata, stimulus, rate_table, *, graph, source_id
         target_provider=target_provider, pair_cache=pair_cache,
         check_cancelled=replay_options.get('check_cancelled'),
         allow_partial_source_geometry=allow_partial_source_geometry,
+        allow_partial_target_geometry=allow_partial_target_geometry,
         events_only=events_only,
         **({'include_control_crossings': True} if include_control_crossings else {}))
     feedback_sha256 = built['schedule_sha256']
@@ -66,6 +69,8 @@ def replay_archived_feedback(metadata, stimulus, rate_table, *, graph, source_id
                 'baseline_schedule_sha256': baseline_sha256,
                 'active_archive_sha256': active_sha256,
                 'control_archive_sha256': control_sha256,
+                'unresolved_target_geometry':
+                    list(built['schedule'].get('unresolved', [])),
                 'interpretation': 'empty feedback schedule; the archive is unchanged'}
     if (baseline_schedule is None) != (baseline_sha256 is None):
         raise ValueError('Baseline schedule and digest must be supplied together')
@@ -88,6 +93,8 @@ def replay_archived_feedback(metadata, stimulus, rate_table, *, graph, source_id
             'feedback_schedule_sha256': feedback_sha256,
             'baseline_schedule_sha256': baseline_sha256,
             'active_archive_sha256': active_sha256, 'control_archive_sha256': control_sha256,
+            'unresolved_target_geometry':
+                list(built['schedule'].get('unresolved', [])),
             'interpretation': 'one experimental replay; no network convergence or validation'}
 
 
@@ -201,6 +208,8 @@ def iterate_archived_feedback(metadata, stimulus, rate_table, *, active_path, ac
                     os.replace(current_path, destination)
                     return {'status': 'converged', 'iterations': number - 1, 'history': history,
                             'replay': last_result['replay'], 'feedback_schedule_sha256': signature,
+                            'unresolved_target_geometry':
+                                last_result.get('unresolved_target_geometry', []),
                             'interpretation': 'experimental schedule convergence; '
                                               'not biological validation'}
                 return {'status': 'cycle_detected', 'iterations': number - 1, 'history': history}
@@ -224,6 +233,8 @@ def iterate_archived_feedback(metadata, stimulus, rate_table, *, active_path, ac
                 return {'status': 'converged', 'iterations': number, 'history': [signature],
                         'replay': result['replay'], 'feedback_schedule_sha256': signature,
                         'empty_feedback': True,
+                        'unresolved_target_geometry':
+                            result.get('unresolved_target_geometry', []),
                         'interpretation': 'experimental schedule convergence; '
                                           'not biological validation'}
             history.append(signature)

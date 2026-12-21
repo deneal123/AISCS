@@ -41,10 +41,15 @@ class Episode:
     """The record of one stimulus applied to one body through one connectome."""
 
     def __init__(self, *, seed, site_um, current_na, source_cells, duration_ms,
-                 reason):
+                 reason, onset_ms=0.0, pulse_width_ms=1.0):
         self.seed = int(seed)
         self.site_um = tuple(float(v) for v in site_um)
         self.current_na = float(current_na)
+        # The protocol, not a guess: an export that hard-codes the pulse width turns a
+        # 0.2 ms clinical pulse into the 1.0 ms default and makes every latency in the
+        # corpus wrong by the difference.
+        self.onset_ms = float(onset_ms)
+        self.pulse_width_ms = float(pulse_width_ms)
         self.source_cells = sorted(int(c) for c in source_cells)
         self.duration_ms = int(duration_ms)
         self.reason = str(reason)
@@ -53,6 +58,7 @@ class Episode:
         self.electrode = {}
         self.compound = {}
         self.loop = {}
+        self.echelons = {}
 
     def record_network(self, *, spikes, spike_neurons, spike_times_ms, activity,
                        cell_ids):
@@ -86,10 +92,25 @@ class Episode:
         }
         return self.network
 
+    def record_echelons(self, block):
+        """Where in the nervous system the answer travelled, per millisecond.
+
+        A raster says how many spikes happened; it does not say whether they happened at
+        a sensor, in the cord, on the way up or at a muscle.  That split is the whole
+        reason the corpus exists, so it is stored as its own block rather than left to be
+        re-derived by every reader from a raster and an annotation table that the reader
+        would have to join the same way this method did.
+        """
+        if not isinstance(block, dict) or not block.get("counts"):
+            raise ValueError("Invalid echelon block")
+        self.echelons = dict(block)
+        return self.echelons
+
     def record_body(self, *, start, end, curl_start, curl_end, escape_latency_ms,
                     peak_height_cm, min_height_cm, motor_spikes=0,
                     mapped_first_tick_ms=None, flight=None,
-                    heading_start_rad=None, turn_deg=None, behaviour=None):
+                    heading_start_rad=None, turn_deg=None, behaviour=None,
+                    min_curl_change_rad=None, max_curl_change_rad=None):
         dx = (float(end[0]) - float(start[0])) * 10.0
         dy = (float(end[1]) - float(start[1])) * 10.0
         dz = (float(end[2]) - float(start[2])) * 10.0
@@ -98,6 +119,13 @@ class Episode:
             "displacement_x_mm": round(dx, 4),
             "displacement_z_mm": round(dz, 4),
             "curl_change_rad": round(float(curl_end) - float(curl_start), 5),
+            # The curl reached on any tick, not only at the end.  A frightened fly curls
+            # and then lifts off, and the flight attitude straightens the abdomen again:
+            # the final value alone made the strongest escape look like no escape.
+            "min_curl_change_rad": (None if min_curl_change_rad is None
+                                    else round(float(min_curl_change_rad), 5)),
+            "max_curl_change_rad": (None if max_curl_change_rad is None
+                                    else round(float(max_curl_change_rad), 5)),
             "escape_latency_ms": (None if escape_latency_ms is None
                                   else round(float(escape_latency_ms), 3)),
             "min_height_cm": round(float(min_height_cm), 5),
@@ -135,18 +163,37 @@ class Episode:
             }
         return self.body
 
-    def record_loop(self, proprioception, *, body_events):
+    def record_loop(self, feedback, *, body_events):
         """What the body said to the network, and what the network made of it.
 
         An episode that ran open loop leaves this empty; a closed one names the cells
         that carried the pose back, the rate they fired at, and how many events the
         body injected. Without this block a closed episode and an open one differ only
         in their spike counts, which is not an explanation.
+
+        Every sense keeps its own key. An earlier version wrote the whole sensorium --
+        touch, smell and sight included -- under the key 'proprioception', so a reader
+        counting the proprioceptive cells counted all 964 plus 3359 bristles plus 2635
+        olfactory receptors, and the block that was supposed to say what closed the loop
+        said something else. A bare proprioception record is still accepted and is put
+        under its own name.
         """
+        feedback = dict(feedback)
+        senses = feedback.get("senses")
+        if senses is None:
+            senses = [dict(feedback, sense="proprioception")]
+        by_name = {}
+        for entry in senses:
+            if isinstance(entry, dict):
+                by_name[str(entry.get("sense", "unnamed"))] = entry
         self.loop = {
             "closed": True,
             "body_events": int(body_events),
-            "proprioception": dict(proprioception),
+            "heard": bool(feedback.get("heard", True)),
+            "deaf": bool(feedback.get("deaf", False)),
+            "loop_gain": feedback.get("loop_gain"),
+            "senses": senses,
+            "proprioception": by_name.get("proprioception"),
         }
         return self.loop
 
@@ -176,14 +223,28 @@ class Episode:
         return self.compound
 
     def labels(self):
-        """What may be claimed from this episode, and nothing more."""
+        """What may be claimed from this episode, and nothing more.
+
+        The noxious label needs two facts and neither alone is enough. A current above
+        the measured threshold is a protocol fact -- it says what was applied, not what
+        was felt -- and an answer in the raster says the applied input reached the
+        network. Labelling on the raster alone put a noxious label on every episode with
+        any background spiking, including the 0 nA controls, which is how the closed
+        loop's own noise became a false positive for the classifier the dataset feeds.
+        The escape is read through the same signature the dataset uses, so the episode
+        and the dataset cannot disagree about whether the animal escaped.
+        """
+        from .dataset import NOXIOUS_CURRENT_NA, escape_signature
+
         labels = []
-        if self.network.get("spike_count", 0) > 0:
+        answered = int(self.network.get("spike_count", 0)) > 0
+        applied = float(self.current_na) <= NOXIOUS_CURRENT_NA
+        if applied and answered:
             labels.append(LABEL_NOXIOUS_INPUT)
-        if self.body.get("escape_latency_ms") is None:
-            labels.append(LABEL_NO_ESCAPE)
-        else:
+        if escape_signature({"body": self.body})["escaped"]:
             labels.append(LABEL_ESCAPE)
+        else:
+            labels.append(LABEL_NO_ESCAPE)
         if self.body.get("flight", {}).get("beating"):
             labels.append(LABEL_FLIGHT)
         return labels
@@ -194,6 +255,8 @@ class Episode:
             "seed": self.seed,
             "site_um": list(self.site_um),
             "current_na": self.current_na,
+            "onset_ms": self.onset_ms,
+            "pulse_width_ms": self.pulse_width_ms,
             "source_cells": self.source_cells,
             "source_cell_count": len(self.source_cells),
             "duration_ms": self.duration_ms,
@@ -202,6 +265,7 @@ class Episode:
             "body": self.body,
             "electrode": self.electrode,
             "compound_action": self.compound,
+            "echelons": self.echelons,
             "loop": self.loop,
             "labels": self.labels(),
             # Stated once per record so a reader cannot mistake the label for a

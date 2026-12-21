@@ -118,11 +118,20 @@ class ReplayPassCache:
                 or not isinstance(meta.get('endpoint_relocation'), (dict, type(None)))
                 or not isinstance(meta.get('extra'), (dict, type(None)))):
             return None
+        # The clamped HH-table cells are part of the result identity: a restored
+        # pass with clamping enabled must report the same cells the fresh pass
+        # did. An entry written before this receipt existed has no clamped cells
+        # by construction (its pass could not clamp), so an absent list is empty.
+        clamped = meta.get('table_clamped_cell_ids', [])
+        if (not isinstance(clamped, list)
+                or any(type(body) is not int or body <= 0 for body in clamped)):
+            return None
         shutil.copyfile(entry / _EVENT, event_path)
         return {'event_sha256': meta['event_sha256'], 'neural_uv': trace,
                 'activity': activity, 'spikes': int(activity.sum()),
                 'cells': meta['cells'], 'solver_kernels': meta['solver_kernels'],
                 'endpoint_relocation': meta.get('endpoint_relocation'),
+                'table_clamped_cell_ids': list(clamped),
                 'extra': meta.get('extra'), 'replay_cache_key': key}
 
 
@@ -144,12 +153,17 @@ class ReplayPassCache:
         if (activity.ndim != 1 or activity.shape != trace.shape or (activity < 0).any()
                 or int(activity.sum()) != result.get('spikes', int(activity.sum()))):
             raise ValueError('Invalid cached replay activity')
+        clamped = result.get('table_clamped_cell_ids', [])
+        if (not isinstance(clamped, list)
+                or any(type(body) is not int or body <= 0 for body in clamped)):
+            raise ValueError('Invalid cached replay table clamp receipt')
         meta = {'format': FORMAT, 'key': key,
                 'event_sha256': result['event_sha256'],
                 'cells': int(result['cells']),
                 'spikes': int(activity.sum()),
                 'solver_kernels': result['solver_kernels'],
                 'endpoint_relocation': result.get('endpoint_relocation'),
+                'table_clamped_cell_ids': sorted(set(clamped)),
                 'extra': extra}
         self.directory.mkdir(parents=True, exist_ok=True)
         scratch = Path(tempfile.mkdtemp(prefix=f'.{key[:8]}-', dir=self.directory))

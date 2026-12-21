@@ -104,6 +104,43 @@ def test_a_receipt_without_the_spike_count_is_refused(tmp_path):
     assert not cache.directory.exists()
 
 
+def test_a_restored_pass_reports_the_clamped_cells_it_stored(tmp_path):
+    # A pass that clamped HH table cells must not lose that receipt when it is
+    # restored: the clamped id set is part of what the run reports.
+    cache, key = ReplayPassCache(tmp_path / 'cache'), pass_key('full_active', np.zeros(4),
+                                                               **_identity())
+    receipt = _receipt(tmp_path)
+    receipt['table_clamped_cell_ids'] = [7, 3, 7]
+    cache.save(key, tmp_path / 'events.jsonl', receipt)
+    restored = cache.load(key, tmp_path / 'target.jsonl')
+    assert restored['table_clamped_cell_ids'] == [3, 7]
+
+
+def test_an_entry_without_the_clamp_receipt_restores_as_unclamped(tmp_path):
+    # Entries written before the receipt existed came from passes that could
+    # not clamp, so an absent list means an empty one, never a gap.
+    cache, key = ReplayPassCache(tmp_path / 'cache'), pass_key('full_active', np.zeros(4),
+                                                               **_identity())
+    cache.save(key, tmp_path / 'events.jsonl', _receipt(tmp_path))
+    meta_path = cache.directory / key[:2] / key / 'meta.json'
+    meta = json.loads(meta_path.read_text(encoding='utf8'))
+    meta.pop('table_clamped_cell_ids')
+    meta_path.write_text(json.dumps(meta), encoding='utf8')
+    restored = cache.load(key, tmp_path / 'target.jsonl')
+    assert restored is not None and restored['table_clamped_cell_ids'] == []
+
+
+def test_a_tampered_clamp_receipt_is_a_miss(tmp_path):
+    cache, key = ReplayPassCache(tmp_path / 'cache'), pass_key('full_active', np.zeros(4),
+                                                               **_identity())
+    cache.save(key, tmp_path / 'events.jsonl', _receipt(tmp_path))
+    meta_path = cache.directory / key[:2] / key / 'meta.json'
+    meta = json.loads(meta_path.read_text(encoding='utf8'))
+    meta['table_clamped_cell_ids'] = ['not-a-cell']
+    meta_path.write_text(json.dumps(meta), encoding='utf8')
+    assert cache.load(key, tmp_path / 'target.jsonl') is None
+
+
 def test_a_tampered_spike_count_is_a_miss(tmp_path):
     cache, key = ReplayPassCache(tmp_path / 'cache'), pass_key('full_active', np.zeros(4),
                                                                **_identity())

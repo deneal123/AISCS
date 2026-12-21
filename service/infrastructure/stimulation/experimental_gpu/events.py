@@ -7,6 +7,8 @@ are different and require explicitly audited relocation or a different solver.
 
 from math import isfinite
 
+from service.infrastructure.stimulation.feedback.unresolved import validate_unresolved
+
 
 def midpoint_events(events, edge_child_ids, *, duration_ms, nseg_per_edge):
     """Return chronological interior events with one-segment indexes."""
@@ -43,12 +45,15 @@ def _verified_feedback_events(schedule, body_id, morphology_sha256):
     if (not isinstance(schedule, dict) or type(body_id) is not int or body_id <= 0
             or not isinstance(morphology_sha256, str) or len(morphology_sha256) != 64
             or any(c not in '0123456789abcdef' for c in morphology_sha256)
-            or schedule.get('unresolved') != []
             or not isinstance(schedule.get('events_by_target'), dict)
             or not isinstance(schedule.get('target_morphology_sha256'), dict)
             or schedule['target_morphology_sha256'].get(body_id) != morphology_sha256
             or body_id not in schedule['events_by_target']):
         raise ValueError('Incomplete feedback schedule or morphology mismatch')
+    try:
+        validate_unresolved(schedule.get('unresolved'))
+    except ValueError as exc:
+        raise ValueError('Incomplete feedback schedule or morphology mismatch') from exc
     return schedule['events_by_target'][body_id]
 
 

@@ -17,11 +17,11 @@ def test_a_thicker_fibre_conducts_faster_and_arrives_earlier():
     assert fibre_delay_ms(1000.0, 2.2) < fibre_delay_ms(1000.0, 0.35)
     # One millimetre at one metre per second is one millisecond, so the twin scale
     # has to land in that band rather than in the clinical one.
-    assert 0.5 < fibre_delay_ms(1000.0, class_diameter_um("ascending_medium")) < 3.0
+    assert 0.5 < fibre_delay_ms(1000.0, class_diameter_um("medium")) < 3.0
 
 
 def test_an_unknown_fibre_class_is_rejected_rather_than_defaulted():
-    for name in ("giant", "", "ascending_huge"):
+    for name in ("giant", "", "huge"):
         try:
             class_diameter_um(name)
         except ValueError:
@@ -105,34 +105,77 @@ def test_a_spike_raster_becomes_one_volley_per_placed_spike():
     assert built["volleys"][0]["amplitude_uv"] > built["volleys"][1]["amplitude_uv"]
 
 
-def test_the_giant_fibre_is_the_only_named_calibre():
-    assert class_of_cell("DNp01") == "ascending_large"
-    assert class_of_cell("DNp02") == "ascending_large"
-    assert class_of_cell("AN09B018") == "ascending_small"
-    assert class_of_cell(None) == "ascending_small"
-    assert set(FIBRE_CLASSES) == {"ascending_small", "ascending_medium", "ascending_large"}
+def test_a_cell_falls_into_a_band_from_what_the_annotation_table_says():
+    # The two facts the source carries: whether the cell is labelled a giant fibre, and
+    # whether it projects beyond its own neuromere.  Nothing in the source measures an
+    # axon calibre, so the band is a declared assignment -- but every band is reachable,
+    # which the old classifier did not manage: it sent everything except two giant cells
+    # to the small band and made the middle band impossible to assign.
+    assert class_of_cell("DNp01") == "large"
+    assert class_of_cell(None, superclass="descending_neuron") == "medium"
+    assert class_of_cell("AN09B018") == "small"
+    assert class_of_cell(None) == "small"
+    assert class_of_cell(None, superclass="ol_intrinsic") == "small"
+    assert class_of_cell("DNp18", superclass="descending_neuron") == "medium"
+    assert class_of_cell("DNp01", superclass="descending_neuron",
+                         hemibrain_type="Giant Fiber") == "large"
+    assert class_of_cell("anything", superclass="ascending_neuron",
+                         hemibrain_type="Giant Fiber") == "large"
+    assert set(FIBRE_CLASSES) == {"small", "medium", "large"}
+
+
+
+
+def test_a_cell_that_never_enters_the_cord_gets_no_volley():
+    """The electrode is inside the ventral cord, so a brain cell cannot reach it.
+
+    The old model gave every spike a volley at the euclidean distance to the contact,
+    which put an optic-lobe interneuron on a thoracic electrode. Reachability is the
+    fact the annotations carry and the euclidean model ignored.
+    """
+    from service.infrastructure.stimulation import compound_action as ca
+
+    times = np.array([1.0, 1.0, 1.0])
+    positions = np.array([[0.0, 0.0, 100.0], [0.0, 0.0, 950.0], [0.0, 0.0, 110.0]])
+    built = ca.volleys_from_spikes(
+        times, positions, [0.0, 0.0, 140.0],
+        superclasses=["visual_projection", "ascending_neuron", "vnc_intrinsic"],
+        neuromeres=["LB", "T1", "T1"],
+        types=["OCG01d", "AN09B018", None])
+    assert built["blocked"] == 1
+    assert built["recruited"] == 2
+    # The local cell is close and arrives first; the projection cell is measured along the
+    # cord and arrives after a real conduction delay, which is the point of the two rules.
+    assert [item["fibre_class"] for item in built["volleys"]] == ["small", "medium"]
+    assert built["volleys"][1]["delay_ms"] > built["volleys"][0]["delay_ms"]
 
 
 def test_the_amplitude_falls_with_distance_and_never_becomes_singular():
-    near = fibre_amplitude_uv(100.0)
-    far = fibre_amplitude_uv(400.0)
+    near = fibre_amplitude_uv(100.0, 0.9)
+    far = fibre_amplitude_uv(400.0, 0.9)
     assert abs(near - 1.0) < 1e-12
     assert abs(far - 0.0625) < 1e-12
-    # A spike at the contact would otherwise diverge, so the floor is a declared
-    # bound, not an accident of the formula.
+    # A spike at the contact would otherwise diverge, so the radius is floored at the
+    # declared clearance to the tract (45 um, audit R1.1), not at a small arbitrary one.
     assert fibre_amplitude_uv(0.0) == fibre_amplitude_uv(20.0)
+    assert abs(fibre_amplitude_uv(0.0) - (100.0 / 45.0) ** 2) < 1e-12
+    # Calibre enters as (d / 0.9 um) ** 1.2, so a large fibre is far louder than a small one.
+    small = fibre_amplitude_uv(100.0, 0.35)
+    large = fibre_amplitude_uv(100.0, 2.2)
+    assert abs(large / small - (2.2 / 0.35) ** 1.2) < 1e-9
+    assert abs(large - (2.2 / 0.9) ** 1.2) < 1e-9
 
 
 def test_the_receipt_says_that_the_scale_is_not_calibrated():
     channel = volley_channel(
         [{"time_ms": 1.0, "delay_ms": 0.5, "amplitude_uv": 2.0,
           "diameter_um": 0.9}], duration_ms=10.0, dt_ms=0.05)
-    receipt = summarise(channel, recruited=1, classes={"ascending_medium": 1})
+    receipt = summarise(channel, recruited=1, classes={"medium": 1})
     assert receipt["format"] == "malecns-compound-action-potential-v1"
     assert receipt["triphasic"] is True
     assert receipt["calibrated"] is False
     assert receipt["volleys"] == 1
-    assert receipt["classes"] == {"ascending_medium": 1}
+    assert receipt["classes"] == {"medium": 1}
     assert "no published compound action" in receipt["calibration_note"]
 
 
@@ -170,8 +213,8 @@ def test_a_synchronous_curve_never_falls():
 
 def test_a_single_class_curve_has_no_violations_to_report():
     classes = {
-        "ascending_small": {"diameter_um": 0.35},
-        "ascending_large": {"diameter_um": 2.2},
+        "small": {"diameter_um": 0.35},
+        "large": {"diameter_um": 2.2},
     }
     from service.infrastructure.stimulation import compound_action as ca
 

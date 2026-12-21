@@ -38,6 +38,15 @@ _CHOICES = {
     'cell_warps': ('GENERATOR_GPU_CELL_WARPS', ('1', '2', '4', '8'), 1),
 }
 
+# Bounds that exist only for the connected full-population feedback experiment.
+# allow_table_clamp is an explicit opt-in to the experimental HH boundary policy:
+# when the strong extracellular field pushes a fast cell past the rate-table
+# domain (|V| > 100 mV), the pass reports that cell and continues with the
+# clamped table edge instead of aborting. Default stays fail-closed.
+_FULL_CHOICES = {
+    'allow_table_clamp': ('GENERATOR_FULL_ALLOW_TABLE_CLAMP', ('0', '1'), False),
+}
+
 # Small, deliberately conservative defaults for one independent recording pass.
 _INDEPENDENT_DEFAULTS = {
     'segment_budget': 200000,
@@ -128,6 +137,7 @@ _FEEDBACK_DEFAULTS = {
     # reproduced twice at 164.6 cells/s), and two warps already reached 160.3.
     # Wider cells are unaffected: they go to the block-per-cell kernel below.
     'cell_warps': 4,
+    'allow_table_clamp': False,
 }
 
 # The cell-major kernels keep four (batch, node) fp64 working columns plus the
@@ -144,7 +154,7 @@ _BYTES_PER_PADDED_SEGMENT = 280
 
 
 # The published names of every bound, in the order a manifest reports them.
-SETTING_NAMES = tuple(_LIMITS) + tuple(_CHOICES)
+SETTING_NAMES = tuple(_LIMITS) + tuple(_CHOICES) + tuple(_FULL_CHOICES)
 
 
 def reported_settings(options):
@@ -173,7 +183,9 @@ def _settings(env, defaults):
         if not minimum <= number <= maximum:
             raise ValueError(f'Invalid {key}')
         result[name] = number
-    for name, (key, allowed, _fallback) in _CHOICES.items():
+    for name, (key, allowed, _fallback) in {**_CHOICES, **_FULL_CHOICES}.items():
+        if name not in defaults:
+            continue
         value = env.get(key)
         if value is None:
             result[name] = defaults[name]

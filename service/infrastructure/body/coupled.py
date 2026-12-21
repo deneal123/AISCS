@@ -61,6 +61,16 @@ class ClosedLoop:
         self.spikes = []
         self.spike_times = []
         self.body_events = 0
+        # Positions forced by the stimulus on the next tick.  A forced cell fires on
+        # the tick it is driven, exactly as run_forced_network records it: the primary
+        # volley that an electrode records IS this spike, and without it the raster
+        # holds only the recurrent echo (audit defect N2).
+        self.pending_forced = set()
+        # Per-tick events from each body sense.  The encoder cell itself is not in the
+        # raster: its event is delivered to the graph as a synaptic push, exactly as a
+        # stimulus is, so a reader who counted only raster spikes would report that the
+        # animal felt nothing while its sensors had fired on every tick.
+        self.sense_ticks = {}
 
     def push(self, positions):
         """Put events on the delivery queue for the tick after next."""
@@ -69,6 +79,10 @@ class ClosedLoop:
             start, end = int(self.graph.ptr[position]), int(self.graph.ptr[position + 1])
             np.add.at(self.queue[slot], self.graph.posts[start:end], self.weights[start:end])
         return len(positions)
+
+    def force(self, positions):
+        """Mark graph positions that the stimulus fires on the next tick."""
+        self.pending_forced.update(int(p) for p in positions)
 
     def positions_of(self, cell_ids):
         """Graph positions of body ids, dropping any cell the graph does not have."""
@@ -85,6 +99,15 @@ class ClosedLoop:
         fired = advance(self.graph.ptr, self.graph.posts, self.weights, self.voltage,
                         self.current, self.refractory, self.queue, self.clock,
                         self.drive, 1, self.silenced)
+        if self.pending_forced:
+            # The forced cells are recorded even when silenced: silenced means "does not
+            # integrate the network", not "did not fire".  Reset voltage and set the
+            # refractory period so the forced spike is the cell's only spike on this tick.
+            for position in self.pending_forced:
+                fired[position] = 1
+                self.voltage[position] = 0.0
+                self.refractory[position] = 2
+            self.pending_forced.clear()
         self.clock += 1
         active = np.flatnonzero(fired).astype(np.int32)
         ids = np.asarray(self.graph.ids)
@@ -103,6 +126,8 @@ class ClosedLoop:
                                else np.empty(0, np.float32)),
             "counts": None,
             "body_events": int(self.body_events),
+            "sense_ticks": {name: [int(v) for v in ticks]
+                            for name, ticks in self.sense_ticks.items()},
             "metadata": {"loop": "closed", "synaptic_delay_ms": SYNAPTIC_DELAY_MS,
                          "interpretation": note},
         }
@@ -110,21 +135,41 @@ class ClosedLoop:
 
 def run_closed_loop(graph, *, controller, proprioception, duration_ms,
                     forced=None, source_cells=(), seed=1, on_tick=None,
-                    gain=LOOP_GAIN, senses=None, scene=None, odour=None):
+                    gain=LOOP_GAIN, senses=None, scene=None, odour=None,
+                    deaf=False, silence_sources=True):
     """Run the graph and the body together for ``duration_ms`` ticks.
 
     ``forced`` maps a tick to a list of body ids to force, which is how the stimulus
     enters; ``source_cells`` are silenced so a forced cell does not additionally
     integrate the network, exactly as run_forced_network does it.
+
+    ``deaf`` is the structural control, not a switch: the encoders still run and still
+    see the body on every tick, and their spikes are counted, but nothing is delivered to
+    the graph.  A closed episode compared against a deaf one differs in exactly one thing
+    -- whether the body is heard -- at the same gain, the same seed and the same
+    stimulus.  Comparing a closed episode against an open one that also changes the gain
+    compares two things at once (see the audit, defect 5).
     """
     forced = forced or {}
-    loop = ClosedLoop(graph, seed=seed, silenced=source_cells, gain=gain)
+    loop = ClosedLoop(graph, seed=seed, silenced=source_cells if silence_sources else (),
+                       gain=gain)
     phase = {}
     body_events = 0
     # The three outer senses ride on the same delivery queue as the proprioceptors.  A
     # scene and an odour may be a single value held for the whole episode or a mapping
     # from tick to value, which is how a looming hand is animated.
     sensorium = senses
+    # A sense is counted by the ticks on which it emitted, not by its spikes: the encoder
+    # cell is never in the raster, so a corpus that reported only raster spikes would say
+    # the animal felt nothing while its sensors fired on every other tick.
+    def _names():
+        if sensorium is not None:
+            return [getattr(sense, "name", "sense%d" % k)
+                    for k, sense in enumerate(getattr(sensorium, "senses", []))]
+        return [getattr(proprioception, "name", "proprioception")]
+
+    sense_ticks = {name: np.zeros(int(duration_ms) + 1, dtype=np.int32)
+                   for name in _names()}
     sight = getattr(sensorium, "sight", lambda: None)() if sensorium is not None else None
     smell = getattr(sensorium, "smell", lambda: None)() if sensorium is not None else None
 
@@ -148,19 +193,32 @@ def run_closed_loop(graph, *, controller, proprioception, duration_ms,
             value = field_at(odour, tick)
             if smell is not None and value is not None:
                 smell.smell(value)
-            events = sensorium.events(tick, 0.001, phase)
+            parts = sensorium.events_by_sense(tick, 0.001, phase)
         else:
-            events = proprioception.events(tick, 0.001, phase)
+            parts = [(getattr(proprioception, "name", "proprioception"),
+                      proprioception.events(tick, 0.001, phase))]
+        events = {}
+        for name, part in parts:
+            if part:
+                sense_ticks.setdefault(
+                    name, np.zeros(int(duration_ms) + 1, dtype=np.int32))[tick] += len(part)
+                events.update(part)
         if events:
             positions = loop.positions_of(events)
-            body_events += loop.push(positions)
+            body_events += len(positions)
+            if not deaf:
+                loop.push(positions)
         burst = forced.get(tick)
         if burst:
-            loop.push(loop.positions_of(burst))
+            positions = loop.positions_of(burst)
+            loop.push(positions)
+            loop.force(positions)
         spikes = loop.tick()
         controller.advance(0.001, spikes)
         if on_tick is not None:
             on_tick(tick, spikes)
+    loop.sense_ticks = sense_ticks
     result = loop.result()
     result["body_events"] = body_events
+    result["heard"] = not deaf
     return result, controller

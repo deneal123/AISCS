@@ -264,6 +264,46 @@ def test_partial_source_geometry_is_opt_in_and_published_as_an_exclusion(tmp_pat
     assert result['status'] == 'converged'
 
 
+def test_partial_target_geometry_is_opt_in_and_published_as_a_receipt(tmp_path, monkeypatch):
+    seen = {}
+    unresolved = [{'source_id': 10, 'target_id': 20, 'source_position_8nm': [1, 2, 3],
+                   'target_position_8nm': [4, 5, 6], 'target_distance_um': 7.5,
+                   'stimulated_ticks_ms': [1, 5]}]
+
+    def initial(metadata, stimulus, rate_table, *, event_path, **kwargs):
+        event_path.write_text('staged', encoding='utf8')
+        counts = np.zeros(len(stimulus), dtype=np.int64)
+        return {'event_sha256': _digest(event_path), 'neural_uv': stimulus, 'cells': 2,
+                'activity': counts, 'spikes': 0,
+                'solver_kernels': {'accelerated_cell_major': 1, 'generic': 0, 'batches': 1}}
+
+    def iterate(metadata, stimulus, rate_table, *, output_event_path, **kwargs):
+        seen['policy'] = kwargs['allow_partial_target_geometry']
+        output_event_path.write_text('converged', encoding='utf8')
+        counts = np.zeros(3, dtype=np.int64)
+        return {'status': 'converged', 'iterations': 1, 'feedback_schedule_sha256': 'f' * 64,
+                'unresolved_target_geometry': unresolved if np.any(stimulus) else [],
+                'replay': {'event_sha256': _digest(output_event_path),
+                           'neural_uv': [0., 0., 0.], 'cells': 2,
+                           'activity': counts, 'spikes': 0,
+                           'solver_kernels': {'accelerated_cell_major': 1, 'generic': 0,
+                                              'batches': 1}}}
+
+    monkeypatch.setattr('service.application.feedback.full_population.'
+                        'replay_verified_feedback_to_archive', initial)
+    monkeypatch.setattr('service.application.feedback.full_population.iterate_archived_feedback',
+                        iterate)
+    args = _arguments(tmp_path)
+    result = run_full_population_feedback(**args, allow_partial_target_geometry=True)
+    assert seen['policy'] is True
+    manifest = json.loads((args['output_directory'] / 'manifest.json').read_text(encoding='utf8'))
+    assert manifest['allow_partial_target_geometry'] is True
+    assert manifest['unresolved_target_geometry'] == {'cells': 1, 'synapses': 1, 'events': 2,
+        'affected_pairs': 1,
+        'affected': [{'source_id': 10, 'target_id': 20, 'synapses': 1, 'events': 2}]}
+    assert result['status'] == 'converged'
+
+
 def test_subset_and_existing_destination_are_rejected(tmp_path):
     args = _arguments(tmp_path)
     with pytest.raises(ValueError, match='identity'):

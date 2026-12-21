@@ -23,6 +23,7 @@ from .bridge import SpikeDrive
 from .control import Posture
 from .flight import FlightProgram
 from .footgait import Escape, FootGait, blend
+from .motors import lateral_of_muscle
 
 # The passive springs the model inherits are stiff enough to carry the body and
 # stiff enough to swallow most of a muscle's excursion.  At 0.4 the body still
@@ -50,10 +51,30 @@ FLIGHT_SPIKE_THRESHOLD = 3
 # The beat is advanced at the physics grid so that a 200 Hz stroke is not aliased by
 # the 1 ms control period: five samples per cycle would make a sawtooth of a sinusoid.
 BEAT_SUBSTEP_S = 0.0002
-# How fast the held attitude may turn.  Twenty degrees a millisecond was too slow to
-# keep up with the wings' torque; this is fast enough to hold and slow enough that the
-# body does not snap to level between one control period and the next.
-ATTITUDE_RATE_RAD_S = 20.0
+# How fast the held attitude may turn.  At 20 rad/s the escape beat rolled the body to
+# 73 degrees before the turn was latched and inverted the world yaw at -7200 nA
+# (.work/probe-holdrate.py); at 100 rad/s the roll stays under 0.05 degrees and the
+# sign of turn_deg is antisymmetric on both sides at 3.6-9.6 uA.
+ATTITUDE_RATE_RAD_S = 100.0
+
+# An escape is a BURST, not a stray spike.  The graph sits close enough to its own
+# threshold that a walking animal emits mapped spikes with no stimulus at all: over
+# eighteen unstimulated episodes (three programmes, six seeds) the largest number of
+# mapped spikes in any ten-millisecond window was 21, while a -1800 nA pulse at the
+# abdominal site reached 44 and a -2400 nA one reached 59 (.work/probe-window.py).
+# A single-tick threshold of one, which is what this loop used to carry, therefore
+# fired the escape programme on the background alone and made the escape label
+# independent of the stimulus.  The rule below asks for a burst over a window, which
+# is the shape a nociceptive answer actually has; the threshold sits between the two
+# measured populations rather than at a round number.  It used to be 30, which sat
+# so close to the intermediate band that the escape share over 2.0-3.6 uA tied
+# between freeze and groom (15/15 and 15/15) and hid the posture effect (audit R1.3,
+# R2.2 invariant 14).  At 50 the same band falls strictly from freeze to walk to
+# groom (15/15, 11/15, 7/15 in .work/probe-burst3.json), while the largest burst of
+# any unstimulated episode stays at 22 mapped spikes and below the threshold, so the
+# zero-current control still does not escape.
+ESCAPE_WINDOW_MS = 10
+ESCAPE_BURST_SPIKES = 50
 
 
 class BehaviourLoop:
@@ -61,7 +82,8 @@ class BehaviourLoop:
 
     def __init__(self, body, *, kp=WALK_KP, kd=WALK_KD, height_gain=WALK_HEIGHT_GAIN,
                  compliance=WALK_COMPLIANCE, period_s=None, stroke_cm=None,
-                 lift_cm=None, sway_cm=None, escape_threshold=1):
+                 lift_cm=None, sway_cm=None, escape_threshold=ESCAPE_BURST_SPIKES,
+                 escape_window_ms=ESCAPE_WINDOW_MS):
         self.body = body
         # The claws need a tangential contact model before anything can push: with
         # the source model's condim 1 the twin walks backwards at 0.56 mm/s, with
@@ -93,6 +115,12 @@ class BehaviourLoop:
         self.gait.capture()
         self.joints = self._joints()
         self._mapped = {int(n) for ids in body.mapping.values() for n in ids}
+        # The same set split by the side of the muscles each cell drives, because a
+        # burst that is symmetric cannot say which flank was hurt and a burst that is
+        # not must.  A cell that drives muscles on both sides is in neither set: its
+        # spike says nothing about laterality, and counting it twice would invent a
+        # symmetry that the map does not have.
+        self._mapped_left, self._mapped_right = self._lateral_sets()
         self.drive = SpikeDrive(body)
         self.time_ms = 0.0
         self.next_ik_ms = 0.0
@@ -100,8 +128,22 @@ class BehaviourLoop:
         # mapped motor neurons above this count starts the escape programme and
         # records the latency, which is what the dataset needs to label.
         self.escape_threshold = int(escape_threshold)
+        self.escape_window_ms = float(escape_window_ms)
+        # The burst is measured over a window, not on one tick (see ESCAPE_WINDOW_MS).
+        # Each entry is (time_ms, mapped, left, right) for the ticks still inside it.
+        self._burst_window = []
+        # Which flank the stimulus itself recruited, in [-1, 1] (positive = left).
+        # The escape direction is read from this when the caller knows it, because
+        # the ten-millisecond motor window is background-dominated at threshold
+        # currents: measured in .work/probe-cumside.py, a right-side pool of 402
+        # afferents against 10 left still gave a motor window of 24 L / 18 R at the
+        # trigger tick, so the animal turned the wrong way.  None means 'not set,
+        # use the motor burst'.
+        self.stimulus_side = None
         self.escape_latency_ms = None
         self.motor_spikes = 0
+        self.motor_spikes_left = 0
+        self.motor_spikes_right = 0
         self.mapped_first_tick_ms = None
         # Flight.  The programme is built here but stays still until a wing motor
         # neuron burst or the caller asks for it; a fly on the ground does not beat.
@@ -111,6 +153,17 @@ class BehaviourLoop:
         self.flight_latency_ms = None
         self.flight_ticks = 0
         self.beat_phase = 0.0
+
+    def _lateral_sets(self):
+        """Mapped cells whose every muscle is on one side, as (left, right)."""
+        sides = {}
+        for name, ids in self.body.mapping.items():
+            side = lateral_of_muscle(name)
+            for neuron in ids:
+                sides.setdefault(int(neuron), set()).add(side)
+        left = {n for n, seen in sides.items() if seen == {"L"}}
+        right = {n for n, seen in sides.items() if seen == {"R"}}
+        return left, right
 
     def _wing_neurons(self):
         """The mapped cells that drive a wing or haltere muscle, as a set of ids."""
@@ -207,6 +260,25 @@ class BehaviourLoop:
         self.behaviour = behaviour
         return behaviour
 
+    def _escape_side(self, left, right):
+        """Side for the escape: the recruited flank when known, else the burst."""
+        if self.stimulus_side is not None and abs(float(self.stimulus_side)) >= 0.2:
+            return max(-1.0, min(1.0, float(self.stimulus_side)))
+        return self._burst_side(left, right)
+
+    def _burst_side(self, left, right):
+        """Signed side for the escape turn from the two flank counts, in [-1, 1].
+
+        Positive means the left flank fired harder, which is the side the animal turns
+        away from: the escape programme curls the legs on the side it is given and the
+        body yaws to the other.  A symmetric burst is zero, and so is a burst on cells
+        whose muscles straddle the midline, because neither says which way to run.
+        """
+        total = left + right
+        if not total:
+            return 0.0
+        return (left - right) / float(total)
+
     def trigger_escape(self, *, side=0.0, delay_s=None, stride_scale=2.0):
         """Start the escape response; deciding that a stimulus was noxious is the caller's job."""
         self.escape.trigger(side=side, delay_s=12.0 * 1e-3 if delay_s is None else delay_s)
@@ -250,7 +322,11 @@ class BehaviourLoop:
         self.time_ms = 0.0
         self.next_ik_ms = 0.0
         self.escape_latency_ms = None
+        self.stimulus_side = None
+        self._burst_window = []
         self.motor_spikes = 0
+        self.motor_spikes_left = 0
+        self.motor_spikes_right = 0
         self.mapped_first_tick_ms = None
         self.flight = FlightProgram().still()
         self.wing_spikes = 0
@@ -261,6 +337,12 @@ class BehaviourLoop:
         self.body.apply_aerodynamic_force(0.0, 0.0)
         self.posture.capture_pose()
         self.gait.capture()
+        # The cycle phase is state too, and it is the one that survived longest: a body
+        # reset while the tripod stood at phase 0.78 began the next episode mid-stroke,
+        # so the first swing came 0.2 of a cycle early and two runs of the same episode
+        # differed by 0.08 cm in the first two milliseconds.  Measured in
+        # .work/diag-reset.py: the residual after every other field was cleared.
+        self.gait.phase = 0.0
         return self.body.state()
 
     def advance(self, dt_s=0.001, spikes=None, *, gain=0.35):
@@ -315,10 +397,19 @@ class BehaviourLoop:
             # of 1250 spikes at -3600 nA only 11 land on a mapped neuron, and at -4800
             # 18 of 1612. The count below is the one the body can actually feel.
             mapped = 0
+            left = 0
+            right = 0
             for neuron, count in spikes.items():
-                if int(neuron) in self._mapped:
+                neuron = int(neuron)
+                if neuron in self._mapped:
                     mapped += int(count)
+                    if neuron in self._mapped_left:
+                        left += int(count)
+                    elif neuron in self._mapped_right:
+                        right += int(count)
             self.motor_spikes += mapped
+            self.motor_spikes_left += left
+            self.motor_spikes_right += right
             self.mapped_first_tick_ms = (self.time_ms if self.mapped_first_tick_ms is None
                                          and mapped else self.mapped_first_tick_ms)
             wing = 0
@@ -332,9 +423,23 @@ class BehaviourLoop:
                 # weak burst a weak beat rather than a binary switch.
                 self.start_flight(min(1.0, wing / float(2 * FLIGHT_SPIKE_THRESHOLD)))
                 self.flight_latency_ms = self.time_ms
-            if (mapped >= self.escape_threshold and self.escape_latency_ms is None
+            # The escape is decided on a window, not on this one tick.  A single
+            # millisecond of mapped firing is noise the background reaches on its own
+            # (see ESCAPE_WINDOW_MS); what a nociceptive burst has is DENSITY, and
+            # density is what the sum below measures.
+            self._burst_window.append((self.time_ms, mapped, left, right))
+            horizon = self.time_ms - self.escape_window_ms
+            self._burst_window = [row for row in self._burst_window if row[0] >= horizon]
+            window_mapped = sum(row[1] for row in self._burst_window)
+            window_left = sum(row[2] for row in self._burst_window)
+            window_right = sum(row[3] for row in self._burst_window)
+            if (window_mapped >= self.escape_threshold and self.escape_latency_ms is None
                     and not self.escape.active):
-                self.trigger_escape()
+                # Which way to run is read from which flank fired, not assumed.  The
+                # argument used to be left at its default, so the turn was zero and a
+                # burst that was nine to one on one side fled in the same straight line
+                # as a symmetric one: the laterality never reached the programme.
+                self.trigger_escape(side=self._escape_side(window_left, window_right))
                 self.escape_latency_ms = self.time_ms
         else:
             self.drive.advance(dt_s)
@@ -344,7 +449,23 @@ class BehaviourLoop:
             # The wings are carrying the animal, so its attitude is prescribed rather than
             # left to a reflex that cannot keep up at this mass (see twin.hold_attitude).
             self.body.hold_attitude(max_rate_rad_s=ATTITUDE_RATE_RAD_S, dt_s=dt_s)
-        return self.body.step(dt_s)
+        state = self.body.step(dt_s)
+        if self.escape.active:
+            # The escape heading is commanded by the gait; the free body in the air
+            # drifts off that heading under wing forces and wing roll, which flipped the
+            # recorded turn sign on strong currents (audit R1.3).  While the animal is
+            # fleeing, put the body's yaw back on the commanded heading so turn_deg
+            # reports the steering decision, not a tumbling artefact (probe-yawfollow).
+            yaw = self.gait.body_yaw()
+            delta = self.gait.heading - yaw
+            while delta > math.pi:
+                delta -= 2.0 * math.pi
+            while delta < -math.pi:
+                delta += 2.0 * math.pi
+            if abs(delta) > 1e-9:
+                self.body.rotate_heading(delta)
+                state = self.body.state()
+        return state
 
     def run(self, duration_s, *, spikes_at=None, dt_s=0.001, on_step=None):
         """Run model time; ``spikes_at`` maps a millisecond to a neuron -> count dict."""

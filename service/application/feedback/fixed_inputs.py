@@ -5,6 +5,8 @@ import hashlib
 import json
 import re
 
+from service.infrastructure.stimulation.feedback.unresolved import validate_unresolved
+
 
 def fixed_input_digest(schedule):
     """Hash the entire JSON-compatible schedule, including all event values."""
@@ -33,10 +35,14 @@ def fixed_input_factory(schedule, expected_ids, morphology_sha256, *, graph_sha2
             or any(not isinstance(value, str) or not re.fullmatch('[a-f0-9]{64}', value)
                    for value in morphology_sha256.values())
             or not isinstance(schedule, dict) or schedule.get('graph_sha256') != graph_sha256
-            or schedule.get('source_ids') != expected_ids or schedule.get('unresolved') != []
+            or schedule.get('source_ids') != expected_ids
             or not isinstance(expected_schedule_sha256, str)
             or not re.fullmatch('[a-f0-9]{64}', expected_schedule_sha256)):
         raise ValueError('Incompatible fixed input identity')
+    try:
+        validate_unresolved(schedule.get('unresolved'), source_ids=expected_ids)
+    except ValueError as exc:
+        raise ValueError('Incompatible fixed input identity') from exc
     schedule = copy.deepcopy(schedule)
     if fixed_input_digest(schedule) != expected_schedule_sha256:
         raise ValueError('Fixed input schedule digest mismatch')
@@ -86,6 +92,7 @@ def merge_fixed_input_schedules(schedules, expected_ids, morphology_sha256, *, g
     combined_events = {body: [] for body in expected_ids}
     combined_provenance = {body: [] for body in expected_ids}
     hashes, total, outside = {}, 0, 0
+    unresolved = []
     for item in schedules:
         if not isinstance(item, tuple) or len(item) != 2:
             raise ValueError('Invalid fixed input schedule merge')
@@ -96,6 +103,7 @@ def merge_fixed_input_schedules(schedules, expected_ids, morphology_sha256, *, g
             raise ValueError('Invalid fixed input window count')
         total += schedule['event_count']
         outside += schedule['outside_window']
+        unresolved.extend(copy.deepcopy(schedule.get('unresolved', [])))
         if total > max_events:
             raise ValueError('Combined fixed input exceeds event limit')
         for body in expected_ids:
@@ -105,11 +113,13 @@ def merge_fixed_input_schedules(schedules, expected_ids, morphology_sha256, *, g
             if body in hashes and hashes[body] != digest:
                 raise ValueError('Inconsistent fixed input target morphology')
             hashes[body] = digest
+    unresolved.sort(key=lambda value: json.dumps(value, sort_keys=True, separators=(',', ':'),
+                                                  allow_nan=False))
     proof_digest = hashlib.sha256(json.dumps(
         {str(body): rows for body, rows in combined_provenance.items()}, sort_keys=True,
         separators=(',', ':'), allow_nan=False).encode()).hexdigest()
     return {'graph_sha256': graph_sha256, 'source_ids': expected_ids.copy(),
         'target_morphology_sha256': hashes, 'events_by_target': combined_events,
         'provenance_by_target': combined_provenance, 'provenance_sha256': proof_digest,
-        'event_count': total, 'outside_window': outside, 'unresolved': [],
+        'event_count': total, 'outside_window': outside, 'unresolved': unresolved,
         'interpretation': 'merged fixed inputs; no network convergence or validation'}
