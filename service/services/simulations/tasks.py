@@ -689,7 +689,8 @@ async def execute(run_id: UUID):
             await infra.redis_client.aclose()
 
 
-@celery_app.task(name="service.services.simulations.tasks.execute_run", acks_late=True)
+@celery_app.task(name="service.services.simulations.tasks.execute_run", acks_late=True,
+                 soft_time_limit=21600, time_limit=22200)
 def execute_run(run_id: str):
     asyncio.run(execute(UUID(run_id)))
 
