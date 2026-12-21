@@ -1,8 +1,8 @@
 # PUB-002 — покрытие слоёв описания открытыми средствами моделирования Drosophila melanogaster
 
-**Название:** «Покрытие слоёв описания открытыми средствами моделирования нервной системы Drosophila melanogaster в задачах боли».
+**Название:** «Анализ открытых программных средств моделирования нервной системы Drosophila melanogaster для биомедицинских задач».
 
-**English:** Coverage of description layers by open tools for modelling the Drosophila melanogaster nervous system in pain research.
+**English:** Analysis of open-source software tools for modelling the Drosophila melanogaster nervous system in biomedical applications.
 
 **Журнал:** «Биомедицинская радиоэлектроника», ISSN 1560-4136, специальность 2.2.12.
 **Готовность по ИПР:** ноябрь 2026 г. **Статус:** черновик, не подан. **УДК:** 612.8:004.942 (предложен к редакционному уточнению).

@@ -1,8 +1,8 @@
 # PUB-003 — дефицит данных для нейростимулятора и коннектом Drosophila как домен-источник
 
-**Название:** «Дефицит данных для нейростимулятора и коннектом Drosophila как домен-источник переноса динамического представления».
+**Название:** «Оценка применимости моделей нервной системы Drosophila melanogaster для формирования синтетических наборов данных в задачах обработки биосигналов».
 
-**English:** The data deficit for a neurostimulator and the Drosophila connectome as a source domain for transferring a dynamical representation.
+**English:** Modelling evoked neural responses based on the Drosophila melanogaster connectome under spinal cord stimulation data scarcity.
 
 **Журнал:** «Биомедицинская радиоэлектроника», ISSN 1560-4136, специальность 2.2.12.
 **Готовность по ИПР:** март 2027 г. **Статус:** черновик, не подан. **УДК:** 612.8:004.942 (предложен к редакционному уточнению).

@@ -1,7 +1,7 @@
 {
  "publication": "PUB-002",
- "title_ru": "Покрытие слоёв описания открытыми средствами моделирования нервной системы Drosophila melanogaster в задачах боли",
- "title_en": "Coverage of description layers by open tools for modelling the Drosophila melanogaster nervous system in pain research",
+ "title_ru": "Анализ открытых программных средств моделирования нервной системы Drosophila melanogaster для биомедицинских задач",
+ "title_en": "Analysis of open-source software tools for modelling the Drosophila melanogaster nervous system in biomedical applications",
  "kind": "критический обзор",
  "venue": "Биомедицинская радиоэлектроника",
  "status": "draft",
