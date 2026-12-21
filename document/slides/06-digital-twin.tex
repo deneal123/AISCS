@@ -1,0 +1,41 @@
+\begin{frame}[t]
+\frametitle{Цифровой двойник \textit{Drosophila melanogaster} с замкнутым сенсорно-моторным контуром}
+
+\SlideTableTitle{Основные параметры цифрового двойника}
+\vspace{1.2mm}
+{\fontsize{11.3}{13.6}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}m{43mm}|Y|}
+\hline
+\textbf{Компонент} & \textbf{Параметры} \tabularnewline
+\hline
+Коннектом ЦНС & MaleCNS v1: 166\,700 нейронов, 25,6 млн синапсов \tabularnewline
+\hline
+Физическое тело & MuJoCo: 68 сегментов, 103 сустава, 204 мышцы (модель Хилла, 449 мотонейронов) \tabularnewline
+\hline
+Сенсорная обратная связь & 4 канала: проприоцепция, осязание, зрение, обоняние (10\,335 рецепторных нейронов) \tabularnewline
+\hline
+Протокол стимуляции & Симуляция 140 мс (25 мс фон + импульс 0,12 мс, 0–9,6 мкА; пауза регистрации 0,18 мс) \tabularnewline
+\hline
+\end{tabularx}\par}
+
+\vspace{6.5mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.46\textwidth}
+\centering
+\includegraphics[height=56mm,keepaspectratio]{assets/generated/s06-anatomy.png}
+\SlideFigureCaptionCompact{Контакты E1 и REF, шейный коннектив и 6 областей стимуляции брюшка}
+\end{column}
+\begin{column}{0.52\textwidth}
+\centering
+\includegraphics[height=56mm,keepaspectratio]{assets/generated/s06-escape-curves.png}
+\SlideFigureCaptionCompact{Доля защитных реакций от тока при трёх положениях тела ($n = 12$ на точку)}
+\end{column}
+\end{columns}
+
+\vfill
+\raggedright
+\MetricBox{\fontsize{11.2}{13.4}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright
+\textbf{Вывод.} Цифровой двойник объединяет полный коннектом, физическое тело с сенсорной обратной связью и дифференциальную регистрацию сигнала (E1 $-$ REF). Увеличение зазора электрод–ткань при смене позы сдвигает порог защитной реакции в область более высоких токов (2,0–3,6 мкА).\par}
+\SlideFootNote{Зазор — модельное увеличение расстояния электрод–ткань при смене позы; защитная реакция — уклонение выше фонового порога.}
+\end{frame}

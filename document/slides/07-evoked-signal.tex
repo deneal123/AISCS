@@ -1,0 +1,30 @@
+\begin{frame}[t]
+\frametitle{Моделирование вызванного сигнала при смене положения тела}
+
+\SlideTableTitle{Влияние положения тела и зазора электрод–ткань при 2,0–3,6 мкА (брюшко, 180 запусков)}
+\vspace{1.0mm}
+{\fontsize{10.8}{13.0}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{|Y|>{\centering\arraybackslash}m{16mm}|>{\centering\arraybackslash}m{34mm}|>{\centering\arraybackslash}m{32mm}|>{\centering\arraybackslash}m{28mm}|}
+\hline
+\textbf{\rule{0pt}{4.2mm}Положение тела\rule[-2.0mm]{0pt}{0pt}} & \textbf{Зазор,\newline мкм} & \textbf{Вовлечено волокон,\newline среднее} & \textbf{Размах, мкВ,\newline при 2,4 / 3,6 мкА} & \textbf{Доля защитных\newline реакций} \tabularnewline
+\hline
+Покой & +0 & 1\,899 & 36,9 / 116,5 & 60/60 (100,0\,\%) \tabularnewline
+\hline
+Ходьба & +60 & 1\,236 ($-$34,9\,\%) & 16,4 / 58,3 & 43/60 (71,7\,\%) \tabularnewline
+\hline
+Чистка лапами & +110 & 729 ($-$61,6\,\%) & 8,4 / 20,8 & 37/60 (61,7\,\%) \tabularnewline
+\hline
+\end{tabularx}\par}
+
+\vspace{4.2mm}
+\centering
+\includegraphics[width=0.96\linewidth]{assets/generated/s07-evoked-signal.png}
+\SlideFigureCaptionCompact{Модельный вызванный внеклеточный ответ (E1 $-$ REF): А — форма сигнала при разных токах (средняя левая область, покой); Б — медианный размах ответа в диапазоне 0–3,6 мкА; В — связь размаха с числом вовлечённых волокон (360 запусков).}
+
+\vfill
+\raggedright
+\MetricBox{\fontsize{11.0}{13.2}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright
+\textbf{Вывод.} Увеличение модельного зазора между электродом и тканью на 110 мкм снижает вовлечение волокон на 61,6\,\% и кратно уменьшает размах ответа. Это воспроизводит проблему смещения электрода при смене позы.\par}
+\SlideFootNote{Размах — разность max $-$ min на окне 0,3–3,0 мс (медиана по $n = 12$ запускам). Амплитудная шкала не калибрована по эксперименту.}
+\end{frame}

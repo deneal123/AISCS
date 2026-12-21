@@ -1,0 +1,32 @@
+\begin{frame}[t]
+\frametitle{Формирование синтетического набора данных}
+
+\SlideTableTitle{Состав синтетического набора данных (522 запуска по 140 мс)}
+\vspace{0.8mm}
+{\fontsize{10.0}{11.8}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}m{33mm}|>{\centering\arraybackslash}m{18mm}|>{\centering\arraybackslash}m{16mm}|>{\centering\arraybackslash}m{17mm}|>{\centering\arraybackslash}m{26mm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{\rule{0pt}{3.8mm}Режим моделирования\rule[-1.8mm]{0pt}{0pt}} & \textbf{Запуски} & \textbf{Фон,\newline 0 мкА,\newline спайков} & \textbf{Ответ,\newline 3,6 мкА,\newline спайков} & \textbf{Восходящий\newline тракт, 3,6 мкА,\newline спайков} & \textbf{Назначение режима} \tabularnewline
+\hline
+Основной контур с обратной связью & \shortstack{384\\(360 + 24)} & 3\,862 & 6\,648 & 562 & Обучение и проверка алгоритма (7 областей, 3 позы) \tabularnewline
+\hline
+Только суставная проприоцепция & 60 & 249 & 4\,012 & 70 & Вклад проприоцепции ног и брюшка \tabularnewline
+\hline
+Без сенсорной обратной связи & 60 & 0 & 3\,718 & 27 & Отключение возврата от тела \tabularnewline
+\hline
+Перестроенный граф связей & 18 & --- & 1\,986 & 0 & Проверка роли топологии коннектома \tabularnewline
+\hline
+\end{tabularx}\par}
+
+\vspace{3.0mm}
+\centering
+\includegraphics[width=0.87\linewidth]{assets/generated/s08-dataset-controls.png}
+\SlideFigureCaptionCompact{А — активность брюшной цепочки и восходящего тракта при 3,6 мкА (сплошные — исходный коннектом, пунктир — перестроенный граф); Б — число спайков сети от тока для четырёх режимов.}
+
+\vfill
+\raggedright
+\MetricBox{\fontsize{10.5}{12.5}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright
+\textbf{Вывод.} Перестройка графа коннектома обнуляет восходящий тракт (0 против 562 спайков), сохраняя лишь прямой отклик (1\,986 спайков); разметка защитной реакции (прогиб свыше 2,9$^\circ$ или взлёт) выявила 258 из 384 запусков.\par}
+\SlideFootNote{Медианы в сопоставимом режиме: ходьба, 6 областей брюшка, 1-й запуск ($n = 6$ на режим). 384 запуска = 360 (брюшко) + 24 (шея).}
+\end{frame}

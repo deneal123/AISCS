@@ -14,13 +14,24 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash\setlength{\parindent}{0pt}}X}
 \newcommand{\SlideTableTitle}[1]{%
   \refstepcounter{table}%
-  {\raggedright\fontsize{14}{16.8}\selectfont Табл. \thetable. #1\par}%
+  {\raggedright\fontsize{13.5}{16.2}\selectfont Табл. \thetable. #1\par}%
+  \nobreak\vspace{\SlideTableCaptionGap}%
+}
+\newcommand{\SlideTableTitleCompact}[1]{%
+  \refstepcounter{table}%
+  {\raggedright\fontsize{12}{14.4}\selectfont Табл. \thetable. #1\par}%
   \nobreak\vspace{\SlideTableCaptionGap}%
 }
 \newcommand{\SlideFigureCaption}[1]{%
   \par\nobreak\vspace{\SlideFigureCaptionGap}%
   \refstepcounter{figure}%
   {\centering\fontsize{14}{16.8}\selectfont Рис. \thefigure. #1\par}%
+}
+% Компактная подпись рисунка — для плотных кадров, где важнее площадь рисунка.
+\newcommand{\SlideFigureCaptionCompact}[1]{%
+  \par\nobreak\vspace{\SlideFigureCaptionGap}%
+  \refstepcounter{figure}%
+  {\centering\fontsize{11.6}{13.9}\selectfont Рис. \thefigure. #1\par}%
 }
 % Плитка с числом: значение крупно, подпись мелко. Ширина задаётся снаружи.
 \newcommand{\MetricCard}[3]{%
@@ -31,6 +42,8 @@
     {\fontsize{10}{12}\selectfont #3\par}%
   \end{minipage}%
 }
-\newcommand{\MetricBox}[1]{%
-  \fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\vspace{1.5mm}#1\vspace{1.5mm}\end{minipage}}%
-}
+\newtcolorbox{_metricbox}{enhanced, frame hidden, colback=white, boxrule=0pt,
+  sharp corners, left=1.8mm, right=1.8mm, top=1.5mm, bottom=1.5mm,
+  boxsep=0pt, before skip=0pt, after skip=0pt,
+  borderline north={0.6pt}{0pt}{black}, borderline south={0.6pt}{0pt}{black}}
+\newcommand{\MetricBox}[1]{\begin{_metricbox}#1\end{_metricbox}}

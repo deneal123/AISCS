@@ -1,0 +1,112 @@
+{
+  "format": "malecns-twin-connectome-pretraining-v3",
+  "corpus": "R:/Aspa/.work/corpus-v3",
+  "episodes": 402,
+  "window_ms": [
+    20.0,
+    60.0
+  ],
+  "channels": [
+    "afferent_evoked",
+    "sensory_feedback",
+    "vnc_intrinsic",
+    "ascending",
+    "central_brain_descending",
+    "motor_mapped",
+    "motor_left",
+    "motor_right"
+  ],
+  "pretrain_epochs": 50,
+  "epochs": 60,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "k": [
+    8,
+    16,
+    32
+  ],
+  "note": "pretraining uses the registered graph's echelon dynamics only; the label head never sees |I| or spike_count; normalisation statistics are computed on the training rows only; fine-tuning uses k target episodes of the degree_rewired graph; this is a Chapter 3 probe, not a clinical decoder, and is not on the PRES-001 slides",
+  "results": {
+    "8": {
+      "no_pretrain": {
+        "n": 18,
+        "positives": 12,
+        "accuracy": 0.8888888888888888,
+        "brier": 0.08849465847015381,
+        "auc": 0.888888888888889,
+        "pr_auc": 0.9594017123309975
+      },
+      "pretrained": {
+        "n": 18,
+        "positives": 12,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.21753506362438202,
+        "auc": 0.8333333333333334,
+        "pr_auc": 0.8909162580936645
+      },
+      "time_shuffled": {
+        "n": 18,
+        "positives": 12,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.2825481593608856,
+        "auc": 0.5972222222222222,
+        "pr_auc": 0.8295545370181294
+      }
+    },
+    "16": {
+      "no_pretrain": {
+        "n": 18,
+        "positives": 12,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.3123866319656372,
+        "auc": 0.3055555555555556,
+        "pr_auc": 0.5973950058067303
+      },
+      "pretrained": {
+        "n": 18,
+        "positives": 12,
+        "accuracy": 0.8333333333333334,
+        "brier": 0.13400593400001526,
+        "auc": 0.9583333333333334,
+        "pr_auc": 0.9790695458882155
+      },
+      "time_shuffled": {
+        "n": 18,
+        "positives": 12,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.27767646312713623,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      }
+    },
+    "32": {
+      "no_pretrain": {
+        "n": 18,
+        "positives": 12,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.281960129737854,
+        "auc": 0.3472222222222222,
+        "pr_auc": 0.627384031061103
+      },
+      "pretrained": {
+        "n": 18,
+        "positives": 12,
+        "accuracy": 0.8888888888888888,
+        "brier": 0.08156704902648926,
+        "auc": 0.9722222222222223,
+        "pr_auc": 0.9866452994000205
+      },
+      "time_shuffled": {
+        "n": 18,
+        "positives": 12,
+        "accuracy": 0.8333333333333334,
+        "brier": 0.10185377299785614,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      }
+    }
+  }
+}

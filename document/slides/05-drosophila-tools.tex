@@ -1,0 +1,29 @@
+\begin{frame}[t]
+\frametitle{Обзор открытых средств моделирования \textit{Drosophila melanogaster}}
+
+{\fontsize{12.6}{15.4}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright
+Для формирования контролируемых синтетических данных выбрана \textit{Drosophila melanogaster} — единственный организм с открытым полным коннектомом и физической моделью тела. Протестированы запуском 32 открытых программных средства.\par}
+\vspace{3.8mm}
+\SlideTableTitle{Реализация уровней моделирования в 32 открытых программных средствах}
+\vspace{1.8mm}
+{\fontsize{12.6}{15.2}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000
+\renewcommand{\arraystretch}{1.82}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}m{48mm}|>{\centering\arraybackslash}m{25mm}|>{\centering\arraybackslash}m{25mm}|>{\centering\arraybackslash}m{26mm}|Y|}
+\hline
+\fontsize{11.6}{13.6}\selectfont\textbf{\rule{0pt}{4.8mm}Уровень моделирования\rule[-2.2mm]{0pt}{0pt}} & \fontsize{11.6}{13.6}\selectfont\textbf{Полная\newline реализация} & \fontsize{11.6}{13.6}\selectfont\textbf{Частичная\newline реализация} & \fontsize{11.6}{13.6}\selectfont\textbf{Отсутствует} & \fontsize{11.6}{13.6}\selectfont\textbf{Ключевое ограничение существующих средств} \tabularnewline
+\hline
+L1. Структура и граф коннектома & 5 & 9 & 18 & Экспорт графа и аннотаций без расчёта нейронной активности (напр., FlyWire, MaleCNS) \tabularnewline
+\hline
+L2. Нейродинамика сети & 16 & 4 & 12 & Расчёт спайковой активности без экспорта аннотированной структуры (с L1 — 0 из 32) \tabularnewline
+\hline
+L3. Физическая модель тела и среда & 4 & 2 & 26 & Биомеханика и движение (FlyGym, Eon); с L2 объединены лишь 2 из 32, электростимуляции нет \tabularnewline
+\hline
+L4. Расчёт потенциала на электродах & 0 & 1 & 31 & Прямого расчёта внеклеточного поля нет ни в одном средстве (1 — анализ готовых записей) \tabularnewline
+\hline
+\end{tabularx}\par}
+
+\vfill
+\raggedright
+\MetricBox{\fontsize{12.2}{14.8}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright
+\textbf{Вывод.} Программную и функциональную проверку при запуске прошли 20 из 32 средств (62,5\,\%), но ни одно не объединяет все четыре уровня: структура (L1) и динамика (L2) не совмещены ни в одном пакете (0 из 32), а расчёт внеклеточного потенциала на электродах (L4) отсутствует (0 из 32). Это обосновало сборку собственного цифрового двойника с модулем стимуляции и регистрации.\par}
+\end{frame}

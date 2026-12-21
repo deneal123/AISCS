@@ -1,0 +1,413 @@
+{
+  "format": "malecns-twin-connectome-pretraining-v1",
+  "corpus": "R:/Aspa/.work/corpus-v2b",
+  "episodes": 408,
+  "sites": [
+    "abdomen_anterior_left",
+    "abdomen_anterior_right",
+    "abdomen_mid_left",
+    "abdomen_mid_right",
+    "abdomen_posterior_left",
+    "abdomen_posterior_right",
+    "cervical_giant"
+  ],
+  "channels": [
+    "afferent_evoked",
+    "sensory_feedback",
+    "vnc_intrinsic",
+    "ascending",
+    "central_brain_descending",
+    "motor_mapped",
+    "motor_left",
+    "motor_right"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "pretrain_epochs": 12,
+  "epochs": 60,
+  "note": "pretraining predicts the next echelon state on the other six sites, unlabelled; the controls differ only in what that pretraining data was",
+  "folds": [
+    {
+      "site": "abdomen_anterior_left",
+      "test_n": 64,
+      "train_n": 324,
+      "pretrain_n": 324,
+      "surrogate_n": 20,
+      "positives": 50,
+      "current_rule": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.984375,
+        "brier": 0.015625,
+        "auc": 0.9642857142857143,
+        "pr_auc": 0.9803921568627451
+      },
+      "no_pretrain": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.6875,
+        "brier": 0.19515281915664673,
+        "auc": 0.8928571428571429,
+        "pr_auc": 0.966574151653905
+      },
+      "pretrained": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.6875,
+        "brier": 0.20857658982276917,
+        "auc": 0.7157142857142857,
+        "pr_auc": 0.9082889738773163
+      },
+      "time_shuffled": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.6875,
+        "brier": 0.19842791557312012,
+        "auc": 0.7814285714285715,
+        "pr_auc": 0.9305746520054328
+      },
+      "target_shuffled": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.6875,
+        "brier": 0.20934364199638367,
+        "auc": 0.7171428571428572,
+        "pr_auc": 0.908596451296714
+      }
+    },
+    {
+      "site": "abdomen_anterior_right",
+      "test_n": 64,
+      "train_n": 324,
+      "pretrain_n": 324,
+      "surrogate_n": 20,
+      "positives": 44,
+      "current_rule": {
+        "n": 64,
+        "positives": 44,
+        "accuracy": 0.890625,
+        "brier": 0.109375,
+        "auc": 0.825,
+        "pr_auc": 0.8627450980392157
+      },
+      "no_pretrain": {
+        "n": 64,
+        "positives": 44,
+        "accuracy": 0.6875,
+        "brier": 0.194320410490036,
+        "auc": 0.8681818181818183,
+        "pr_auc": 0.9359866220901587
+      },
+      "pretrained": {
+        "n": 64,
+        "positives": 44,
+        "accuracy": 0.6875,
+        "brier": 0.20600421726703644,
+        "auc": 0.7170454545454545,
+        "pr_auc": 0.8800996612161214
+      },
+      "time_shuffled": {
+        "n": 64,
+        "positives": 44,
+        "accuracy": 0.6875,
+        "brier": 0.19499951601028442,
+        "auc": 0.7920454545454546,
+        "pr_auc": 0.905761083310928
+      },
+      "target_shuffled": {
+        "n": 64,
+        "positives": 44,
+        "accuracy": 0.6875,
+        "brier": 0.20598995685577393,
+        "auc": 0.7181818181818181,
+        "pr_auc": 0.8804897745987859
+      }
+    },
+    {
+      "site": "abdomen_mid_left",
+      "test_n": 64,
+      "train_n": 324,
+      "pretrain_n": 324,
+      "surrogate_n": 20,
+      "positives": 50,
+      "current_rule": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.984375,
+        "brier": 0.015625,
+        "auc": 0.9642857142857143,
+        "pr_auc": 0.9803921568627451
+      },
+      "no_pretrain": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.984375,
+        "brier": 0.06035992503166199,
+        "auc": 0.9857142857142858,
+        "pr_auc": 0.9956929746215692
+      },
+      "pretrained": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.984375,
+        "brier": 0.1216915026307106,
+        "auc": 0.9671428571428572,
+        "pr_auc": 0.9881764085344393
+      },
+      "time_shuffled": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.984375,
+        "brier": 0.10424645245075226,
+        "auc": 0.9685714285714286,
+        "pr_auc": 0.9888660634191062
+      },
+      "target_shuffled": {
+        "n": 64,
+        "positives": 50,
+        "accuracy": 0.984375,
+        "brier": 0.13090349733829498,
+        "auc": 0.9528571428571428,
+        "pr_auc": 0.9795351483049313
+      }
+    },
+    {
+      "site": "abdomen_mid_right",
+      "test_n": 64,
+      "train_n": 324,
+      "pretrain_n": 324,
+      "surrogate_n": 20,
+      "positives": 51,
+      "current_rule": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.0,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "no_pretrain": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 0.90625,
+        "brier": 0.08883075416088104,
+        "auc": 0.971342383107089,
+        "pr_auc": 0.9928434542171907
+      },
+      "pretrained": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 0.90625,
+        "brier": 0.13721901178359985,
+        "auc": 0.9366515837104072,
+        "pr_auc": 0.9852239533424125
+      },
+      "time_shuffled": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 0.90625,
+        "brier": 0.12196481227874756,
+        "auc": 0.947209653092006,
+        "pr_auc": 0.9873753968919665
+      },
+      "target_shuffled": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 0.90625,
+        "brier": 0.1442788541316986,
+        "auc": 0.9336349924585219,
+        "pr_auc": 0.9846014822059104
+      }
+    },
+    {
+      "site": "abdomen_posterior_left",
+      "test_n": 64,
+      "train_n": 324,
+      "pretrain_n": 324,
+      "surrogate_n": 20,
+      "positives": 51,
+      "current_rule": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.0,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "no_pretrain": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.053431399166584015,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "pretrained": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.11647377908229828,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "time_shuffled": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.09829287976026535,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "target_shuffled": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.12484906613826752,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      }
+    },
+    {
+      "site": "abdomen_posterior_right",
+      "test_n": 64,
+      "train_n": 324,
+      "pretrain_n": 324,
+      "surrogate_n": 20,
+      "positives": 51,
+      "current_rule": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.0,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "no_pretrain": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.0531291700899601,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "pretrained": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.1141589879989624,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "time_shuffled": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.0928092747926712,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "target_shuffled": {
+        "n": 64,
+        "positives": 51,
+        "accuracy": 1.0,
+        "brier": 0.122710220515728,
+        "auc": 1.0,
+        "pr_auc": 1.0
+      }
+    },
+    {
+      "site": "cervical_giant",
+      "test_n": 24,
+      "train_n": 360,
+      "pretrain_n": 360,
+      "surrogate_n": 24,
+      "positives": 16,
+      "current_rule": {
+        "n": 24,
+        "positives": 16,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.3333333333333333,
+        "auc": 0.5,
+        "pr_auc": 0.6666666666666666
+      },
+      "no_pretrain": {
+        "n": 24,
+        "positives": 16,
+        "accuracy": 0.3333333333333333,
+        "brier": 0.4533202648162842,
+        "auc": 0.0078125,
+        "pr_auc": 0.4718175483867526
+      },
+      "pretrained": {
+        "n": 24,
+        "positives": 16,
+        "accuracy": 0.3333333333333333,
+        "brier": 0.45117875933647156,
+        "auc": 0.0078125,
+        "pr_auc": 0.4718175483867526
+      },
+      "time_shuffled": {
+        "n": 24,
+        "positives": 16,
+        "accuracy": 0.3333333333333333,
+        "brier": 0.42222586274147034,
+        "auc": 0.0,
+        "pr_auc": 0.4709494928829372
+      },
+      "target_shuffled": {
+        "n": 24,
+        "positives": 16,
+        "accuracy": 0.3333333333333333,
+        "brier": 0.4452880918979645,
+        "auc": 0.0078125,
+        "pr_auc": 0.4718175483867526
+      }
+    }
+  ],
+  "pooled": {
+    "current_rule": {
+      "n": 408,
+      "positives": 313,
+      "accuracy": 0.9583333333333334,
+      "brier": 0.041666666666666664,
+      "auc": 0.9105263157894736,
+      "pr_auc": 0.9484848484848485
+    },
+    "no_pretrain": {
+      "n": 408,
+      "positives": 313,
+      "accuracy": 0.8455882352941176,
+      "brier": 0.12787758162312263,
+      "auc": 0.8810828989406422,
+      "pr_auc": 0.967980849293697
+    },
+    "pretrained": {
+      "n": 408,
+      "positives": 313,
+      "accuracy": 0.8455882352941176,
+      "brier": 0.16836331210877362,
+      "auc": 0.8452665209349252,
+      "pr_auc": 0.9527781801906791
+    },
+    "time_shuffled": {
+      "n": 408,
+      "positives": 313,
+      "accuracy": 0.8455882352941176,
+      "brier": 0.15201184957767905,
+      "auc": 0.8672944341684883,
+      "pr_auc": 0.9611856891630179
+    },
+    "target_shuffled": {
+      "n": 408,
+      "positives": 313,
+      "accuracy": 0.8455882352941176,
+      "brier": 0.1733424760260399,
+      "auc": 0.8368252900622162,
+      "pr_auc": 0.94962577881339
+    },
+    "note": "computed on the concatenation of the held-out folds; the echelons are a generator property, so this measures transfer inside the twin and is not a clinical decoder"
+  }
+}

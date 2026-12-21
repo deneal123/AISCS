@@ -2,6 +2,8 @@
 \usepackage{fontspec}
 \usepackage[main=russian,english]{babel}
 \usepackage{graphicx,array,tabularx,amsmath,tikz}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
 \usepackage{unicode-math}
 \setmathfont{Cambria Math}
 \usetikzlibrary{arrows.meta,positioning,calc,fit}
@@ -11,6 +13,11 @@
 \setsansfont{Arial}
 \setmonofont{Courier New}
 \definecolor{footgrey}{gray}{0.54}
+\definecolor{AccentBlue}{HTML}{1F4E79}
+\definecolor{AccentRed}{HTML}{B02A2A}
+\definecolor{BoxFill}{HTML}{F4F7FA}
+\definecolor{BoxBorder}{HTML}{CBD5E1}
+\definecolor{HeadFill}{HTML}{EDF2F7}
 \setbeamercolor{normal text}{fg=black,bg=white}
 \setbeamercolor{structure}{fg=black}
 \setbeamercolor{frametitle}{fg=black,bg=white}
@@ -30,13 +37,16 @@
 \newcommand{\DeckReq}{\fontsize{13}{15.6}\selectfont}
 \newcommand{\DeckName}{\fontsize{22}{26.4}\selectfont}
 \newcommand{\DeckTheme}{\fontsize{17}{20.4}\selectfont}
-\newcommand{\DeckTitle}{\fontsize{20}{24}\selectfont}
+\newcommand{\DeckTitle}{\fontsize{21.5}{26.5}\selectfont}
+\setlength{\emergencystretch}{2.5em}
 \input{config/object-layout.tex}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{itemize item}{\textbullet}
 \setbeamertemplate{itemize subitem}{\textendash}
 \setbeamertemplate{frametitle}{\vspace{4mm}\centering\hyphenpenalty=10000\exhyphenpenalty=10000\insertframetitle\par\vspace{3mm}}
-\setbeamertemplate{footline}{\hfill{\color{footgrey}\fontsize{12}{14.4}\selectfont\insertframenumber/\inserttotalframenumber}\hspace{9mm}\vspace{4mm}}
+\newcommand{\SlideFootNoteText}{}
+\newcommand{\SlideFootNote}[1]{\gdef\SlideFootNoteText{#1}}
+\setbeamertemplate{footline}{\hbox to \paperwidth{\hspace{12mm}{\color{footgrey}\fontsize{9.2}{11}\selectfont\SlideFootNoteText}\hfill{\color{footgrey}\fontsize{12}{14.4}\selectfont\insertframenumber/\inserttotalframenumber}\hspace{9mm}}\vspace{4mm}\gdef\SlideFootNoteText{}}
 \setbeamertemplate{caption}[numbered]
 \setbeamerfont{caption}{size=\DeckText}
 % Нумерация рисунков и таблиц начинается заново на каждом кадре, как в образце оформления.

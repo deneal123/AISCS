@@ -1,79 +1,68 @@
 [
   {
-    "asset": "document/assets/generated/s03-deficit.png",
+    "asset": "document/assets/generated/s04-models-modalities.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
-      "PUB-003 metrics.json: clinical.chain_nested, clinical.ecap"
+      "PUB-001 extraction.csv: 98 моделей оценки боли (synthesis_role)"
     ],
-    "note": "Последовательность отбора 130 -> 125 -> 31 -> 11 -> 0 и режим доступа в 12 работах с записью ответа: 8 не указан, 3 закрыт, 1 по контролю, 0 открыт; отрезки --- 95 % интервал Уилсона доли в пересчёте на число работ",
-    "sha256": "71433e39d1f6b7651710c909850be5190d9c2993ae6af8d372411076bec37080"
+    "note": "А: распределение 98 моделей оценки боли по типу входного сигнала (с выделением мультимодальных): периферические датчики 32, видео 24, мультимодальные 24, ЭЭГ 9, нейровизуализация 5, прочие 4, ECAP 0. Б: клиническая выборка 59/98, указано число участников 47/98, межсубъектная проверка 30/98, внешняя проверка 11/98",
+    "sha256": "6ef7d9c2c6435ba08991f466d1b41af2bce9ba98f5d93bea50d8e7eee2617d58"
   },
   {
-    "asset": "document/assets/generated/s04-layers.png",
+    "asset": "document/assets/generated/s03-data-criteria.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
-      "PUB-003 metrics.json: tools.layers, tools.pairs"
+      "PUB-001 extraction.csv: 130 включённых публикаций по типу и статусу доступа"
     ],
-    "note": "Полное покрытие четырёх слоёв с 95 % интервалом Уилсона доли и совместное покрытие трёх пар слоёв против ожидания при независимости с точным критерием Фишера",
-    "sha256": "3456fc4b63bd19abd5053acf39e6eb1d3d8c9094cda12b85d5ca4fe7c482db5a"
+    "note": "Стековая горизонтальная диаграмма: 130 публикаций по 4 типам исследований (98 моделей, 15 описаний наборов, 13 технических SCS/ECAP, 4 описательной валидации) с разбивкой по доступу к данным (9 + 4 + 0 + 0 = 13 открытых)",
+    "sha256": "b36619cae02f9c8e9fb2e8c134193674dada50617f88ffab5211048398486944"
   },
   {
-    "asset": "document/assets/generated/s05-heatmap.png",
+    "asset": "document/assets/generated/s06-anatomy.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
-      "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl",
-      "labels, reason, current_na (126 эпизодов)"
+      "document/assets/generated/twin-body.png"
     ],
-    "note": "Число побегов из трёх прогонов по шести точкам и семи токам и доля побегов по точке с 95 % интервалом Уилсона",
-    "sha256": "719af17851beca06e59bf412799dd01c95cac44bf26951767dd4069b4dab3ab7"
+    "note": "Рендер цифрового двойника самца Drosophila maleCNS с русскими подписями: коннектом ЦНС (166 700 нейронов), шейный коннектив, контакты E1 и REF (450 и 550 мкм к голове) — две стрелки к обоим контактам, 6 областей стимуляции брюшка; обрезка raw[55:585, 25:785]",
+    "sha256": "e1d6263f21e130a215539e8b063aa862494ea94bdb5b7501bea7bda51528e58c"
   },
   {
-    "asset": "document/assets/generated/s06-ecap-real.png",
+    "asset": "document/assets/generated/s06-escape-curves.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
-      "R:/Aspa/.work/ecap-export/corpus5-channels.jsonl (70 эпизодов)",
-      "R:/Aspa/materials/text/document/chapters/01-foundations.tex: A(I) как функционал вовлечения"
+      "R:\\Aspa\\.work\\corpus-v3\\episodes.jsonl",
+      "behaviour, applied_current_na, escaped (384 основных запуска)"
     ],
-    "note": "Слева кривые роста двух точек: точки --- средние по двум сидам, линия --- теория точечного источника с постоянным вкладом волокна; справа число вовлечённых волокон по тем же токам, откуда берётся насыщение",
-    "sha256": "05c9387e98530741b90901f2cd3a2bdb3289418594630b90758d7c642984aca3"
+    "note": "Доля защитных реакций уклонения от тока 0–9,6 мкА для трёх положений тела; выделен рабочий диапазон 2,0–3,6 мкА",
+    "sha256": "89a38dfa1021ade8ac39d20b2681cd06db51b77c33c167507750cd4e222548fa"
   },
   {
-    "asset": "document/assets/generated/s07-response.png",
+    "asset": "document/assets/generated/s07-evoked-signal.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
-      "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl",
-      "network.activity и body.curl_change_rad, поведенческая точка"
+      "R:\\Aspa\\.work\\corpus-v3\\episodes.jsonl",
+      "R:\\Aspa\\.work\\corpus-v3\\waveforms.npz"
     ],
-    "note": "Активность сети при 0 и 9,6 мкА с полосой стандартного отклонения по трём сидам и изгиб брюшка по токам: три сида, среднее и разброс",
-    "sha256": "7bc346fb88b19e5fa24c25de041198b7659a300516ba76f754b13a0236961583"
+    "note": "А: форма модельного вызванного ответа при 1,2; 2,4; 3,6; 4,8 мкА (средняя левая область, покой), ось времени от 0 до 3 мс после импульса, заштриховано окно импульса и восстановления 0–0,30 мс; Б: медианный размах ответа от тока по трём положениям тела; В: размах против числа вовлечённых волокон (recruited_fibres), квадратичная аппроксимация через ноль, R² = 0,92, b1 = 0,0433 мкВ/волокно, b2 = 5,01e-6 мкВ/волокно²",
+    "sha256": "5ad7281a2beeff107adbf385b2d53b677889d9f257299588e147bba2c2336cb9"
   },
   {
-    "asset": "document/assets/generated/s08-dataset.png",
+    "asset": "document/assets/generated/s08-dataset-controls.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
-      "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl",
-      "R:\\Aspa\\materials\\presentation\\scripts\\training-results.json"
+      "R:\\Aspa\\.work\\corpus-v3\\episodes.jsonl",
+      "R:\\Aspa\\.work\\corpus-v3\\echelons.npz"
     ],
-    "note": "Эпизоды по шести точкам с разделением на побег и его отсутствие; размеры стратифицированного разбиения 88 / 19 / 19 на одном из пяти повторов",
-    "sha256": "01158d94ca037512b3b90c06b753b530b6593c30f2d1e7f9a272b1ae82336ed7"
+    "note": "Единый срез: ходьба, 6 областей брюшка, 1-й запуск, n = 6 на точку. А: активность брюшной цепочки и восходящего тракта при 3,6 мкА, время от −3 до +20 мс после импульса; сплошные кривые — исходный коннектом, пунктир — перестроенный граф; Б: медиана числа спайков сети за 140 мс от тока для основного контура, проприоцепции, без обратной связи и перестроенного графа",
+    "sha256": "436843041d203fd76cfb798b2386b5d4dec6b45b8ddddc376050a817db8b408e"
   },
   {
-    "asset": "document/assets/generated/s09-features.png",
+    "asset": "document/assets/generated/s09-pilot-eval.png",
     "generated_by": "scripts/build_assets.py",
     "sources": [
-      "R:\\Aspa\\materials\\presentation\\scripts\\training-results.json",
-      "R:\\Aspa\\.work\\connectome-routing-20261028\\twin-dataset\\episodes.jsonl"
+      "R:\\Aspa\\materials\\presentation\\scripts\\training-v3.json"
     ],
-    "note": "Веса пяти признаков логистической регрессии после стандартизации и распределение числа возбуждённых клеток по классам с общей зоной 523--555",
-    "sha256": "f28e560629390426b0fc2583dc38e194ad1c134fbcb70246a9a14c6fb80e2c74"
-  },
-  {
-    "asset": "document/assets/generated/s10-learning.png",
-    "generated_by": "scripts/build_assets.py",
-    "sources": [
-      "R:\\Aspa\\materials\\presentation\\scripts\\training-results.json"
-    ],
-    "note": "Кривая обучения по пяти повторам с полосой стандартного отклонения и точность обученной модели и однопорогового правила по объединённым предсказаниям шести фолдов «одна точка вон» против доли мажоритарного класса",
-    "sha256": "8227051c7fc0a1e62bdeba107d6972e98d7028faa95e64cf3312bd5f86534a52"
+    "note": "А: точность трёх методов на каждой из семи отложенных областей стимуляции (перекрёстная проверка по областям): порог по силе тока, порог по размаху сигнала, свёрточная сеть 1D-CNN; Б: ROC-кривые по непрерывным отложенным оценкам (score − порог, выбранный на обучающих фолдах), AUC 0,841 / 0,965 / 0,975",
+    "sha256": "817d867ffb5b67633753c65444d4f0784f8f1a269b196f6c407fc9b3e22f15c3"
   }
 ]

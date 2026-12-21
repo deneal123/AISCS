@@ -1,0 +1,32 @@
+\begin{frame}[t]
+\frametitle{Распознавание защитной реакции по модельному вызванному сигналу}
+
+\SlideTableTitle{Точность распознавания защитной реакции на отложенной выборке (384 основных запуска), \%}
+\vspace{0.8mm}
+{\fontsize{10.4}{12.2}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{|Y|>{\centering\arraybackslash}m{25mm}|>{\centering\arraybackslash}m{27mm}|>{\centering\arraybackslash}m{28mm}|}
+\hline
+\textbf{\rule{0pt}{3.8mm}Схема проверки (отложенная выборка)\rule[-1.8mm]{0pt}{0pt}} & \textbf{Порог по\newline силе тока} & \textbf{Порог по\newline размаху сигнала} & \textbf{Свёрточная сеть\newline (1D-CNN)} \tabularnewline
+\hline
+6 областей брюшка (по областям, $n = 360$) & 85,6 & 90,0 & 92,2 \tabularnewline
+\hline
+Шейный коннектив (новая область, $n = 24$) & 16,7 & 83,3 & 83,3 \tabularnewline
+\hline
+Все 7 областей суммарно ($n = 384$) & 81,2 & 89,6 & 91,7 \tabularnewline
+\hline
+Новое положение тела (по позам, $n = 384$) & 77,1 & 89,8 & 85,2 \tabularnewline
+\hline
+\end{tabularx}\par}
+
+\vspace{3.0mm}
+\centering
+\includegraphics[width=0.87\linewidth]{assets/generated/s09-pilot-eval.png}
+\SlideFigureCaptionCompact{А — точность трёх методов на семи отложенных областях: порог по силе тока, порог по размаху сигнала, свёрточная сеть (1D-CNN); Б — ROC-кривые трёх методов по непрерывным отложенным оценкам.}
+
+\vfill
+\raggedright
+\MetricBox{\fontsize{10.4}{12.4}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright
+\textbf{Вывод.} Основной прирост даёт сам вызванный сигнал, а не сложность алгоритма: порог по размаху точнее порога по току по областям (89,6\,\% против 81,2\,\%, на шее — 83,3\,\% против 16,7\,\%) и на новой позе (89,8\,\% против 77,1\,\%). Сеть 1D-CNN не даёт статистически значимого выигрыша (91,7\,\%, ROC-AUC 0,975 против 0,965) и уступает порогу на новой позе (85,2\,\%).\par}
+\SlideFootNote{Пороги на обучении: 2,0–2,4 мкА (ток) и 18,2–19,5 мкВ (окно 0,3–12,0 мс). Отличие 1D-CNN от порога незначимо (Мак-Немар, $p = 0,32$).}
+\end{frame}
