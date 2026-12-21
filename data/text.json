@@ -76,7 +76,7 @@
         {
           "section": "01-foundations",
           "subsection": "1.1",
-          "title": "Измерительный канал стимуляции спинного мозга и требования к целевой переменной",
+          "title": "Биомедицинские сигналы в системах оценки болевого состояния",
           "slides": null,
           "target_construct": "ecap_like_observation",
           "refs": [
@@ -96,7 +96,7 @@
         {
           "section": "01-foundations",
           "subsection": "1.2",
-          "title": "Дефицит данных и требования к проверке в области нейростимуляции",
+          "title": "Доступность клинических наборов данных в задачах оценки боли",
           "slides": null,
           "target_construct": "clinical_scs_response",
           "refs": [
@@ -109,7 +109,7 @@
         {
           "section": "01-foundations",
           "subsection": "1.3",
-          "title": "Коннектом Drosophila как домен-источник динамического представления",
+          "title": "Обзор открытых средств моделирования нервной системы Drosophila melanogaster",
           "slides": null,
           "target_construct": "simulation_dynamics",
           "refs": [
@@ -139,7 +139,7 @@
         {
           "section": "01-foundations",
           "subsection": "1.4",
-          "title": "Сопоставление двух доменов и условие проверяемого переноса",
+          "title": "Условия проверяемого переноса параметров алгоритмов обработки сигналов",
           "slides": null,
           "target_construct": "methodological_transfer",
           "refs": [
@@ -164,7 +164,7 @@
         {
           "section": "01-foundations",
           "subsection": "1.5",
-          "title": "Контрольные сравнения и разделение возможных эффектов",
+          "title": "Контрольные эксперименты для оценки вклада предварительного обучения",
           "slides": null,
           "target_construct": "methodological_transfer",
           "refs": [
@@ -176,7 +176,7 @@
         {
           "section": "01-foundations",
           "subsection": "1.6",
-          "title": "Требования к исходным данным и вопросы, выносимые на следующую главу",
+          "title": "Требования к исходным данным для постановки задач исследования",
           "slides": null,
           "target_construct": "methodological_transfer",
           "refs": [

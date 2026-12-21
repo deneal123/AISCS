@@ -3,7 +3,7 @@
     "schema_version": "1.0.0",
     "review_date": "2026-12-08",
     "chapter": "document/chapters/01-foundations.tex",
-    "chapter_sha256": "eca72e65484447cccec82f8baecbfccf35852a8f937d5b0d48bf825d7937cb61",
+    "chapter_sha256": "92d1aed489b5cf722ed1398f489ef7004dfe676e7c3674a892766b35d6a748ae",
     "ipr_sha256": "e10d2460be51dfee51c2f0dfa37f48e4f2b600b3068c93364da4be8c0fd71151",
     "generation": "g-f36b941a0426b642916d1cc1",
     "source_count": 38,
@@ -16,7 +16,7 @@
     {
       "section": "01-foundations",
       "subsection": "1.1",
-      "title": "Измерительный канал стимуляции спинного мозга и требования к целевой переменной",
+      "title": "Биомедицинские сигналы в системах оценки болевого состояния",
       "slides": null,
       "target_construct": "ecap_like_observation",
       "refs": [
@@ -36,7 +36,7 @@
     {
       "section": "01-foundations",
       "subsection": "1.2",
-      "title": "Дефицит данных и требования к проверке в области нейростимуляции",
+      "title": "Доступность клинических наборов данных в задачах оценки боли",
       "slides": null,
       "target_construct": "clinical_scs_response",
       "refs": [
@@ -49,7 +49,7 @@
     {
       "section": "01-foundations",
       "subsection": "1.3",
-      "title": "Коннектом Drosophila как домен-источник динамического представления",
+      "title": "Обзор открытых средств моделирования нервной системы \\textit{Drosophila melanogaster",
       "slides": null,
       "target_construct": "simulation_dynamics",
       "refs": [
@@ -79,7 +79,7 @@
     {
       "section": "01-foundations",
       "subsection": "1.4",
-      "title": "Сопоставление двух доменов и условие проверяемого переноса",
+      "title": "Условия проверяемого переноса параметров алгоритмов обработки сигналов",
       "slides": null,
       "target_construct": "methodological_transfer",
       "refs": [
@@ -104,7 +104,7 @@
     {
       "section": "01-foundations",
       "subsection": "1.5",
-      "title": "Контрольные сравнения и разделение возможных эффектов",
+      "title": "Контрольные эксперименты для оценки вклада предварительного обучения",
       "slides": null,
       "target_construct": "methodological_transfer",
       "refs": [
@@ -116,7 +116,7 @@
     {
       "section": "01-foundations",
       "subsection": "1.6",
-      "title": "Требования к исходным данным и вопросы, выносимые на следующую главу",
+      "title": "Требования к исходным данным для постановки задач исследования",
       "slides": null,
       "target_construct": "methodological_transfer",
       "refs": [
