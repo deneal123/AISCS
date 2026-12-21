@@ -1,33 +1,33 @@
 {
-  "version": "0.1.27",
-  "date": "2026-12-07",
+  "version": "0.1.28",
+  "date": "2026-12-21",
   "application": "AISCS",
   "branch": "dev",
   "components": {
     "backend": {
-      "version": "1.5.4",
+      "version": "1.5.5",
       "branch": "backend",
-      "commit": "d6596211005b5eddb58b53a4bbc7c2b073065ff2"
+      "commit": "d23cdde8478e67162489762f5d273c01e4b11fd3"
     },
     "frontend": {
-      "version": "1.1.10",
+      "version": "1.1.11",
       "branch": "frontend",
-      "commit": "b11b7bb4b97a31a4a70500c11eaa5bcade95e2b6"
+      "commit": "3db36cd92856436bf1ddda9326bf07160cc82b04"
     },
     "generator": {
-      "version": "0.1.27",
+      "version": "0.1.28",
       "branch": "generator",
-      "commit": "284e4e7c6be54392cc760d1cd5b1a9cc65905e3b"
+      "commit": "2f45ce20300e5dec0ee60dddd3c936190527f8af"
     },
     "research": {
       "version": "1.6.2",
       "branch": "research",
-      "commit": "7ae6363ca26057fb9e62a5e231dc30cf437f5200"
+      "commit": "6c92e13c87e76d6753ec87c421ad8b9a518a9ab2"
     },
     "publications": {
-      "version": "1.2.3",
+      "version": "1.2.4",
       "branch": "publications",
-      "commit": "473aec817e59a5dec4596f1b4cb68c21358634bd"
+      "commit": "0e70db5bb6eec24f4e3eeb10c8f24074f4e384ed"
     }
   },
   "scientific_preset": {
