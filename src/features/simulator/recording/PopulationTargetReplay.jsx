@@ -82,7 +82,7 @@ export default function PopulationTargetReplay({ runId, nodeId, candidates, onSh
         configuration: { graph_manifest_sha256: source.graph_manifest_sha256, source_package_sha256: source.sha256,
           source_manifest_sha256: source.manifest_sha256, target_id: Number(nodeId), source_ids: selected,
           synapses: selected.map(() => ({ ...synapse })), duration_ms: source.duration_ms,
-          max_target_distance_um, max_events: 1000000,
+          max_target_distance_um, max_events: 50000000,
           ...(timingMode !== 'tick' ? { timing_mode: timingMode } : {}) },
       });
       if (!matchesTarget(created, runId, nodeId)) throw new Error('source_mismatch');

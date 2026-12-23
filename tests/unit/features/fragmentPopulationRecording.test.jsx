@@ -130,19 +130,29 @@ test('reports contact screening and spatial search as distinct preparation stage
   expect(simulationApi.createFragmentPopulation).not.toHaveBeenCalled();
 });
 
-test('does not automatically move operator contacts when screening detects an intersection', async () => {
+test('automatically relocates screened contacts and launches with the new positions', async () => {
   const adjust = jest.fn();
-  simulationApi.contactScreen.mockResolvedValueOnce({ potential_intersections: [{ contact_indices: [0, 1, 2, 3] }] })
-    .mockResolvedValueOnce({ potential_intersections: [] });
+  simulationApi.contactScreen.mockResolvedValue({ potential_intersections: [{ contact_indices: [0, 1, 2, 3] }] });
   simulationApi.contactPositions.mockResolvedValue({ potential_intersections: [] });
   simulationApi.createFragmentPopulation.mockResolvedValue({ id: 'new', state: 'queued' });
   render(<FragmentPopulationRecording sceneRunId="scene" sceneManifest={graph} onAdjustContact={adjust} />);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Рассчитать' })).toBeEnabled());
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Рассчитать' })); });
-  expect(await screen.findByRole('alert')).toHaveTextContent('STIM+, STIM−, E1, REF');
-  expect(simulationApi.contactPositions).not.toHaveBeenCalled();
-  expect(simulationApi.createFragmentPopulation).not.toHaveBeenCalled();
-  expect(adjust).not.toHaveBeenCalled();
+  await waitFor(() => expect(simulationApi.createFragmentPopulation).toHaveBeenCalledTimes(1));
+  expect(simulationApi.contactPositions).toHaveBeenCalledWith('scene', expect.objectContaining({
+    clearance_um: expect.any(Number),
+    positions_um: expect.any(Array),
+  }), expect.any(AbortSignal));
+  expect(simulationApi.contactPositions.mock.calls[0][1].positions_um).toHaveLength(48);
+  const submitted = simulationApi.createFragmentPopulation.mock.calls[0][0].configuration.simulation;
+  expect(submitted.source_um[0]).toBeCloseTo(419.056);
+  expect(submitted.return_um[0]).toBeCloseTo(919.056);
+  expect(submitted.electrode_um[0]).toBeCloseTo(409.328);
+  expect(submitted.reference_um[0]).toBeCloseTo(909.328);
+  expect(adjust).toHaveBeenCalledWith(expect.objectContaining({ kind: 'fragments', simulation: expect.objectContaining({
+    source_um: submitted.source_um,
+  }) }), null);
+  expect(await screen.findByText(/автоматически подобраны безопасные/)).toHaveTextContent('10 мкм');
 });
 
 test('keeps operator contacts unchanged when no screened replacement is available', async () => {
@@ -155,7 +165,8 @@ test('keeps operator contacts unchanged when no screened replacement is availabl
   await act(async () => {});
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Рассчитать' })); });
   expect(await screen.findByRole('alert')).toHaveTextContent('STIM+, E1');
-  expect(simulationApi.contactPositions).not.toHaveBeenCalled();
+  expect(simulationApi.contactPositions).toHaveBeenCalledTimes(2);
+  expect(simulationApi.contactPositions.mock.calls.map(([, request]) => request.positions_um.length)).toEqual([24, 48]);
   expect(simulationApi.createFragmentPopulation).not.toHaveBeenCalled();
   expect(adjust).not.toHaveBeenCalled();
 });
@@ -558,6 +569,9 @@ test('does not display a previous result after the latest calculation failed', a
 test('checks all contacts before searching or submitting a calculation', async () => {
   const onFailure = jest.fn();
   simulationApi.contactScreen.mockResolvedValue({ potential_intersections: [{ contact_indices: [0, 2] }] });
+  simulationApi.contactPositions.mockImplementation(async (_id, request) => ({
+    potential_intersections: [{ contact_indices: request.positions_um.map((_, index) => index) }],
+  }));
   render(<FragmentPopulationRecording sceneRunId="scene" sceneManifest={graph} onFailure={onFailure} />);
   await act(async () => {});
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Рассчитать' })); });
@@ -566,7 +580,7 @@ test('checks all contacts before searching or submitting a calculation', async (
     source_um: expect.any(Array), return_um: expect.any(Array),
     electrode_um: expect.any(Array), reference_um: expect.any(Array),
   }), expect.any(AbortSignal));
-  expect(simulationApi.contactPositions).not.toHaveBeenCalled();
+  expect(simulationApi.contactPositions).toHaveBeenCalledTimes(2);
   expect(simulationApi.spatialCandidates).not.toHaveBeenCalled();
   expect(simulationApi.createFragmentPopulation).not.toHaveBeenCalled();
   expect(onFailure).toHaveBeenCalled();

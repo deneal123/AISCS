@@ -5,6 +5,7 @@ import { simulationApi } from '../api';
 import { fieldDemoPreset } from '../field/fieldDemoPreset';
 import { NOCICEPTION_MEASURED, nociceptionPreset } from '../field/nociceptionPreset';
 import { contactSelectionBasis as contactBasis } from '../field/contactSelectionBasis';
+import { resolveContactClearance } from '../field/contactClearance';
 import { candidateEligibility } from '../field/fieldCandidateEligibility';
 import { SIMULATION_THEME } from '../theme';
 import usePopulationFeedback from './usePopulationFeedback';
@@ -390,7 +391,7 @@ export default function FragmentPopulationRecording({ sceneRunId, sceneManifest,
     if (!preset || (calculationMode === 'detailed' && !validIds) || !validCoordinates || !validCurrent || !validDuration || (calculationMode === 'detailed' && !validSearchRadius) || sending || running || feedbackRunning || proxyRunning || direct.running || full.running || state.loading || state.error) return;
     const original = baseConfiguration || { graph_manifest_sha256: sceneManifest, source_ids: [], seed: 1,
       simulation: preset.simulation, threshold_mv: -20, max_distance_um: 2 };
-    const simulation = { ...original.simulation, ...Object.fromEntries(contacts.map(([key]) => [key, coordinates[key].map(Number)])), allow_disconnected: true };
+    let simulation = { ...original.simulation, ...Object.fromEntries(contacts.map(([key]) => [key, coordinates[key].map(Number)])), allow_disconnected: true };
     if (calculationMode === 'full') {
       const preparation = new AbortController(); preparationRequest.current = preparation;
       setPreparationStage('Проверка контактов'); setSending(true); setSubmitError('');
@@ -415,7 +416,11 @@ export default function FragmentPopulationRecording({ sceneRunId, sceneManifest,
             .filter(([, value]) => value !== null && value !== undefined)),
           excitatory: synapse, inhibitory: { ...synapse, reversal_mv: -80 }, threshold_mv: -20,
           max_source_distance_um: 6, max_target_distance_um: 4, max_iterations: 16,
-          max_events: 1000000, allow_known_geometry_repair: true,
+          // One feedback tick can become one synaptic event: the last full pass
+          // had ~2.24M matched ticks, so the previous 1M cap aborted the run
+          // while the schedule was being built. Use one generous ceiling for
+          // every event path (was 1M, then 5M); never silently truncate.
+          max_events: 50000000, allow_known_geometry_repair: true,
           // Cell 13931 carries synapse coordinates of a foreign cell in the index
           // (all 2 474 graph synapses lie 9-230 um away from its own cable). The
           // opt-in publishes those synapses as an explicit exclusion receipt
@@ -507,6 +512,7 @@ export default function FragmentPopulationRecording({ sceneRunId, sceneManifest,
     let submitted = false;
     const preparation = new AbortController(); preparationRequest.current = preparation;
     setPreparationStage('Проверка контактов'); setSending(true); setSubmitError(''); setClearanceNotice('');
+    let currentDraftSignature = draftSignature;
     try {
       if (sceneRunId) {
         const screen = await simulationApi.contactScreen(sceneRunId, {
@@ -521,8 +527,34 @@ export default function FragmentPopulationRecording({ sceneRunId, sceneManifest,
           if ([...indices].some(index => !Number.isInteger(index) || index < 0 || index >= contacts.length))
             throw new Error('invalid_contact_screen');
           const names = [...indices].sort((a, b) => a - b).map(index => contacts[index][1]).join(', ');
-          setSubmitError(`Контакты ${names || 'электродов'} слишком близко к отросткам. Переместите их и повторите запуск.`);
-          onFailure?.(); return;
+          // A detailed calculation needs all four contacts clear of the whole
+          // reconstructed geometry. Instead of bouncing the operator back to
+          // retype every coordinate, search neighbouring points, accept only
+          // individually screened candidates and keep the field's own
+          // source/return and observation-point separation rules.
+          setPreparationStage('Подбор безопасных контактов');
+          const resolved = await resolveContactClearance(simulation, screen,
+            positions => simulationApi.contactPositions(sceneRunId, {
+              positions_um: positions, clearance_um: simulation.clearance_um,
+            }, preparation.signal),
+            () => !preparation.signal.aborted && latestDraft.current === draftSignature);
+          if (preparation.signal.aborted) return;
+          if (latestDraft.current !== draftSignature) {
+            setSubmitError('Положение или параметры изменились во время проверки. Запустите расчёт снова.'); onFailure?.(); return;
+          }
+          if (!resolved?.adjustments?.length) {
+            setSubmitError(`Контакты ${names || 'электродов'} слишком близко к отросткам. Переместите их и повторите запуск.`);
+            onFailure?.(); return;
+          }
+          simulation = resolved.simulation;
+          const adjustedCoordinates = Object.fromEntries(contacts.map(([key]) => [key, [...simulation[key]]]));
+          const moved = resolved.adjustments.map(({ index, distance_um }) => `${contacts[index][1]} — ${Number(distance_um.toFixed(2))} мкм`).join(', ');
+          const nextSignature = JSON.stringify([sceneRunId, sceneManifest, adjustedCoordinates, stimulusCurrent, duration, ids, searchRadius]);
+          draftEdited.current = true;
+          setCoordinates(adjustedCoordinates);
+          latestDraft.current = nextSignature;
+          currentDraftSignature = nextSignature;
+          setClearanceNotice(`Контакты ${names} были слишком близко к отросткам — автоматически подобраны безопасные точки: ${moved} от исходного положения.`);
         }
       }
       let sourceIds = idsList.map(Number);
@@ -544,7 +576,7 @@ export default function FragmentPopulationRecording({ sceneRunId, sceneManifest,
               ...Object.fromEntries(contacts.map(([key]) => [key, simulation[key]])), radius_um: queryRadius,
             }, preparation.signal);
           if (preparation.signal.aborted) return;
-          if (latestDraft.current !== draftSignature) {
+          if (latestDraft.current !== currentDraftSignature) {
             setSubmitError('Положение или параметры изменились во время поиска. Запустите расчёт снова.'); onFailure?.(); return;
           }
           if (!Array.isArray(result?.candidates)) throw new Error('invalid_candidates');
@@ -584,7 +616,7 @@ export default function FragmentPopulationRecording({ sceneRunId, sceneManifest,
       }
       launchedContactSignature.current = { sourceId: created.id,
         signature: JSON.stringify([contacts.map(([key]) => simulation[key]), Number(simulation.current_na)]) };
-      if (latestDraft.current !== draftSignature) {
+      if (latestDraft.current !== currentDraftSignature) {
         supersededSourceId.current = created.id;
         setState(previous => ({ ...previous, items: [created, ...previous.items.filter(item => item.id !== created.id)] }));
         selectedRunId.current = created.id;

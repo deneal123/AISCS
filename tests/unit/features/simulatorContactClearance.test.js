@@ -18,7 +18,8 @@ test('does not accept a candidate flagged by the verified index', async () => {
     { contact_indices: points.map((_, i) => i) },
   ] }));
   await expect(resolveContactClearance(simulation, { potential_intersections: [{ contact_indices: [0, 1, 2, 3] }] }, positions, () => true)).resolves.toBeNull();
-  expect(positions).toHaveBeenCalledTimes(2);
+  expect(positions).toHaveBeenCalledTimes(3);
+  expect(positions.mock.calls.map(([points]) => points.length)).toEqual([48, 64, 32]);
   expect(positions.mock.calls.every(([points]) => points.length <= 64)).toBe(true);
 });
 
