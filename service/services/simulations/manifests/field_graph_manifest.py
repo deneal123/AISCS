@@ -179,7 +179,7 @@ def validate_field_graph_preview(preview, configuration):
             if (not isinstance(event_data, dict)
                     or set(event_data) != {"total", "shown", "selection", "events"}
                     or type(event_data["total"]) is not int
-                    or not 0 <= event_data["total"] <= 1_000_000
+                    or not 0 <= event_data["total"] <= 50_000_000
                     or type(event_data["shown"]) is not int
                     or event_data["shown"] != min(event_data["total"], 1000)
                     or event_data["selection"] != (
