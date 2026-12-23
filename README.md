@@ -9,7 +9,7 @@
 
 | Где | Назначение |
 |---|---|
-| [document/](document/README.md) | Переносимый Beamer: [presentation.tex](document/presentation.tex) и [progress.tex](document/progress.tex), общая тема, слайды и иллюстрации |
+| [document/](document/README.md) | Переносимый Beamer: [presentation.tex](document/presentation.tex), общая тема, слайды и иллюстрации |
 | [data/presentation.json](data/presentation.json) | Реестр, доказательные ссылки, лимит слайдов и согласования |
 | [data/research-snapshot/snapshot.json](data/research-snapshot/snapshot.json) | Локальные основания утверждений PRES-001 |
 | [data/progress-snapshot.json](data/progress-snapshot.json) | Срез хода работы: значения, источники и их SHA-256 |

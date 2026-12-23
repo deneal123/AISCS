@@ -7,17 +7,18 @@
 What the models see: only what a clinician sees.  The applied current |I| and the
 pulse width are known, and the amplifier records one channel after it stops
 blanking.  The ECAP is read in the physiological post-blanking window
-[onset + 0.30, onset + 12.0) ms (234 samples at 20 kHz) together with the
+[onset + 0.30, onset + window_end) ms (default 12.0 ms = 234 samples at 20 kHz;
+also validated on the short 3.0 ms window matching Slide 7) together with the
 pre-stimulus RMS on [5.0, 24.5] ms.  The generator's evoked channel and the
 recruited count are never inputs; they are targets or oracles.
 
-Two tasks, each under leave-one-site-out (7 folds) and leave-one-pose-out
-(3 folds):
+Two tasks, each under leave-one-site-out (7 folds), leave-one-depth-out (4 folds,
+holding out mirrored left/right pairs together), and leave-one-pose-out (3 folds):
   1. escape classification: current_rule (blind threshold on |I|), ptp_rule
      (threshold on the observed ECAP PTP), ecap_scalars (PTP, N1 latency and
      width, window AUC, pre-stimulus RMS), ecap_waveform_cnn (1D-CNN on the
-     short ECAP window, no current), time_shuffled_control (the same CNN on
-     samples shuffled inside the window);
+     train-normalised ECAP window with BatchNorm/Dropout/early stopping, no current),
+     time_shuffled_control (the same CNN on samples shuffled inside the window);
   2. regression of log1p(recruited_afferents), the normalised growth curve and
      the escape latency from the ECAP against |I| alone.
 
@@ -28,6 +29,7 @@ Run:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from pathlib import Path
 
@@ -39,6 +41,7 @@ OUT = HERE / "training-v3.json"
 # The audit's physiological post-blanking window: 11.7 ms at 20 kHz = 234 samples.
 BLANKING_MS = 0.30
 ECAP_WINDOW_MS = 12.0
+SHORT_WINDOW_MS = 3.0
 DT_MS = 0.05
 PRE_WINDOW_MS = (5.0, 24.5)
 ECE_BINS = 10
@@ -66,18 +69,17 @@ def load(corpus, *, modes=("closed_full_sensorium",), graph_kind="registered"):
     return kept, {name: np.asarray(values) for name, values in waveforms.items()}
 
 
-def ecap_windows(rows, waveforms):
+def ecap_windows(rows, waveforms, *, window_end_ms=ECAP_WINDOW_MS):
     """Cut the recorded waveform to the ECAP window and the pre-stimulus window.
 
-    Returns (window, pre_rms) where window has shape (rows, 234) and pre_rms has
-    shape (rows,).  The time axis is derived from DT_MS, not from the corpus' 1 ms
-    grid, and the window excludes the amplifier's blanking interval.
+    Returns (window, pre_rms, length) where window covers [onset + BLANKING_MS,
+    onset + window_end_ms) at DT_MS spacing and pre_rms has shape (rows,).
     """
     total = waveforms["total"]
     samples = total.shape[1]
     time_ms = np.arange(samples, dtype=float) * DT_MS
-    # The window starts after the pulse and its recovery and ends 12 ms after onset.
-    offsets = np.arange(0.0, ECAP_WINDOW_MS - BLANKING_MS, DT_MS)
+    # The window starts after the pulse and its recovery and ends window_end_ms after onset.
+    offsets = np.arange(0.0, window_end_ms - BLANKING_MS, DT_MS)
     windows = np.zeros((len(rows), len(offsets)), dtype=np.float32)
     pre_rms = np.zeros(len(rows), dtype=np.float32)
     for index, row in enumerate(rows):
@@ -96,8 +98,9 @@ def ecap_windows(rows, waveforms):
     return windows, pre_rms, len(offsets)
 
 
-def window_scalars(windows, pre_rms):
-    """The four ECAP scalars of the audit, all read off the observed window."""
+def window_scalars(windows, pre_rms, *, window_end_ms=ECAP_WINDOW_MS):
+    """The five observable ECAP scalars of the audit, all read off the observed window."""
+    duration_ms = max(float(window_end_ms) - BLANKING_MS, DT_MS)
     n1_ms = np.zeros(len(windows), dtype=float)
     n1_width_ms = np.zeros(len(windows), dtype=float)
     n1_uv = np.zeros(len(windows), dtype=float)
@@ -106,7 +109,7 @@ def window_scalars(windows, pre_rms):
     for index, wave in enumerate(windows):
         wave = np.asarray(wave, dtype=float)
         ptp_uv[index] = float(np.ptp(wave)) if len(wave) else 0.0
-        auc_uv_ms[index] = float(np.mean(np.abs(wave)) * ECAP_WINDOW_MS) if len(wave) else 0.0
+        auc_uv_ms[index] = float(np.mean(np.abs(wave)) * duration_ms) if len(wave) else 0.0
         if not len(wave):
             continue
         low = int(np.argmin(wave))
@@ -149,16 +152,18 @@ def threshold_rule(score, label):
     return cut
 
 
-def metrics(prob, label, *, threshold=0.5):
+def metrics(prob, label, *, threshold=0.5, score=None):
     from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
-    guess = (prob >= threshold).astype(int)
+    prob_arr = np.clip(np.asarray(prob, dtype=float), 0.0, 1.0)
+    rank_score = prob_arr if score is None else np.asarray(score, dtype=float)
+    guess = (prob_arr >= threshold).astype(int)
     out = {"n": int(len(label)), "positives": int(label.sum()),
            "accuracy": float((guess == label).mean()),
-           "brier": float(brier_score_loss(label, prob)),
-           "ece": ece(prob, label)}
+           "brier": float(brier_score_loss(label, prob_arr)),
+           "ece": ece(prob_arr, label)}
     if len(np.unique(label)) > 1:
-        out["auc"] = float(roc_auc_score(label, prob))
-        out["pr_auc"] = float(average_precision_score(label, prob))
+        out["auc"] = float(roc_auc_score(label, rank_score))
+        out["pr_auc"] = float(average_precision_score(label, rank_score))
     return out
 
 
@@ -172,16 +177,27 @@ def _cnn(length):
     from torch import nn
 
     class Net(nn.Module):
-        """A small 1D-CNN on the 234-sample ECAP window, no current input."""
+        """A regularised 1D-CNN on the train-normalised ECAP window, no current input."""
 
         def __init__(self):
             super().__init__()
             self.body = nn.Sequential(
-                nn.Conv1d(1, 16, 7, stride=2, padding=3), nn.ReLU(),
-                nn.Conv1d(16, 32, 5, stride=2, padding=2), nn.ReLU(),
-                nn.AdaptiveAvgPool1d(8), nn.Flatten())
-            self.head = nn.Sequential(nn.Linear(32 * 8, 64), nn.ReLU(),
-                                      nn.Linear(64, 1))
+                nn.Conv1d(1, 16, 7, stride=2, padding=3),
+                nn.BatchNorm1d(16),
+                nn.ReLU(),
+                nn.Conv1d(16, 32, 5, stride=2, padding=2),
+                nn.BatchNorm1d(32),
+                nn.ReLU(),
+                nn.AdaptiveAvgPool1d(8),
+                nn.Flatten(),
+            )
+            self.head = nn.Sequential(
+                nn.Dropout(0.25),
+                nn.Linear(32 * 8, 64),
+                nn.ReLU(),
+                nn.Dropout(0.25),
+                nn.Linear(64, 1),
+            )
 
         def forward(self, wave):
             return self.head(self.body(wave)).squeeze(1)
@@ -189,29 +205,68 @@ def _cnn(length):
     return Net()
 
 
-def train_cnn(waves, label=None, *, train_rows, epochs=60, seed=0, target="binary"):
-    """Fit the temporal net on the training rows; returns a predictor for any rows."""
+def train_cnn(waves, label=None, *, train_rows, epochs=120, seed=0, target="binary",
+              patience=15):
+    """Fit the regularised temporal net on train-normalised waveforms with early stopping."""
     import torch
+    from sklearn.model_selection import StratifiedShuffleSplit
     from torch import nn
 
     torch.manual_seed(seed)
-    x = torch.from_numpy(np.ascontiguousarray(waves, dtype=np.float32)).unsqueeze(1)
-    mask = torch.zeros(len(waves), dtype=torch.bool)
-    mask[train_rows] = True
+    train_idx = np.asarray(train_rows, dtype=int)
+    # Fit z-score normalisation strictly on the training rows.
+    train_waves = np.asarray(waves[train_idx], dtype=np.float32)
+    mean = float(train_waves.mean())
+    std = float(train_waves.std())
+    scale = std if std > 1e-6 else 1.0
+    norm_waves = (np.asarray(waves, dtype=np.float32) - mean) / scale
+
+    x = torch.from_numpy(np.ascontiguousarray(norm_waves, dtype=np.float32)).unsqueeze(1)
+    y_all = np.asarray(label, dtype=np.float32)
+    y = torch.from_numpy(y_all)
+
+    # Stratified 15% internal validation split for early stopping (strictly inside train).
+    fit_idx, val_idx = train_idx, None
+    if target == "binary" and len(train_idx) >= 20:
+        y_tr = y_all[train_idx].astype(int)
+        _, counts = np.unique(y_tr, return_counts=True)
+        if len(counts) == 2 and counts.min() >= 3:
+            splitter = StratifiedShuffleSplit(n_splits=1, test_size=0.15,
+                                              random_state=100 + int(seed))
+            sub_tr, sub_va = next(splitter.split(train_idx, y_tr))
+            fit_idx = train_idx[sub_tr]
+            val_idx = train_idx[sub_va]
+
+    fit_t = torch.as_tensor(fit_idx, dtype=torch.long)
+    val_t = None if val_idx is None else torch.as_tensor(val_idx, dtype=torch.long)
+
     net = _cnn(waves.shape[1])
-    if target == "binary":
-        y = torch.from_numpy(np.asarray(label, dtype=np.float32))
-        loss_fn = nn.BCEWithLogitsLoss()
-    else:
-        y = torch.from_numpy(np.asarray(label, dtype=np.float32))
-        loss_fn = nn.SmoothL1Loss()
-    optimiser = torch.optim.Adam(net.parameters(), lr=2e-3, weight_decay=1e-4)
+    loss_fn = nn.BCEWithLogitsLoss() if target == "binary" else nn.SmoothL1Loss()
+    optimiser = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-3)
+
+    best_state = copy.deepcopy(net.state_dict())
+    best_val = float("inf")
+    stale = 0
     for _ in range(epochs):
         net.train()
         optimiser.zero_grad()
-        loss = loss_fn(net(x[mask]), y[mask])
+        loss = loss_fn(net(x[fit_t]), y[fit_t])
         loss.backward()
         optimiser.step()
+        if val_t is not None:
+            net.eval()
+            with torch.no_grad():
+                val_loss = float(loss_fn(net(x[val_t]), y[val_t]).item())
+            if val_loss < best_val - 1e-4:
+                best_val = val_loss
+                best_state = copy.deepcopy(net.state_dict())
+                stale = 0
+            else:
+                stale += 1
+                if stale >= patience:
+                    break
+    if val_t is not None:
+        net.load_state_dict(best_state)
     net.eval()
     with torch.no_grad():
         out = net(x)
@@ -228,7 +283,7 @@ def _fit_scalar_models(train, test, scalars, label):
 
     out = {}
     pipe = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
-                         LogisticRegression(max_iter=2000, class_weight="balanced"))
+                         LogisticRegression(max_iter=2000))
     pipe.fit(scalars[train], label[train])
     out["ecap_scalars"] = pipe.predict_proba(scalars[test])[:, 1]
     return out
@@ -259,14 +314,16 @@ def _regress(features, target, train, test, *, kind="ridge"):
 def evaluate_fold(rows, windows, scalars, current, label, train, test, *, seeds,
                   epochs):
     fold_metrics = {}
-    # 1. The blind current threshold.
-    cut = threshold_rule(current[train], label[train])
-    fold_metrics["current_rule"] = (current[test] >= cut).astype(float)
-    fold_metrics["current_rule_cut_ua"] = cut
+    # 1. The blind current threshold (binary decision + continuous margin for ROC-AUC).
+    cut_cur = threshold_rule(current[train], label[train])
+    fold_metrics["current_rule"] = (current[test] >= cut_cur).astype(float)
+    fold_metrics["current_rule_score"] = np.round(current[test] - cut_cur, 6).astype(float)
+    fold_metrics["current_rule_cut_ua"] = cut_cur
     # 2. The observed PTP threshold (column 0 of the ECAP scalars).
-    cut = threshold_rule(scalars[train, 0], label[train])
-    fold_metrics["ptp_rule"] = (scalars[test, 0] >= cut).astype(float)
-    fold_metrics["ptp_rule_cut_uv"] = cut
+    cut_ptp = threshold_rule(scalars[train, 0], label[train])
+    fold_metrics["ptp_rule"] = (scalars[test, 0] >= cut_ptp).astype(float)
+    fold_metrics["ptp_rule_score"] = (scalars[test, 0] - cut_ptp).astype(float)
+    fold_metrics["ptp_rule_cut_uv"] = cut_ptp
     # 3. The ECAP scalar logistic decoder (no current).
     fold_metrics["ecap_scalars"] = _fit_scalar_models(train, test, scalars, label)[
         "ecap_scalars"]
@@ -304,9 +361,11 @@ def run_split(rows, windows, scalars, current, label, targets_extra, split_name,
         for method in ("current_rule", "ptp_rule", "ecap_scalars",
                        "ecap_waveform_cnn", "time_shuffled_control"):
             prob = predictions[method]
-            fold[method] = metrics(prob, label[test])
-            held.setdefault(method, {"prob": [], "label": [], "row": []})
+            score = predictions.get(f"{method}_score")
+            fold[method] = metrics(prob, label[test], score=score)
+            held.setdefault(method, {"prob": [], "score": [], "label": [], "row": []})
             held[method]["prob"].append(prob)
+            held[method]["score"].append(prob if score is None else score)
             held[method]["label"].append(label[test])
             held[method]["row"].append(test)
         fold["current_rule"]["cut_ua"] = float(predictions["current_rule_cut_ua"])
@@ -352,13 +411,15 @@ def run_split(rows, windows, scalars, current, label, targets_extra, split_name,
     oof = {}
     for method, values in held.items():
         ordered_prob = np.concatenate(values["prob"])
+        ordered_score = np.concatenate(values["score"])
         ordered_label = np.concatenate(values["label"])
         ordered_row = np.concatenate(values["row"])
-        pooled[method] = metrics(ordered_prob, ordered_label)
+        pooled[method] = metrics(ordered_prob, ordered_label, score=ordered_score)
         # Out-of-fold predictions keyed back to the row order of the corpus.
         order = np.argsort(ordered_row)
         oof[method] = {"row": ordered_row[order].tolist(),
                        "prob": ordered_prob[order].round(6).tolist(),
+                       "score": ordered_score[order].round(6).tolist(),
                        "label": ordered_label[order].tolist()}
     oof_reg = {}
     for target_name, entry in held_reg.items():
@@ -379,7 +440,8 @@ def run_split(rows, windows, scalars, current, label, targets_extra, split_name,
         share = float(np.mean(np.concatenate(held["current_rule"]["label"])))
         pooled["note"] = (
             "accuracy, AUC, Brier and ECE are computed on the concatenation of the "
-            "held-out folds; the always-escape baseline of the pooled test set is "
+            "held-out folds; ROC-AUC and PR-AUC use continuous margins (score - cut) "
+            "for threshold rules; the always-escape baseline of the pooled test set is "
             f"{max(share, 1.0 - share):.3f}")
         pooled["regressions"] = {}
         for target_name, entry in held_reg.items():
@@ -394,19 +456,25 @@ def run_split(rows, windows, scalars, current, label, targets_extra, split_name,
     return {"folds": folds, "pooled": pooled, "oof": oof, "oof_reg": oof_reg}
 
 
+def _site_depth_group(site_name: str) -> str:
+    """Group mirrored left/right abdomen pairs so mirror waveforms are held out together."""
+    return site_name.removesuffix("_left").removesuffix("_right")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", default=r"R:/Aspa/.work/corpus-v3")
     parser.add_argument("--out", default=str(OUT))
-    parser.add_argument("--epochs", type=int, default=60)
+    parser.add_argument("--epochs", type=int, default=120)
     parser.add_argument("--seeds", default="0,1,2")
+    parser.add_argument("--window-end", type=float, default=ECAP_WINDOW_MS)
     args = parser.parse_args(argv)
 
     rows, raw = load(args.corpus)
     if not rows:
         raise SystemExit(f"no closed full-sensorium episodes under {args.corpus}")
-    windows, pre_rms, length = ecap_windows(rows, raw)
-    scalars = window_scalars(windows, pre_rms)
+    windows, pre_rms, length = ecap_windows(rows, raw, window_end_ms=args.window_end)
+    scalars = window_scalars(windows, pre_rms, window_end_ms=args.window_end)
     current = np.abs([float(row["stimulus"]["applied_current_na"]) for row in rows]) / 1000.0
     label = np.asarray([1 if row["escaped"] else 0 for row in rows], dtype=np.int64)
     recruited = np.asarray([float(row["stimulus"]["recruited_afferents"]) for row in rows])
@@ -420,6 +488,7 @@ def main(argv=None):
     }
     seeds = [int(v) for v in args.seeds.split(",") if v.strip()]
     sites = np.asarray([row["site_name"] for row in rows])
+    depths = np.asarray([_site_depth_group(row["site_name"]) for row in rows])
     behaviours = np.asarray([row["behaviour"] for row in rows])
 
     # Column names: the observable scalars of the audit, no current and no spike count.
@@ -427,30 +496,60 @@ def main(argv=None):
                     "window_auc_uv_ms", "pre_stim_rms_uv"]
     site_folds = run_split(rows, windows, scalars, current, label, targets_extra,
                            "site", sites, seeds=seeds, epochs=args.epochs)
+    depth_folds = run_split(rows, windows, scalars, current, label, targets_extra,
+                            "depth", depths, seeds=seeds, epochs=args.epochs)
     pose_folds = run_split(rows, windows, scalars, current, label, targets_extra,
                            "pose", behaviours, seeds=seeds, epochs=args.epochs)
+
+    # Short-window control [0.30, 3.0) ms matching Slide 7 to exclude late tail overlap.
+    short_windows, short_pre_rms, short_length = ecap_windows(
+        rows, raw, window_end_ms=SHORT_WINDOW_MS)
+    short_scalars = window_scalars(short_windows, short_pre_rms,
+                                   window_end_ms=SHORT_WINDOW_MS)
+    short_site_folds = run_split(rows, short_windows, short_scalars, current, label,
+                                 targets_extra, "short3ms_site", sites,
+                                 seeds=seeds, epochs=args.epochs)
+    short_depth_folds = run_split(rows, short_windows, short_scalars, current, label,
+                                  targets_extra, "short3ms_depth", depths,
+                                  seeds=seeds, epochs=args.epochs)
+    short_pose_folds = run_split(rows, short_windows, short_scalars, current, label,
+                                 targets_extra, "short3ms_pose", behaviours,
+                                 seeds=seeds, epochs=args.epochs)
 
     report = {
         "format": "malecns-twin-observable-model-v3",
         "corpus": str(args.corpus),
         "episodes": len(rows),
         "sites": sorted(set(sites.tolist())),
+        "depths": sorted(set(depths.tolist())),
         "seeds": seeds,
         "epochs": args.epochs,
-        "ecap_window_ms": [BLANKING_MS, ECAP_WINDOW_MS],
+        "ecap_window_ms": [BLANKING_MS, float(args.window_end)],
         "ecap_samples": int(length),
+        "short_window_ms": [BLANKING_MS, SHORT_WINDOW_MS],
+        "short_window_samples": int(short_length),
         "pre_stim_window_ms": list(PRE_WINDOW_MS),
         "scalar_inputs": scalar_names,
-        "note": ("waveforms are the recorded channel in [onset+0.30, onset+12.0) ms; "
+        "note": ("waveforms are the recorded channel in [onset+0.30, onset+window_end) ms; "
                  "the ECAP decoders never see the current; the evoked channel and "
-                 "recruited counts are generator labels, not inputs; the "
-                 "time-shuffled control permutes samples inside the ECAP window"),
+                 "recruited counts are generator labels, not inputs; 1D-CNN uses "
+                 "train-fold z-score normalisation, BatchNorm, Dropout(0.25), AdamW, "
+                 "and stratified 15% internal validation early stopping; depth_folds "
+                 "holds out mirrored left/right pairs together; short_window_3ms "
+                 "re-evaluates all splits on [0.30, 3.0) ms matching Slide 7"),
         "site_folds": site_folds,
+        "depth_folds": depth_folds,
         "pose_folds": pose_folds,
+        "short_window_3ms": {
+            "site_folds": short_site_folds,
+            "depth_folds": short_depth_folds,
+            "pose_folds": short_pose_folds,
+        },
     }
     Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=2),
                               encoding="utf-8")
-    print(json.dumps({"out": args.out, "samples": int(length)}, ensure_ascii=False))
+    print(json.dumps({"out": args.out, "samples": int(length),
+                      "short_samples": int(short_length)}, ensure_ascii=False))
     return 0
 
 

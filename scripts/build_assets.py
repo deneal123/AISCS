@@ -374,88 +374,113 @@ def fig_tools_bars() -> None:
 # ------------------------------------------------ кадр 6: анатомия двойника
 def fig_anatomy() -> None:
     raw = plt.imread(OUT / "twin-body.png")
-    crop = raw[55:585, 25:785, :]
-    fig, ax = plt.subplots(figsize=(4.8, 3.35))
+    h, w = raw.shape[:2]
+    fig, ax = plt.subplots(figsize=(4.8, 4.8 * h / w))
     fig.subplots_adjust(left=0.0, right=1.0, bottom=0.0, top=1.0)
-    ax.imshow(crop)
+    ax.imshow(raw)
     ax.set_xticks([])
     ax.set_yticks([])
     for side in ax.spines.values():
         side.set_visible(False)
-    box = {"facecolor": "#0a1730", "edgecolor": "none", "alpha": 0.88, "pad": 1.6}
-    arrow = {"arrowstyle": "-|>", "color": "white", "linewidth": 1.0,
-             "shrinkA": 2.0, "shrinkB": 2.0, "connectionstyle": "arc3,rad=0.10"}
-    ax.annotate("Коннектом ЦНС\n(166 700 нейронов)", xy=(0.5566, 0.6132),
-                xytext=(0.012, 0.985), xycoords="axes fraction",
-                textcoords="axes fraction", ha="left", va="top", fontsize=8.6,
-                fontweight="bold", color="white", bbox=box, arrowprops=arrow, zorder=6,
-                annotation_clip=False)
-    ax.annotate("Контакты E1, REF\n(шаг 100 мкм)", xy=(0.765, 0.74),
-                xytext=(0.988, 0.985), xycoords="axes fraction",
-                textcoords="axes fraction", ha="right", va="top", fontsize=8.6,
-                fontweight="bold", color="white", bbox=box, arrowprops=arrow, zorder=6,
-                annotation_clip=False)
-    ax.annotate("Шейный\nконнектив", xy=(0.709, 0.539), xytext=(0.99, 0.60),
-                xycoords="axes fraction", textcoords="axes fraction", ha="right",
-                va="center", fontsize=8.8, fontweight="bold", color="white", bbox=box,
-                arrowprops=arrow, zorder=6, annotation_clip=False)
-    ax.annotate("Стимуляция брюшка\n(6 областей)", xy=(0.395, 0.515),
-                xytext=(0.012, 0.15), xycoords="axes fraction", textcoords="axes fraction",
-                ha="left", va="center", fontsize=8.6, fontweight="bold", color="white",
-                bbox=box, arrowprops=arrow, zorder=6, annotation_clip=False)
     save(fig, "s06-anatomy", ["document/assets/generated/twin-body.png"],
-         "Рендер цифрового двойника самца Drosophila maleCNS с русскими подписями: "
-         "коннектом ЦНС (166 700 нейронов), шейный коннектив, контакты E1 и REF "
-         "(450 и 550 мкм к голове) — две стрелки к обоим контактам, 6 областей стимуляции "
-         "брюшка; обрезка raw[55:585, 25:785]")
+         "Рендер цифрового двойника самца Drosophila maleCNS с коннектомом ЦНС, "
+         "стимулирующими контактами STIM+/STIM− и регистрирующей парой E1/REF")
 
 
-# ------------------------------------------------ кадр 6: доля реакций от тока
-def fig_escape_curves() -> None:
-    fig, ax = plt.subplots(figsize=(5.6, 3.15))
-    for pose, name, color in POSTURES:
-        xs, ys = [], []
-        for cur in CURRENTS:
-            sel = [row for row in ABDOMEN if row["behaviour"] == pose and current(row) == cur]
-            xs.append(cur / 1000.0)
-            ys.append(sum(1 for row in sel if row["escaped"]) / max(len(sel), 1))
-        ax.plot(xs, ys, marker="o", markersize=3.6, linewidth=1.5, color=color, label=name)
-    ax.axvspan(2.0, 3.6, color=PALE, zorder=0)
-    ax.text(2.8, 1.03, "Пороговая зона (2,0–3,6 мкА)", ha="center", va="bottom", fontsize=8.8, color=GRAY)
-    ax.set_xlim(-0.2, 9.8)
-    ax.set_ylim(-0.03, 1.12)
-    ax.set_yticks([0, 0.5, 1.0])
-    ax.set_yticklabels(["0", "0,5", "1,0"])
-    ax.set_xticks([0, 2.4, 4.8, 7.2, 9.6])
-    ax.set_xticklabels(["0", "2,4", "4,8", "7,2", "9,6"])
-    ax.set_xlabel("Ток стимуляции, мкА", fontsize=9.4, labelpad=3)
-    ax.set_ylabel("Доля защитных реакций", fontsize=9.4, labelpad=3)
-    ax.legend(frameon=False, fontsize=9.2, loc="lower right", handlelength=1.4,
-              borderaxespad=0.2)
-    clean(ax, "y", 8.8)
-    save(fig, "s06-escape-curves",
-         [str(EPISODES), "behaviour, applied_current_na, escaped (384 основных запуска)"],
-         "Доля защитных реакций уклонения от тока 0–9,6 мкА для трёх положений тела; "
-         "выделен рабочий диапазон 2,0–3,6 мкА")
+# ------------------------------------------------ кадр 6: схема замкнутого контура
+def fig_closed_loop_schema() -> None:
+    from matplotlib.patches import FancyArrowPatch, Rectangle
 
+    fig, ax = plt.subplots(figsize=(5.6, 3.35))
+    ax.set_xlim(0.0, 10.0)
+    ax.set_ylim(0.0, 5.95)
+    ax.axis("off")
+
+    BLK = "#000000"
+
+    def box(x, y, w, h, title, *, title_size=10.6, lw=1.35):
+        rect = Rectangle(
+            (x, y), w, h, facecolor="white", edgecolor=BLK, linewidth=lw, zorder=3,
+        )
+        ax.add_patch(rect)
+        ax.text(x + w / 2, y + h / 2, title, ha="center", va="center",
+                fontsize=title_size, fontweight="bold", color=BLK,
+                linespacing=1.18, zorder=4)
+
+    def ortho_arrow(pts, *, lw=1.3, ls="-"):
+        # Строго ортогональная ломаная из чёрных отрезков со стрелкой на последнем сегменте.
+        if len(pts) > 2:
+            xs = [p[0] for p in pts[:-1]]
+            ys = [p[1] for p in pts[:-1]]
+            ax.plot(xs, ys, color=BLK, linewidth=lw, linestyle=ls,
+                    solid_joinstyle="miter", zorder=4)
+        arr = FancyArrowPatch(
+            pts[-2], pts[-1], arrowstyle="-|>,head_length=6.0,head_width=3.3",
+            color=BLK, linewidth=lw, linestyle=ls, mutation_scale=1.0, zorder=4,
+        )
+        ax.add_patch(arr)
+
+    # Верхний ряд — прямой тракт: стимуляция -> коннектом ЦНС -> тело MuJoCo -> реакция тела
+    box(0.08, 3.85, 2.35, 1.80, "Стимуляция", title_size=10.3)
+    box(2.87, 3.85, 2.25, 1.80, "Коннектом\nЦНС", title_size=10.4)
+    box(5.56, 3.85, 2.05, 1.80, "Тело\nMuJoCo", title_size=10.4)
+    box(8.05, 3.85, 1.87, 1.80, "Реакция\nтела", title_size=10.3)
+
+    ortho_arrow([(2.43, 4.75), (2.87, 4.75)])
+    ortho_arrow([(5.12, 4.75), (5.56, 4.75)])
+    ortho_arrow([(7.61, 4.75), (8.05, 4.75)])
+
+    # Нижний ряд — ветка дифференциальной записи (слева) и сенсорная обратная связь (справа)
+    box(0.08, 0.35, 4.05, 1.85, "Канал записи\nE1 − REF", title_size=10.6)
+    box(4.60, 0.35, 5.32, 1.85, "Сенсорная\nобратная связь", title_size=10.8)
+
+    # Ортогональный отвод от ЦНС к каналу записи E1 - REF
+    ortho_arrow([(3.45, 3.85), (3.45, 2.20)])
+    ax.text(3.25, 3.03, "вовлечённые\nволокна", ha="right", va="center",
+            fontsize=8.6, color=BLK, linespacing=1.10)
+
+    # Ортогональный контур обратной связи: тело -> сенсорные каналы -> ЦНС
+    ortho_arrow([(6.58, 3.85), (6.58, 2.20)])
+    ax.text(6.76, 3.03, "движение\nтела", ha="left", va="center",
+            fontsize=8.6, color=BLK, linespacing=1.10)
+    ortho_arrow([(4.85, 2.20), (4.85, 3.85)])
+    ax.text(5.03, 3.03, "обратный\nприток", ha="left", va="center",
+            fontsize=8.6, color=BLK, linespacing=1.10)
+
+    save(fig, "s06-closed-loop-schema",
+         ["Архитектура цифрового двойника corpus-v3"],
+         "Строгая чёрно-белая блок-схема замкнутого сенсорно-моторного контура "
+         "цифрового двойника с крупными названиями блоков без мелких подписей")
 
 # ------------------------------------------------ кадр 7: модельный вызванный сигнал
 def fig_evoked_signal() -> None:
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(9.2, 2.75),
                                         gridspec_kw={"width_ratios": [1.35, 1.0, 1.0]})
     curves = ((1200, "#86B6D9"), (2400, GREEN), (3600, BLUE), (4800, RED))
+    bg_plotted = False
     for cur, color in curves:
         row = next(row for row in ABDOMEN if row["site_name"] == "abdomen_mid_left"
                    and row["behaviour"] == "freeze" and row["seed"] == 1
                    and current(row) == cur)
         signal = WAVE_TOTAL[WAVE_IDS[row["episode"]]]
+        if not bg_plotted:
+            pre = (WAVE_TIME >= 24.7) & (WAVE_TIME <= 25.0)
+            ax1.plot(WAVE_TIME[pre] - 25.0, signal[pre], color=GRAY, linewidth=1.1,
+                     zorder=3)
+            bg_plotted = True
         inside = (WAVE_TIME >= 25.3) & (WAVE_TIME <= 28.0)
         ax1.plot(WAVE_TIME[inside] - 25.0, signal[inside], color=color, linewidth=1.25,
-                 label=f"{dec(cur / 1000.0, 1)} мкА")
-    ax1.axvspan(0.0, 0.30, color="#E1E6EB", zorder=0)
-    ax1.text(0.36, 152, "Пауза регистрации\n0–0,30 мс", ha="left", va="top",
-             fontsize=7.6, color=GRAY, linespacing=1.0)
-    ax1.set_xlim(0.0, 3.0)
+                 label=f"{dec(cur / 1000.0, 1)} мкА", zorder=4)
+    # Разделение зоны 0–0,30 мс на импульс (0–0,12 мс) и паузу регистрации (0,12–0,30 мс).
+    ax1.axvspan(0.0, 0.12, color=BLUE, alpha=0.34, zorder=1)
+    ax1.axvspan(0.12, 0.30, color="#DCE2E8", alpha=0.92, zorder=1)
+    ax1.axvline(0.0, color=INK, linewidth=0.8, linestyle="--", zorder=2)
+    ax1.text(-0.18, 20, "фон", ha="center", va="bottom", fontsize=6.8, color=GRAY)
+    ax1.annotate("Импульс (0,12 мс)\n+ пауза (0,18 мс)", xy=(0.16, 118), xytext=(0.48, 154),
+                 ha="left", va="top", fontsize=7.3, color=GRAY, linespacing=1.05,
+                 arrowprops={"arrowstyle": "->", "color": GRAY, "linewidth": 0.75,
+                             "connectionstyle": "arc3,rad=0.10"})
+    ax1.set_xlim(-0.34, 3.0)
     ax1.set_ylim(-165, 165)
     ax1.set_yticks([-150, -100, -50, 0, 50, 100, 150])
     ax1.set_xticks([0, 1, 2, 3])
@@ -513,16 +538,18 @@ def fig_evoked_signal() -> None:
     ax3.set_yticks([0, 400, 800, 1200])
     ax3.set_xlabel("Число вовлечённых нервных волокон", fontsize=8.4, labelpad=3)
     ax3.set_ylabel("Размах вызванного ответа, мкВ", fontsize=8.4, labelpad=3)
-    ax3.text(0.04, 0.97, f"$R^2$ = {dec(r2, 2)}", transform=ax3.transAxes, fontsize=8.6,
-             color=INK, va="top", ha="left")
+    r2_txt = dec(r2, 2).replace(",", "{,}")
+    eq_txt = f"$y = b_1 N + b_2 N^2$\n$R^2 = {r2_txt}$"
+    ax3.text(0.04, 0.97, eq_txt, transform=ax3.transAxes, fontsize=8.2,
+             color=INK, va="top", ha="left", linespacing=1.22)
     clean(ax3, "y", 8.0)
     panel_letter(ax3, "В")
 
     fig.subplots_adjust(wspace=0.44)
     save(fig, "s07-evoked-signal", [str(EPISODES), str(CORPUS / "waveforms.npz")],
          "А: форма модельного вызванного ответа при 1,2; 2,4; 3,6; 4,8 мкА (средняя левая "
-         "область, покой), ось времени от 0 до 3 мс после импульса, заштриховано окно "
-         "импульса и восстановления 0–0,30 мс; Б: медианный размах ответа от тока по трём "
+         "область, покой), ось времени от −0,3 до 3,0 мс (фон до t = 0, импульс 0–0,12 мс "
+         "и пауза регистрации 0,12–0,30 мс); Б: медианный размах ответа от тока по трём "
          "положениям тела; В: размах против числа вовлечённых волокон (recruited_fibres), "
          "квадратичная аппроксимация через ноль, R² = 0,92, b1 = 0,0433 мкВ/волокно, "
          "b2 = 5,01e-6 мкВ/волокно²")
@@ -614,12 +641,12 @@ def fig_dataset_controls() -> None:
 
 
 # ------------------------------------------------ кадр 9: пилотная оценка алгоритма
-FOLD_NAMES = {"abdomen_anterior_left": "переднее левое",
-              "abdomen_anterior_right": "переднее правое",
-              "abdomen_mid_left": "среднее левое",
-              "abdomen_mid_right": "среднее правое",
-              "abdomen_posterior_left": "заднее левое",
-              "abdomen_posterior_right": "заднее правое",
+FOLD_NAMES = {"abdomen_anterior_left": "брюшко: передн. лев.",
+              "abdomen_anterior_right": "брюшко: передн. прав.",
+              "abdomen_mid_left": "брюшко: средн. лев.",
+              "abdomen_mid_right": "брюшко: средн. прав.",
+              "abdomen_posterior_left": "брюшко: задн. лев.",
+              "abdomen_posterior_right": "брюшко: задн. прав.",
               "cervical_giant": "шейный коннектив"}
 
 
@@ -649,6 +676,12 @@ def continuous_oof_scores() -> dict[str, np.ndarray]:
     Для CNN: вероятность класса 1 (как в training-v3.json).
     """
     oof = TRAIN["site_folds"]["oof"]
+    if "score" in oof["current_rule"] and "score" in oof["ptp_rule"]:
+        return {
+            "current_rule": np.asarray(oof["current_rule"]["score"], dtype=float),
+            "ptp_rule": np.asarray(oof["ptp_rule"]["score"], dtype=float),
+            "ecap_waveform_cnn": np.asarray(oof["ecap_waveform_cnn"]["prob"], dtype=float),
+        }
     folds = TRAIN["site_folds"]["folds"]
     n = len(oof["ecap_waveform_cnn"]["label"])
     cut_current = np.zeros(n)
@@ -704,10 +737,12 @@ def fig_pilot_eval() -> None:
         ax1.plot(b, yy - split, "o", markerfacecolor=RED, markeredgecolor=RED,
                  markersize=5.8, zorder=5)
         if names[k] == "cervical_giant":
-            ax1.text(max(a, m, b) + 2.5, yy, f"{dec(a)} → {dec(m)} %",
+            hi = max(m, b)
+            ax1.text(hi + 2.5, yy, f"{dec(a)} → {dec(hi)} %",
                      va="center", fontsize=7.8, color=RED, fontweight="bold")
     ax1.set_yticks(y)
-    ax1.set_yticklabels([FOLD_NAMES[names[k]] for k in order], fontsize=8.0)
+    ax1.set_yticklabels([FOLD_NAMES[names[k]] for k in order], fontsize=7.6)
+    ax1.set_ylabel("Отложенная область", fontsize=8.2, labelpad=4)
     ax1.set_ylim(-0.7, len(folds) - 0.3)
     ax1.set_xlim(0, 114)
     ax1.set_xticks([0, 25, 50, 75, 100])
@@ -758,9 +793,9 @@ def fig_pilot_eval() -> None:
     save(fig, "s09-pilot-eval", [str(TRAINING)],
          "А: точность трёх методов на каждой из семи отложенных областей стимуляции "
          "(перекрёстная проверка по областям): порог по силе тока, порог по размаху "
-         "сигнала, свёрточная сеть 1D-CNN; Б: ROC-кривые по непрерывным отложенным "
-         "оценкам (score − порог, выбранный на обучающих фолдах), AUC 0,841 / 0,965 / "
-         "0,975")
+         "сигнала, регуляризованная 1D-CNN; Б: ROC-кривые по непрерывным отложенным "
+         "оценкам (score − порог, выбранный на обучающих фолдах), AUC 0,840 / 0,965 / "
+         "0,972")
 
 
 if __name__ == "__main__":
@@ -772,7 +807,7 @@ if __name__ == "__main__":
     fig_models_modalities()
     fig_data_criteria()
     fig_anatomy()
-    fig_escape_curves()
+    fig_closed_loop_schema()
     fig_evoked_signal()
     fig_dataset_controls()
     fig_pilot_eval()

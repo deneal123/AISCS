@@ -1,21 +1,22 @@
 \begin{frame}[t]
 \frametitle{Формирование синтетического набора данных}
+\SlideFootNote{Восходящий тракт — группа нейронов, передающих импульсы из брюшной нервной цепочки в головной мозг.}
 
 \SlideTableTitle{Состав синтетического набора данных (522 запуска по 140 мс)}
 \vspace{0.8mm}
 {\fontsize{10.0}{11.8}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000
-\renewcommand{\arraystretch}{1.10}
-\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}m{33mm}|>{\centering\arraybackslash}m{18mm}|>{\centering\arraybackslash}m{16mm}|>{\centering\arraybackslash}m{17mm}|>{\centering\arraybackslash}m{26mm}|>{\raggedright\arraybackslash}X|}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}m{32mm}|>{\centering\arraybackslash}m{15mm}|>{\centering\arraybackslash}m{16mm}|>{\centering\arraybackslash}m{17mm}|>{\centering\arraybackslash}m{25mm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{\rule{0pt}{3.8mm}Режим моделирования\rule[-1.8mm]{0pt}{0pt}} & \textbf{Запуски} & \textbf{Фон,\newline 0 мкА,\newline спайков} & \textbf{Ответ,\newline 3,6 мкА,\newline спайков} & \textbf{Восходящий\newline тракт, 3,6 мкА,\newline спайков} & \textbf{Назначение режима} \tabularnewline
 \hline
-Основной контур с обратной связью & \shortstack{384\\(360 + 24)} & 3\,862 & 6\,648 & 562 & Обучение и проверка алгоритма (7 областей, 3 позы) \tabularnewline
+Основной контур с обратной связью & 384 & 3\,862 & 6\,648 & 562 & Полная модель для обучения и проверки алгоритмов (7 областей, 3 позы) \tabularnewline
 \hline
-Только суставная проприоцепция & 60 & 249 & 4\,012 & 70 & Вклад проприоцепции ног и брюшка \tabularnewline
+Только суставная проприоцепция & 60 & 249 & 4\,012 & 70 & Контроль: отключены зрение, осязание и обоняние (оценка вклада проприоцепции) \tabularnewline
 \hline
-Без сенсорной обратной связи & 60 & 0 & 3\,718 & 27 & Отключение возврата от тела \tabularnewline
+Без сенсорной обратной связи & 60 & 0 & 3\,718 & 27 & Контроль: отключены все сигналы от тела к сети (проверка фоновой активности) \tabularnewline
 \hline
-Перестроенный граф связей & 18 & --- & 1\,986 & 0 & Проверка роли топологии коннектома \tabularnewline
+Перестроенный граф связей & 18 & --- & 1\,986 & 0 & Контроль: синапсы перемешаны случайно (проверка роли реального коннектома) \tabularnewline
 \hline
 \end{tabularx}\par}
 
@@ -27,6 +28,5 @@
 \vfill
 \raggedright
 \MetricBox{\fontsize{10.5}{12.5}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright
-\textbf{Вывод.} Перестройка графа коннектома обнуляет восходящий тракт (0 против 562 спайков), сохраняя лишь прямой отклик (1\,986 спайков); разметка защитной реакции (прогиб свыше 2,9$^\circ$ или взлёт) выявила 258 из 384 запусков.\par}
-\SlideFootNote{Медианы в сопоставимом режиме: ходьба, 6 областей брюшка, 1-й запуск ($n = 6$ на режим). 384 запуска = 360 (брюшко) + 24 (шея).}
+\textbf{}Разрушение связей коннектома прекращает передачу по восходящему тракту, а отключение обратной связи устраняет фоновую активность тела. Это подтверждает физиологическую согласованность набора данных.\par}
 \end{frame}
