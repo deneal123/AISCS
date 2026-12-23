@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
+from service.domain.event_limits import EVENT_LIMIT
+
 MAX_BYTES = 256 * 1024 * 1024
 
 
@@ -100,7 +102,7 @@ def validate_checkpoint(state, *, config, diagnostics, parameters, allow_partial
                 or not isinstance(applied.get('unresolved'), list)
                 or (applied['unresolved'] and not allow_partial_geometry)
                 or type(applied.get('event_count')) is not int
-                or not 0 <= applied['event_count'] <= 1_000_000
+                or not 0 <= applied['event_count'] <= EVENT_LIMIT
                 or applied['event_count'] != sum(map(len, applied['events_by_target'].values()))
                 or type(history[-1].get('input_events')) is not int
                 or applied['event_count'] != history[-1].get('input_events')

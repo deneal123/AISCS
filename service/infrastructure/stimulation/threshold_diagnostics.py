@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from service.domain.event_limits import EVENT_LIMIT
+
 
 def compartment_crossing_summary(time_ms, voltage_mv, *, selected_index, threshold_mv):
     """Report sampled upward crossings, including compartments not sent to the graph.
@@ -52,7 +54,7 @@ def compartment_crossing_summary(time_ms, voltage_mv, *, selected_index, thresho
 
 
 def compartment_crossing_events(time_ms, voltage_mv, midpoints_um, *, threshold_mv,
-                                max_events=1_000_000):
+                                max_events=EVENT_LIMIT):
     """Return bounded sampled threshold transitions with their actual model locations.
 
     This is not a reconstructed axonal wave or a detected physiological spike.

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from service.domain.event_limits import EVENT_LIMIT
 from service.infrastructure.connectome.forced_export import encode_forced_spikes
 from service.infrastructure.connectome.forced_network import threshold_crossing_ticks
 from service.infrastructure.stimulation.acquisition import acquire_channel
@@ -249,7 +250,7 @@ def export_field_graph_replay(result, graph, directory: Path, *, evidence, prove
                                                     cell_time, voltage,
                                                     cell["selection"]["threshold_mv"])
             retained_events += count
-            if retained_events > 1_000_000:
+            if retained_events > EVENT_LIMIT:
                 raise ValueError("Compartment crossing event limit exceeded")
             for field, value in crossing_data.items():
                 arrays[f"source_{index}_crossing_{field}"] = np.asarray(value)
@@ -532,7 +533,7 @@ def load_verified_field_graph_replay(directory: Path, graph):
             if crossing_meta != {"format": "compartment-crossings-v1", "events": count}:
                 raise ValueError("Invalid compartment crossing archive metadata")
             retained_events += count
-            if retained_events > 1_000_000:
+            if retained_events > EVENT_LIMIT:
                 raise ValueError("Compartment crossing event limit exceeded")
         ticks = threshold_crossing_ticks(
             time,

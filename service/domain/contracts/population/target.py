@@ -11,6 +11,7 @@ from pydantic import Field, model_validator
 
 from service.contracts import Contract, Finite
 from service.domain.contracts.replay import ReplaySynapse
+from service.domain.event_limits import EVENT_LIMIT
 
 
 class PopulationTargetConfig(Contract):
@@ -22,7 +23,7 @@ class PopulationTargetConfig(Contract):
     synapses: list[ReplaySynapse] = Field(min_length=1, max_length=256)
     duration_ms: int = Field(strict=True, ge=1, le=1000)
     max_target_distance_um: Finite = Field(ge=0)
-    max_events: int = Field(strict=True, ge=1, le=1_000_000)
+    max_events: int = Field(strict=True, ge=1, le=EVENT_LIMIT)
     timing_mode: Literal['upper_bound', 'lower_bound'] | None = None
 
     @model_validator(mode='before')

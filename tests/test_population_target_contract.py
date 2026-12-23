@@ -2,6 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from service.domain.contracts.population.target import PopulationTargetConfig
+from service.domain.event_limits import EVENT_LIMIT
 
 
 def valid():
@@ -14,6 +15,7 @@ def valid():
 
 def test_target_contract_requires_explicit_bounded_parameters():
     config = PopulationTargetConfig.model_validate(valid())
+    assert PopulationTargetConfig.model_validate({**valid(), 'max_events': EVENT_LIMIT}).max_events == EVENT_LIMIT
     assert len(config.digest()) == 64
     assert config.schedules()[0]['duration_ms'] == 10
     assert 'timing_mode' not in config.model_dump(mode='json')
@@ -23,7 +25,7 @@ def test_target_contract_requires_explicit_bounded_parameters():
     lower = PopulationTargetConfig.model_validate({**valid(), 'timing_mode': 'lower_bound'})
     assert lower.digest() not in (config.digest(), upper.digest())
     for changed in ({'source_ids': [10, 10]}, {'target_id': 10}, {'source_ids': [True, 11]},
-                    {'synapses': [valid()['synapses'][0]]}, {'max_events': 1_000_001},
+                    {'synapses': [valid()['synapses'][0]]}, {'max_events': EVENT_LIMIT + 1},
                     {'source_package_sha256': 'wrong'}, {'duration_ms': 10.5},
                     {'timing_mode': 'exact'}):
         with pytest.raises(ValidationError):

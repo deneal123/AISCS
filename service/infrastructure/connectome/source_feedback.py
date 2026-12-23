@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from service.domain.event_limits import EVENT_LIMIT
+
 
 def suppressed_source_inputs(graph, source_ids, edge_events, network, *, duration_ms):
     if (not isinstance(source_ids, list) or not source_ids
@@ -39,7 +41,7 @@ def suppressed_source_inputs(graph, source_ids, edge_events, network, *, duratio
                          'synapse_count': count, 'predicted_sign': int(graph.signs[pre]),
                          'kind': kind, 'within_window': arrival <= duration_ms,
                          'affects_replay': arrival < duration_ms})
-        if len(incoming) > 1_000_000:
+        if len(incoming) > EVENT_LIMIT:
             raise ValueError('Source feedback exceeds event limit')
 
     verified_edges = {}

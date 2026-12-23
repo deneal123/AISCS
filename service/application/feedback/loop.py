@@ -15,10 +15,14 @@ import numpy as np
 
 from service.application.feedback.cell_cache import CellSolutionCache
 from service.application.feedback.lif_mapping import map_lif_feedback
-from service.application.feedback.outputs import feedback_output_events
+from service.application.feedback.outputs import (
+    feedback_output_events,
+    merge_archived_source_events,
+)
 from service.application.feedback.replay import replay_population_feedback
 from service.application.feedback.schedule import population_feedback_schedule
 from service.domain.contracts.population.fragment import FragmentPopulationConfig
+from service.domain.event_limits import EVENT_LIMIT
 from service.infrastructure.connectome.edge_forced_network import run_edge_forced_network
 from service.infrastructure.connectome.pair_cache import VerifiedSynapsePairs
 from service.infrastructure.connectome.source_feedback import suppressed_source_inputs
@@ -171,6 +175,31 @@ def iterate_population_feedback(path, graph, index, directories, *, parameters,
     previous, replay = None, None
     discretizations = []
 
+    def checkpoint_candidates(body, result):
+        # A compact replay output omits candidates with an empty tick list and
+        # marks that fact. The checkpoint validator still expects every verified
+        # candidate, so rebuild the quiet rows from the durable diagnostics.
+        if result.get('omitted_empty_candidates') is not True:
+            return result['candidates']
+        # The compact archive only carries candidates inside the configured
+        # source-distance cut (and the same filter the caller applies to local).
+        # Merge against exactly those candidates; otherwise rows beyond the cut
+        # look like missing archived rows once an omission flag is present.
+        archived_diagnostics = {
+            **diagnostics[body],
+            'candidates': [row for row in diagnostics[body]['candidates']
+                           if row.get('included_in_graph') is True
+                           and (config.allow_partial_geometry is not True
+                                or row['centerline_distance_um'] <= config.max_distance_um)],
+        }
+        merged = merge_archived_source_events(archived_diagnostics, result)['candidates']
+        return [{'source_position_8nm': list(row['source_position_8nm']),
+                 'partner_id': row['partner_id'],
+                 'stimulated_ticks_ms': list(row['stimulated_ticks_ms'])}
+                for row in merged if row.get('included_in_graph') is True
+                and (config.allow_partial_geometry is not True
+                     or row['centerline_distance_um'] <= config.max_distance_um)]
+
     def discretization_provenance():
         result = ({'discretization_receipts': copy.deepcopy(discretizations)}
                   if discretization_policy is not None else {})
@@ -271,7 +300,7 @@ def iterate_population_feedback(path, graph, index, directories, *, parameters,
                 candidate.pop('stimulated_crossing_intervals', None)
             mappings.append(mapping)
         schedule = population_feedback_schedule(ids, feedback, mappings, parameters,
-            duration_ms=duration, max_events=1_000_000,
+            duration_ms=duration, max_events=EVENT_LIMIT,
             allow_partial_geometry=allow_partial_geometry)
         signature = hashlib.sha256(json.dumps(
             {'events': schedule['events_by_target'], 'unresolved': schedule['unresolved']},
@@ -304,7 +333,7 @@ def iterate_population_feedback(path, graph, index, directories, *, parameters,
                 **({'max_source_distance_um': config.max_distance_um}
                    if config.allow_partial_geometry is True else {}))
             edge_sink.extend(result['edge_events'])
-            local_sink[body] = result['candidates']
+            local_sink[body] = checkpoint_candidates(body, result)
 
         omitted = sorted({(row['source_id'], row['target_id']) for row in schedule['unresolved']})
         replay_options = ({'discretization_policy': discretization_policy, 'synapse_index': index}
@@ -339,7 +368,7 @@ def iterate_population_feedback(path, graph, index, directories, *, parameters,
 
             def capture_windowed(body, result, edge_sink=next_edges, local_sink=next_local):
                 edge_sink.extend(result['edge_events'])
-                local_sink[body] = result['candidates']
+                local_sink[body] = checkpoint_candidates(body, result)
 
             replay_options['windowed_output_sink'] = capture_windowed
         if experimental_cell_workers != 1:

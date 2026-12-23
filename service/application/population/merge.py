@@ -9,6 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from service.domain.contracts.population.fragment import FragmentPopulationConfig
+from service.domain.event_limits import EVENT_LIMIT
 from service.infrastructure.connectome.edge_forced_network import run_edge_forced_network
 from service.infrastructure.connectome.source_feedback import suppressed_source_inputs
 from service.infrastructure.stimulation.population.archive import (
@@ -53,7 +54,7 @@ def merge_fragment_batches(graph, directories):
             raise ValueError('Non-finite combined signal')
         for schedule in metadata['schedules']:
             events.extend(schedule['edge_events'])
-            if len(events) > 1_000_000:
+            if len(events) > EVENT_LIMIT:
                 raise ValueError('Combined network schedule exceeds event limit')
         fingerprints.append(batch['manifest']['configuration_sha256'])
     if len(sources) >= graph.size:

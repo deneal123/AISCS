@@ -11,6 +11,7 @@ import re
 
 import numpy as np
 
+from service.domain.event_limits import EVENT_LIMIT
 from service.infrastructure.connectome.forced_network import (
     run_forced_network,
     threshold_crossing_ticks,
@@ -149,7 +150,7 @@ def run_field_driven_network(graph, directories, *, cells, simulation_parameters
                     time, voltage, result["midpoints_um"], threshold_mv=cell["threshold_mv"]
                 )
                 retained_events += len(events_for_display["sample_indices"])
-                if retained_events > 1_000_000:
+                if retained_events > EVENT_LIMIT:
                     raise ValueError("Compartment crossing event limit exceeded")
                 sources[-1]["compartment_crossings"] = events_for_display
             if solution_sink is not None:

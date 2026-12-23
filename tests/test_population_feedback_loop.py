@@ -471,3 +471,88 @@ def test_iteration_persists_a_verified_snapshot(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match='identity'):
         iterate_population_feedback('archive', fake_graph, SimpleNamespace(manifest={}), [],
             parameters={}, max_iterations=2, resume_from=tmp_path / 'iteration-0001.json')
+
+
+def test_compact_replay_output_restores_quiet_checkpoint_candidates(monkeypatch, tmp_path):
+    config = {**example(), 'allow_partial_geometry': True}
+    fake_graph = graph()
+    fake_graph.provenance = {'manifest_sha256': 'a' * 64}
+    candidate = {'included_in_graph': True, 'partner_id': '30',
+                 'source_position_8nm': [1, 2, 3], 'stimulated_ticks_ms': [],
+                 'status': 'no_crossing', 'centerline_distance_um': 1.0}
+    diagnostics = [{'body_id': str(body), 'morphology_sha256': 'b' * 64,
+                    'duration_ms': 10, 'candidates': [dict(candidate)]}
+                   for body in config['source_ids']]
+    metadata = {'configuration': config, 'diagnostics': diagnostics,
+                'schedules': [{'edge_events': [], 'unresolved_geometry': []},
+                              {'edge_events': [], 'unresolved_geometry': []}]}
+    module = 'service.application.feedback.loop.'
+    monkeypatch.setattr(module + 'load_verified_fragment_population',
+                        lambda *_: {'metadata': metadata, 'manifest': {'fake': 'source'}})
+    monkeypatch.setattr(module + 'run_edge_forced_network', lambda *_a, **_k: {
+        'spike_neurons': np.array([], dtype=int), 'spike_times_ms': np.array([])})
+    # The compact output omits candidates without ticks and says so. A coupled
+    # checkpoint still has to record those verified candidates as quiet rows.
+    monkeypatch.setattr(module + 'feedback_output_events', lambda *_a, **_k: {
+        'edge_events': [], 'candidates': [], 'omitted_empty_candidates': True})
+    def replay(config, _directories, _schedule, _hashes, *, omitted_pairs, solution_sink):
+        for body in config.source_ids:
+            solution_sink(body, {}, {})
+        count = round(config.simulation.duration_ms / config.simulation.dt_ms) + 1
+        time = np.arange(count) * config.simulation.dt_ms
+        neural, artifact = 1 + time / 10, 3 + time / 10
+        return {'recording': {'cells': 2, 'time_ms': time, 'neural_uv': neural,
+            'stimulus_artifact_uv': artifact, 'stimulus_fraction': np.zeros_like(time),
+            'total_uv': neural + artifact}}
+    monkeypatch.setattr(module + 'replay_population_feedback', replay)
+    result = iterate_population_feedback('archive', fake_graph, SimpleNamespace(manifest={}), [],
+        parameters={}, max_iterations=1, checkpoint_dir=tmp_path, allow_partial_geometry=True)
+    assert result['status'] == 'iteration_limit'
+    for body in config['source_ids']:
+        assert result['physical_source_output']['candidate_events_by_source'][body] == [
+            {'partner_id': '30', 'source_position_8nm': [1, 2, 3], 'stimulated_ticks_ms': []}]
+    snapshot = json.loads((tmp_path / 'iteration-0001.json').read_text(encoding='utf8'))['payload']
+    assert snapshot['local']['10'] == snapshot['local']['20'] == [
+        {'partner_id': '30', 'source_position_8nm': [1, 2, 3], 'stimulated_ticks_ms': []}]
+
+
+def test_compact_output_merge_ignores_candidates_outside_the_source_distance_cut(
+        monkeypatch, tmp_path):
+    config = {**example(), 'allow_partial_geometry': True, 'max_distance_um': 2.0}
+    fake_graph = graph()
+    fake_graph.provenance = {'manifest_sha256': 'a' * 64}
+    quiet = {'included_in_graph': True, 'partner_id': '30',
+             'source_position_8nm': [1, 2, 3], 'stimulated_ticks_ms': [],
+             'status': 'no_crossing', 'centerline_distance_um': 1.0}
+    beyond = {'included_in_graph': True, 'partner_id': '31',
+              'source_position_8nm': [4, 5, 6], 'stimulated_ticks_ms': None,
+              'status': 'geometry_unresolved', 'centerline_distance_um': 2.1}
+    diagnostics = [{'body_id': str(body), 'morphology_sha256': 'b' * 64,
+                    'duration_ms': 10, 'candidates': [dict(quiet), dict(beyond)]}
+                   for body in config['source_ids']]
+    metadata = {'configuration': config, 'diagnostics': diagnostics,
+                'schedules': [{'edge_events': [], 'unresolved_geometry': [{'candidate_index': 1}]},
+                              {'edge_events': [], 'unresolved_geometry': [{'candidate_index': 1}]}]}
+    module = 'service.application.feedback.loop.'
+    monkeypatch.setattr(module + 'load_verified_fragment_population',
+                        lambda *_: {'metadata': metadata, 'manifest': {'fake': 'source'}})
+    monkeypatch.setattr(module + 'run_edge_forced_network', lambda *_a, **_k: {
+        'spike_neurons': np.array([], dtype=int), 'spike_times_ms': np.array([])})
+    monkeypatch.setattr(module + 'feedback_output_events', lambda *_a, **_k: {
+        'edge_events': [], 'candidates': [], 'omitted_empty_candidates': True})
+    def replay(config, _directories, _schedule, _hashes, *, omitted_pairs, solution_sink):
+        for body in config.source_ids:
+            solution_sink(body, {}, {})
+        count = round(config.simulation.duration_ms / config.simulation.dt_ms) + 1
+        time = np.arange(count) * config.simulation.dt_ms
+        neural, artifact = 1 + time / 10, 3 + time / 10
+        return {'recording': {'cells': 2, 'time_ms': time, 'neural_uv': neural,
+            'stimulus_artifact_uv': artifact, 'stimulus_fraction': np.zeros_like(time),
+            'total_uv': neural + artifact}}
+    monkeypatch.setattr(module + 'replay_population_feedback', replay)
+    result = iterate_population_feedback('archive', fake_graph, SimpleNamespace(manifest={}), [],
+        parameters={}, max_iterations=1, checkpoint_dir=tmp_path, allow_partial_geometry=True)
+    assert result['status'] == 'iteration_limit'
+    for body in config['source_ids']:
+        assert result['physical_source_output']['candidate_events_by_source'][body] == [
+            {'partner_id': '30', 'source_position_8nm': [1, 2, 3], 'stimulated_ticks_ms': []}]

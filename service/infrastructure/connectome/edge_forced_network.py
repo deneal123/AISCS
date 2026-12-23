@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from service.domain import target_response_limits
+from service.domain.event_limits import EVENT_LIMIT
 from service.domain.target_response_limits import can_capture_targets, network_sample_ticks
 from service.infrastructure.connectome.kernel import advance, signed_weights
 
@@ -36,7 +37,7 @@ def run_edge_forced_network(graph, *, seed, duration_ms, forced_cell_ids, edge_e
         for pos, body in zip(positions, forced_cell_ids, strict=True)
     ):
         raise ValueError("Forced cell is not registered in graph")
-    if not isinstance(edge_events, list) or len(edge_events) > 1_000_000:
+    if not isinstance(edge_events, list) or len(edge_events) > EVENT_LIMIT:
         raise ValueError("Invalid or oversized edge schedule")
     sampled_positions = None
     if sample_cell_ids is not None:
