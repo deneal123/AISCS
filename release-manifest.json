@@ -1,23 +1,23 @@
 {
-  "version": "0.1.28",
-  "date": "2026-12-21",
+  "version": "0.1.29",
+  "date": "2026-12-23",
   "application": "AISCS",
   "branch": "dev",
   "components": {
     "backend": {
-      "version": "1.5.5",
+      "version": "1.5.6",
       "branch": "backend",
-      "commit": "d23cdde8478e67162489762f5d273c01e4b11fd3"
+      "commit": "78397af02d1a75a143391f523ac57fcb0e5f754d"
     },
     "frontend": {
-      "version": "1.1.11",
+      "version": "1.1.12",
       "branch": "frontend",
-      "commit": "3db36cd92856436bf1ddda9326bf07160cc82b04"
+      "commit": "42accb4571520efd396e524d4693e65f10e030a8"
     },
     "generator": {
-      "version": "0.1.28",
+      "version": "0.1.29",
       "branch": "generator",
-      "commit": "2f45ce20300e5dec0ee60dddd3c936190527f8af"
+      "commit": "bd69a77e86aa6ccf07879156d44203fd1b2b44ab"
     },
     "research": {
       "version": "1.6.2",
